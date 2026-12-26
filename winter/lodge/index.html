@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09182e">
+<title>Тайна горного домика • Grammar Safari</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffcb76' d='M4 35L32 5l28 30h-8v22H12V35z'/%3E%3Cpath fill='%230e2d4d' d='M26 33h12v24H26z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--sky:#09182e;--panel:#112d49;--tint:#183d5e;--frost:#bdd5e7;--white:#f7fbff;--gold:#ffcb78;--line:#c5e0ff28;--green:#99ecd0;--blue:#8fd7fc}
+*{box-sizing:border-box}
+body{margin:0;color:var(--white);font:580 16px/1.43 ui-rounded,'Avenir Next','Trebuchet MS',system-ui,sans-serif;min-height:100vh;background:radial-gradient(ellipse at 2% 5%,#1d4b69 0%,transparent 46%),radial-gradient(ellipse at 96% 87%,#4e345040,transparent 58%),linear-gradient(112deg,#0d2341,#081528 65%);isolation:isolate}
+body:before{content:"";position:fixed;inset:-170px 0 0;z-index:-1;background:radial-gradient(circle,#fff7 1px,transparent 1.7px) 7px 3px/91px 83px,radial-gradient(circle,#fff3 1px,transparent 1.8px) 20px 47px/113px 83px,radial-gradient(circle,#fff2 2px,transparent 2.8px) 34px 12px/143px 166px;animation:snow 16s linear infinite;pointer-events:none}
+@keyframes snow{to{transform:translateY(166px)}}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.12;text-wrap:balance}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,4.35vw,57px);font-weight:680;letter-spacing:-.034em;color:#fff4dc}
+h2{font-size:clamp(23px,2.4vw,31px);letter-spacing:-.035em;font-weight:840}
+h3{font-size:20px;font-weight:830}
+button,a{background:#234767;color:inherit;font:inherit;font-weight:760;text-decoration:none;line-height:1.21;cursor:pointer;min-height:45px;padding:10px 15px;border-radius:14px;border:1px solid #cae4ff38;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;transition:background .16s,box-shadow .16s,transform .15s;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:not(:disabled):active,a:active{transform:translateY(2px)}
+button:focus-visible,a:focus-visible{outline:3px solid #fff9bb;outline-offset:3px;z-index:2}
+@media(hover:hover){button:not(:disabled):hover,a:hover{box-shadow:0 0 0 2px #f4d18c98;filter:brightness(1.13);transform:translateY(-1px)}}
+button[hidden],[hidden]{display:none!important}
+svg{display:block;flex-shrink:0}
+.icon{width:21px;height:21px}
+.wrap{width:min(1200px,96%);margin:auto;padding:0 14px 28px}
+header,.brand,.controls,.title,.meta,.trail,.lower,.respond,.speaker,.clue,.pool,.steps,.go,.counts,footer{display:flex;align-items:center;gap:10px}
+header{padding:14px 0;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:900;letter-spacing:-.04em;gap:8px;line-height:1}
+.brand b{color:var(--gold)}
+.brand svg{height:42px;width:42px}
+.controls{gap:7px}.controls>*{font-size:14px;background:#d3edff0f;min-height:42px}
+#mute{min-width:42px;padding:9px}
+.title{align-items:flex-end;justify-content:space-between;margin:21px 0 19px}
+.kicker,.meta{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:820;color:var(--gold)}
+.title .kicker{margin-bottom:6px;color:#a6def6}
+.counts{padding:9px 13px;border:1px solid #ffc16655;border-radius:15px;color:#ffdd9e;background:#633f2b66;font-weight:850;font-size:17px}
+.trail{gap:8px;margin-bottom:15px}
+.trail button{position:relative;flex:1;background:#0b223ace;text-align:left;justify-content:flex-start;padding:10px;overflow:hidden;font-size:15px;line-height:1.2}
+.trail b{font-size:17px;width:33px;height:33px;border-radius:50%;display:grid;place-items:center;flex:none;color:#cae2fc;background:#e8f4ff12}
+.trail b svg{width:18px}
+.trail button[aria-current=step]{background:linear-gradient(110deg,#5b402a,#3a302a);border-color:#ffca73;color:#fff6e2}
+.trail button[aria-current=step] b{color:#442c12;background:var(--gold)}
+.trail .cleared b{background:#186554;color:#d8fff1}
+.trail button:disabled{opacity:.63}
+main{display:grid;grid-template-columns:37% minmax(0,1fr);background:linear-gradient(135deg,#102841,#10273f);box-shadow:0 21px 50px #01081263,inset 0 1px #e3f7ff0e;border:1px solid #84c4ef42;border-radius:30px;overflow:hidden}
+.scene{min-height:495px;position:relative;overflow:hidden;background:linear-gradient(0deg,#142740,#305a79);isolation:isolate}
+.cinema,.veil{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.cinema svg{width:100%;height:100%;overflow:hidden;animation:open .6s ease-out}
+.veil{background:linear-gradient(0deg,#07152afc 0%,#091e36df 21%,#07152a00 62%),linear-gradient(150deg,#05102550,transparent 30%)}
+@keyframes open{from{transform:scale(1.05);filter:brightness(.7)}}
+#scene{display:flex;flex-direction:column;justify-content:space-between}
+.screen{display:flex;justify-content:space-between;align-items:flex-start;padding:18px}
+.screen .kicker{color:#fff7d9;background:#071b30c7;backdrop-filter:blur(8px);padding:10px 14px;letter-spacing:.06em;border:1px solid #fbe0ad47;border-radius:40px}
+#zoom{width:40px;min-height:40px;border-radius:50%;padding:8px;background:#0b233bc9}
+.story{padding:23px}
+.story h2{color:#ffe0a6;font-family:Georgia,serif;font-size:clamp(25px,2.51vw,35px);margin-bottom:9px}
+.story p{max-width:48ch;color:#fff6ef;text-shadow:0 1px 5px #061631;font-size:clamp(15px,1.35vw,18px)}
+#play{padding:clamp(18px,2.4vw,30px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.meta{gap:12px;letter-spacing:.04em}
+.countbar{background:#52749152;flex:1;height:7px;border-radius:12px;overflow:hidden}
+.countbar i{display:block;height:100%;background:linear-gradient(90deg,#eb9c4a,#ffda85);border-radius:8px}
+.desc{color:var(--frost);font-size:15px;margin-top:6px}
+.speaker{justify-content:center;text-align:center;padding:11px 15px;background:#0a1e35;border-radius:16px;border:1px solid #79b4ef40;font-weight:800;font-size:clamp(19px,1.8vw,25px);line-height:1.28;text-wrap:balance;letter-spacing:-.02em}
+.voice{color:#ffe4a6;min-height:40px;flex-shrink:0;width:40px;height:40px;border-radius:50%;padding:8px;background:#ffcd7214;border-color:#ffc87056}
+.voice .icon{width:21px}
+.game{display:flex;flex:1;flex-direction:column;justify-content:center;gap:13px}
+.lower{justify-content:space-between;margin-top:auto;align-items:stretch}
+.lower .go{margin-left:auto}
+.go,.next{background:linear-gradient(110deg,#ffdf94,#ffc264);border:1px solid #ffe4a3;color:#412d14;box-shadow:0 3px #a86123;font-size:17px;font-weight:860;padding:12px 20px}
+.next:disabled{opacity:.6;box-shadow:none;background:#58748b;color:#f0f3f5;border-color:#859bab28}
+.lower .slim{padding:10px 14px;font-size:15px;gap:7px}
+.slim{font-size:14px;padding:7px 11px;background:#294762;min-height:42px}
+.respond{font-size:15px;background:#183754;border-radius:14px;min-height:51px;color:#d3e7f4;padding:11px 14px}
+.respond>span{flex:1;min-width:0}
+.respond.good{background:#114b47;color:#c3ffe4}
+.respond.try{background:#543c2b;color:#ffe1ac}
+.respond .icon{width:22px;height:22px}
+.respond b{color:white}
+footer{justify-content:space-between;margin-top:12px;font-size:14px;color:#b1ccdf}
+footer .slim{background:none;border-color:transparent}
+dialog{background:#102944;border:1px solid #95d1ff66;box-shadow:0 16px 70px #0008;color:var(--white);padding:clamp(16px,2vw,26px);border-radius:25px;max-width:min(94vw,560px);width:100%;max-height:88svh}
+dialog::backdrop{background:#020a19be;backdrop-filter:blur(5px)}
+dialog p{margin:15px 0}
+dialog .lower{margin-top:20px;justify-content:flex-end}
+dialog .lower .go{margin:0}
+dialog .dict{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:17px 0}
+.dict button{text-align:left;justify-content:space-between;padding:11px 13px}
+.dict small{display:block;font-weight:600;font-size:13px;color:var(--frost);margin-top:2px}
+.dict .icon{color:var(--gold);width:17px}
+dialog.photo{width:min(92vw,73svh);max-width:900px;padding:10px}
+.photo .cinema{position:relative;border-radius:17px;overflow:hidden;z-index:0;aspect-ratio:1}
+.photo .lower{margin:10px 0 0}
+.still{display:block;position:relative;isolation:isolate;overflow:hidden;border-radius:12px;aspect-ratio:1;flex:none}
+.still:before{content:"";position:absolute;inset:-1.5%;background-image:var(--src);background-size:400% 400%;background-position:var(--pos);background-repeat:no-repeat}
+.cinema .still{width:100%;height:100%;aspect-ratio:auto;display:grid;place-items:center;animation:open .6s ease-out}
+.cinema .still:before{width:103%;min-height:103%;aspect-ratio:1;height:auto;inset:auto;min-width:103%;position:relative;grid-area:1/1}
+.scene .cinema .still{container-type:size}
+.scene .cinema .still:before{position:absolute;inset:auto;width:max(103cqh,103cqw);height:max(103cqh,103cqw);left:50%;top:50%;transform:translate(-50%,-50%)}
+.pool,.steps{justify-content:center;flex-wrap:wrap}
+.pool button{font-size:clamp(16px,1.63vw,21px);background:#d7eef8;color:#112f4b;border:2px solid transparent;min-width:95px;flex:1}
+.pool button.on{background:#ffde9a;border-color:#ffc052;color:#5a3812}
+.pool button:disabled:not(.on){opacity:.52}
+.board{width:min(100%,352px);background:repeating-linear-gradient(5deg,#683f2b,#754936 12px,#774833 14px);border:6px solid #865335;box-shadow:0 6px #493024,inset 0 0 0 2px #e1aa6d;border-radius:18px;margin:0 auto 5px;padding:5px;display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.board button,.board .tile{position:relative;padding:0;display:block;aspect-ratio:1.26;border:1px solid #cd955b;border-radius:9px;min-height:0;background:#34232b;overflow:hidden;box-shadow:inset 0 6px 12px #160f1bcc}
+.board .still{width:100%;position:absolute;top:50%;transform:translateY(-50%);border-radius:0}
+.board .num,.chunk b{position:absolute;bottom:4px;left:5px;background:#071528db;border-radius:7px;padding:3px 6px;color:#ffe1a3;font-size:13px;font-weight:840}
+.board .correct,.chunk.correct{outline:3px solid var(--green);outline-offset:1px}
+.slot{font-size:23px;color:#ffdd9e}
+.pkg{display:flex;align-items:center;justify-content:center;gap:8px;min-height:110px;padding:15px 7px;background:linear-gradient(180deg,#061629,#254f69);border-radius:12px 12px 4px 4px;border-bottom:8px solid #b67a46;position:relative}
+.pkg .still{width:min(23%,103px);border:1px solid #ffdfa052;border-radius:10px}
+.pkg.in{background:#633f2c;border:5px solid #aa7348;box-shadow:inset 0 5px 25px #321a12}
+.pkg.in:after{content:"";position:absolute;bottom:-6px;background:linear-gradient(#c98d5e,#97623c);width:102%;height:17%;border-radius:5px}
+.model{color:var(--white);text-align:center;font-size:clamp(19px,2vw,25px);padding:11px 6px;font-weight:800;line-height:1.5}
+.model b{color:#ffdc94;border-bottom:2px dashed #ffdc948c}
+.pool.numbers{display:grid;grid-template-columns:1fr 1fr}
+.speaker .still{width:64px}
+.chunks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.chunks .chunk{position:relative;background:#402d2f;border:4px solid #a1724c;display:grid;grid-template-rows:1fr 1fr 21px;gap:5px;padding:4px;border-radius:14px;box-shadow:0 4px #5d4031}
+.chunk .shelf{display:flex;align-items:center;justify-content:center;gap:3px;min-height:80px;padding:6px 1px;border-bottom:5px solid #af825b;background:#211e2c;border-radius:6px}
+.chunk .still{width:46%;border-radius:6px}
+.chunk b{position:relative;inset:auto;background:none;font-size:16px}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.seal{position:relative;padding:4px;background:#ffda8b;border-radius:16px;box-shadow:0 3px #8f683d}
+.seal .still{width:100%}.seal b{position:absolute;bottom:2px;right:3px;min-width:35%;padding:4px;text-align:center;background:#ffda8b;color:#422b1f;font-size:24px;border-radius:14px 0 9px 0;line-height:1}
+.lock{display:flex;align-items:center;justify-content:center;gap:9px;background:repeating-linear-gradient(4deg,#684231,#4f3026 12px);padding:18px;border:3px solid #ba8c58;border-radius:24px 24px 10px 10px}
+.lock .dial{display:grid;align-content:center;gap:5px;flex:1;max-width:83px}
+.dial b{background:linear-gradient(#bb844d,#ffdda0 27%,#f4cb83 76%,#ae7646);color:#472c15;border-radius:7px;padding:7px;font:900 29px/1.2 ui-monospace,monospace;text-align:center}
+.dial button{background:#35261f;color:#fbd88c;min-height:39px;padding:3px;border-radius:9px}
+.summary{display:grid;place-items:center;align-content:center;justify-content:center;flex:1;text-align:center;gap:18px;animation:open .5s ease}
+.summary p{max-width:42ch;color:var(--frost)}
+.summary>.seal,.summary>.still{width:min(150px,47%);box-shadow:0 8px 26px #e9af5250}
+.summary .steps{gap:12px}
+.trail .name{display:block}
+@media(max-width:930px){
+.wrap{padding:0 4px 20px}.trail{gap:6px}.trail button{flex-direction:column;text-align:center;padding:7px 3px;gap:5px;font-size:13px}.trail b{width:26px;height:26px;font-size:14px}
+main{grid-template-columns:34% minmax(0,1fr)}.screen{padding:10px}.screen .kicker{font-size:10px;padding:9px}.story{padding:17px}
+#play{padding:16px;gap:11px}.respond{font-size:14px}.lower .slim{padding:8px 10px}.lower{gap:6px}
+}
+@media(max-width:720px){
+.wrap{width:100%;padding:0 10px 17px}
+header{padding:10px 0;gap:5px}.brand{font-size:16px;gap:6px}.brand b{display:block}.brand svg{height:36px;width:36px}
+.controls{gap:6px}.controls>*{font-size:13px;gap:4px;padding:7px 10px;min-height:39px}#mute{min-width:38px;padding:7px}
+.title{margin:12px 0 13px}.kicker{font-size:10px;letter-spacing:.06em}.title .kicker{margin-bottom:4px}
+h1{font-size:clamp(24px,5.75vw,34px);line-height:1.05}.counts{font-size:14px;padding:7px 9px;gap:5px;white-space:nowrap}.counts svg{height:17px;width:17px}
+.trail{margin-bottom:10px;gap:5px}.trail button{border-radius:13px;font-size:12px;gap:4px;padding:5px 2px}
+main{display:block;border-radius:22px}
+.scene{min-height:clamp(120px,20svh,155px)}#scene{justify-content:center}
+.scene .cinema{right:53%}.veil{background:linear-gradient(90deg,transparent 28%,#142b43 46%)}
+.screen{position:absolute;top:0;left:0;padding:7px}.screen .kicker{display:none}#zoom{width:32px;min-height:32px;padding:5px}
+.story{width:59%;margin-left:auto;padding:12px 10px 12px 5px}.story h2{font-size:19px;margin-bottom:5px;line-height:1.15}.story p{font-size:13px;line-height:1.32}
+#play{padding:14px 12px;gap:10px}h2{font-size:22px}.desc{font-size:14px;margin-top:5px}
+.game{gap:10px}.speaker{font-size:18px;padding:7px 9px;gap:7px}.speaker .still{width:47px}.voice{width:36px;height:36px;min-height:36px;padding:6px}
+.meta{font-size:11px;gap:7px}.board{width:min(100%,302px);gap:5px;padding:3px;border-width:4px}
+.board button,.board .tile{aspect-ratio:1.38}.board .num{font-size:11px;padding:3px 5px}
+.respond{font-size:14px;padding:9px;min-height:46px}.go,.next{font-size:15px;padding:10px 13px}.lower .slim{font-size:14px;gap:5px;padding:7px}
+.pool button{font-size:16px;padding:8px;min-width:0}.pkg{min-height:80px}.model{padding:4px;font-size:18px}
+.chunks{gap:6px}.chunks .chunk{padding:3px;border-width:3px}.chunk .shelf{min-height:62px;padding:5px 0}
+.lock{gap:6px;padding:12px}.badges{gap:7px}.seal b{font-size:20px}
+footer{font-size:12px;gap:4px}footer .slim{font-size:12px;padding:6px}
+}
+@media(max-width:415px){
+.wrap{padding:0 7px 12px}.brand svg{width:30px;height:30px}.controls>*{font-size:12px;padding:6px}.controls .icon{width:18px}.trail button{font-size:11px}
+.trail .name{max-width:100%;overflow-wrap:anywhere}.story h2{font-size:17px}.story p{font-size:12px}.counts{font-size:13px;padding:6px}
+.desc,.respond{font-size:13px}.speaker{font-size:17px}.lower .slim,.go,.next{font-size:13px}
+.dict button{padding:8px;font-size:14px}.dict small{font-size:12px}.chunk .shelf{min-height:53px}
+}
+@media(max-width:350px){.brand svg,.lower .slim .icon,.counts .icon{display:none}.trail button{font-size:10px}dialog .dict{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.zoomtask{padding:7px;gap:14px;background:#1f425e}.zoomtask .still{width:min(43%,132px)}
+.zoomtask span:not(.still){max-width:22ch;display:grid;place-items:center;gap:7px;color:#ffdfab}
+@media(max-width:600px){.zoomtask{font-size:14px}.zoomtask .still{max-width:100px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#f3c379"/><path fill="#142941" d="M5 32L19 9l8 13 5-6 11 16v4H5z"/><path fill="#f7fcff" d="M12 21l7-12 8 13-6-2-3 3-2-4z"/></svg><span>Grammar <b>Safari</b></span></div>
+<nav class="controls"><a href="../index.html">← Квесты</a><button id="words">Слова</button><button id="mute" aria-label="Звук"></button></nav>
+</header>
+<div class="title"><div><div class="kicker">Зимняя экспедиция • Квест 2</div><h1>Тайна горного домика</h1></div><div id="count" class="counts"></div></div>
+<nav id="trail" class="trail" aria-label="Этапы квеста"></nav>
+<main><aside id="scene" class="scene"></aside><section id="play" aria-label="Задание"></section></main>
+<footer><span id="save">Прогресс сохраняется на этом устройстве.</span><button class="slim" id="restart">Сначала</button></footer>
+</div>
+<dialog id="modal"></dialog>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={voice:'M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 6q6 6 0 12',off:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6M22 9l-6 6',key:'M14 4a5 5 0 1 1-2 8L4 20H2v-4h3v-3h3l3-3a5 5 0 0 1 3-6',ok:'M4 13l5 5L20 6',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3',next:'M4 12h16M14 6l6 6-6 6',hint:'M8 15a7 7 0 1 1 8 0l-1 2H9zM10 21h4',book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',zoom:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6'};
+const ico=k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
+const pic=(i,s='snow')=>'<span class="still" aria-hidden="true" style="--src:url(../'+s+'.webp);--pos:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></span>';
+const btn=(a,t,cl='',off=false,aria='')=>'<button class="'+cl+'" data-act="'+a+'" '+(off?'disabled':'')+(aria?' aria-label="'+aria+'"':'')+'>'+t+'</button>';
+const sound=t=>st.sound?'<button class="voice" data-say="'+t+'" aria-label="Послушать">'+ico('voice')+'</button>':'';
+const speaker=(t,p='')=>'<div class="speaker">'+p+'<span lang="en">'+t+'</span>'+sound(t)+'</div>';
+const info=[
+ ['Поиск',4,'Странное письмо','Мия и Бен нашли у двери записку. Кто-то спрятал сюрприз в домике. Первая улика лежит на полке.','Найди по описанию','Нажми на предмет. Смотри только на соседние клетки.','За конвертом нашлась первая печать. На обороте нарисованы чашки и полка. Пора сосчитать вещи.'],
+ ['Комната',5,'Запись в дневнике','В дневнике стёрлись слова. Проверь каждую полку и восстанови описание комнаты.','Что в комнате?','Выбери начало фразы и сколько предметов ты видишь. Нажми на проверку.','В ящике блеснула вторая печать. На стене появилась схема пустого шкафа.'],
+ ['Шкаф',1,'Записка Мии','Мия прочитала схему. Если вернуть предметы на места, откроется потайная дверца.','Разложи вещи','Вставь предмет с картинки в пустую клетку. Смотри на соседние клетки. Одно место останется свободным.','Дверца открылась! Третья печать лежала рядом с шестью рисунками. На каждом три шкафчика.'],
+ ['Улики',6,'Ложный след','Два шкафчика на каждом рисунке нарисованы с ошибкой. Найди тот, где совпадают обе улики.','Сверь две улики','Сравни количество и место. Нажми на подходящий шкафчик.','За последним рисунком нашлась четвёртая печать. Теперь можно открыть сундук под ёлкой.'],
+ ['Сундук',7,'Последняя загадка','Четыре печати подскажут код. Узнай, кто приготовил для вас сюрприз.','Открой сундук','Прочитай порядок знаков. Стрелками выставь цифры слева направо.','']
+];
+const cabinet=[1,12,7,3,0,15,4,2,13];
+const search=[
+ [0,'It is above the stocking.','above • над. Найди носок и поднимись на одну клетку.'],
+ [7,'It is under the tree.','under • под. Спустись от ёлки на одну клетку.'],
+ [1,'It is between the star and the bell.','between • между. Ищи звезду и колокольчик в верхнем ряду.'],
+ [8,'It is to the right of the present.','to the right of • справа от. Посмотри правее подарка.'],
+ [3,'It is to the left of the tree.','to the left of • слева от. Посмотри левее ёлки.'],
+ [6,'It is under the stocking.','Ищи под носком в нижнем ряду.'],
+ [2,'It is above the envelope.','Найди голубой конверт. Поднимись на одну клетку.'],
+ [5,'It is between the bell and the cup.','Проверь правую колонку. Ищи между колокольчиком и чашкой.']
+];
+const names={0:['tree','ёлка'],1:['star','звезда'],2:['present','подарок'],3:['stocking','рождественский носок'],4:['snowman','снеговик'],7:['bell','колокольчик'],8:['gingerbread man','пряничный человечек'],9:['candy cane','леденец'],10:['snowflake','снежинка'],12:['clock','часы'],13:['cup','чашка'],15:['envelope','конверт']};
+const counts=[[7,1,0],[1,3,1],[13,2,0],[2,1,1],[3,4,0],[15,2,1],[9,1,0],[10,3,1],[3,3,2],[1,1,3]];
+const nums=['','one','two','three','four'];
+const noun=(idx,n)=>nums[n]+' '+names[idx][0]+(n>1?'s':'');
+const where=box=>['on the shelf.','in the box.','above the fireplace.','at the top of the tree.'][box];
+const items=[
+ [1,1,'Put the star above the clock.','Найди клетку над часами.'],
+ [3,15,'Put the envelope under the tree.','Под ёлкой, на одну клетку ниже.'],
+ [5,13,'Put the cup to the right of the clock.','Найди клетку справа от часов.'],
+ [6,3,'Put the stocking under the envelope.','Ищи место под конвертом.'],
+ [7,7,'Put the bell between the stocking and the present.','Осталось место между носком и подарком.']
+];
+const cases=[[7,2,2,true],[1,13,1,false],[15,3,2,false],[9,4,1,true],[13,0,2,true],[10,12,1,false]];
+function clues([a,b,n,top]){
+ const who=names[a][0]+(n===2?'s':''),is=n===1?'is':'are';
+ return ['There '+is+' '+nums[n]+' '+who+'.','The '+who+' '+is+(top?' above ':' under ')+'the '+names[b][0]+'.']
+}
+const seals=[[15,1],[7,2],[13,4],[1,3]],order=[3,1,0,2];
+const code=order.map(i=>seals[i][1]);
+const seal=([id,n])=>'<div class="seal">'+pic(id)+'<b>'+n+'</b></div>';
+const puzzles=[search,counts,items,cases,[code]];
+const glossary=[['above','над'],['under','под'],['between','между'],['fireplace','камин'],['at the top','на верхушке'],['first','сначала'],['then','затем'],['chest','сундук'],['seal','печать'],['to the left of','слева от'],['to the right of','справа от'],['in the box','в коробке'],['on the shelf','на полке'],['put','положи'],['there is','есть один предмет'],['there are','есть несколько'],['one','один'],['two','два'],['three','три'],['four','четыре'],...Object.values(names)];
+const key='winter-lodge-v1',flag='winter-lodge-complete';
+const blank=()=>({pos:0,again:[],done:false});
+const fresh=()=>({active:0,sound:true,levels:puzzles.map(blank)});
+function restore(){
+ try{
+  const x=JSON.parse(localStorage.getItem(key));
+  if(Number.isInteger(x?.active)&&info[x.active]&&typeof x.sound==='boolean'&&x.levels?.length===5&&x.levels.every((t,i)=>Number.isInteger(t.pos)&&t.pos>=0&&t.pos<=puzzles[i].length&&Array.isArray(t.again)&&t.again.every(j=>Number.isInteger(j)&&!!puzzles[i][j])&&t.done===(t.pos===puzzles[i].length&&!t.again.length)))return x
+ }catch{}
+ return fresh()
+}
+let st=restore(),k,r,idx,q,review,solved,slots,opts,dials,msg,tone,line,activeSpeech;
+function persist(){
+ try{
+  localStorage.setItem(key,JSON.stringify(st));
+  if(st.levels.every(l=>l.done))localStorage.setItem(flag,'1')
+ }catch{$('save').textContent='Прогресс доступен, пока страница открыта.'}
+}
+function quiet(){try{activeSpeech=null;window.speechSynthesis?.cancel()}catch{}}
+function speak(t){
+ if(!st.sound||!t)return;
+ const fail=()=>{$('save').textContent='Нет голоса. Читай фразы вместе с учителем.'};
+ try{
+  quiet();const u=new window.SpeechSynthesisUtterance(t),v=window.speechSynthesis;
+  activeSpeech=u;u.lang='en-GB';u.rate=.8;
+  u.voice=v.getVoices().find(x=>x.lang.toLowerCase()==='en-gb')||null;
+  u.onerror=()=>{if(activeSpeech===u)fail()};v.speak(u)
+ }catch{fail()}
+}
+const opened=i=>i===0||st.levels[i-1].done||st.levels[i].pos>0;
+const shuffle=a=>{let b=a.slice();for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[j],b[i]]=[b[i],b[j]]}return b};
+function top(){
+ $('mute').innerHTML=ico(st.sound?'voice':'off');$('mute').setAttribute('aria-pressed',String(st.sound));
+ $('count').innerHTML=ico('key')+st.levels.slice(0,4).filter(l=>l.done).length+' / 4';
+ $('trail').innerHTML=info.map(([title],i)=>'<button data-act="page'+i+'" '+(k===i?'aria-current="step" ':'')+(opened(i)?'':'disabled ')+'class="'+(st.levels[i].done?'cleared':'')+'"><b>'+(st.levels[i].done?ico('ok'):opened(i)?i+1:ico('lock'))+'</b><span class="name">'+title+'</span></button>').join('');
+ $('words').innerHTML=ico('book')+'Слова';
+ $('restart').innerHTML='Сначала'
+}
+function panelArt(){
+ const final=k===4&&r.done,src=final?10:info[k][1];
+ $('scene').innerHTML='<div class="cinema">'+pic(src,'story')+'</div><div class="veil"></div><div class="screen"><div class="kicker">'+(final?'Разгадка':'Глава '+(k+1)+' из 5')+'</div>'+btn('zoom',ico('zoom'),'zoom',false,'Увеличить иллюстрацию').replace('class="zoom"','id="zoom"')+'</div><div class="story"><h2>'+(final?'Вот кто всё придумал!':info[k][2])+'</h2><p>'+(final?'Лёва прятал подсказки, пока Мия и Бен шли к домику. Теперь он ждёт друзей у камина с горячим какао.':info[k][3])+'</p></div>'
+}
+function enter(i){
+ if(!Number.isInteger(i)||!info[i]||!opened(i))return;
+ quiet();st.active=k=i;r=st.levels[k];persist();
+ solved=false;slots=[-1,0];dials=[0,0,0,0];msg='';tone='';line='';
+ top();panelArt();if(r.done)return summary();
+ review=r.pos===puzzles[k].length;idx=review?r.again[0]:r.pos;q=puzzles[k][idx];
+ if(k===3)opts=shuffle([[q[2],q[3]],[3-q[2],q[3]],[q[2],!q[3]]]);
+ draw()
+}
+function answer(){
+ if(k===0)return 'The '+names[cabinet[q[0]]][0]+' is '+q[1].slice(6);
+ if(k===1)return 'There '+(q[1]===1?'is ':'are ')+noun(q[0],q[1])+' '+where(q[2]);
+ if(k===2)return q[2].replace('Put the ','The ').replace(names[q[1]][0]+' ',names[q[1]][0]+' is ');
+ if(k===3)return clues(q).join(' ');
+ return 'There is a star in the chest.'
+}
+function hint(){
+ if(k===0)return q[2];
+ if(k===1)return q[1]===1?'Один предмет. Начни с There is и выбери one.':'Предметов несколько. Начни с There are и пересчитай картинки.';
+ if(k===2)return q[3];
+ if(k===3)return (q[2]===1?'Один предмет. ':'Два одинаковых предмета. ')+(q[3]?'Ищи их на верхней полке.':'Ищи их на нижней полке.');
+ const n=dials.findIndex((v,i)=>v!==code[i]);
+ return n===-1?'Все цифры на месте. Открой сундук.':'На месте '+(n+1)+' нужен знак '+names[seals[order[n]][0]][0]+'. Найди его цифру на печати.'
+}
+function cabinetView(){
+ const layout=k===0?cabinet:[0,null,null,null,12,null,null,null,2];
+ if(k===2)items.forEach(([j,obj],i)=>{
+  if((i<r.pos&&i!==idx)||(solved&&i===idx))layout[j]=obj
+ });
+ const prompt=k===0?speaker(q[1]):speaker(q[2],pic(q[1]));
+ return prompt+'<div class="board">'+layout.map((obj,i)=>{
+  const mark=solved&&i===q[0]?' correct':'';
+  if(k===2&&obj!=null)return '<div class="tile'+mark+'">'+pic(obj)+'</div>';
+  return btn('tile'+i,k===0?pic(obj)+'<span class="num">'+(i+1)+'</span>':String(i+1),'slot'+mark,solved,'Клетка '+(i+1))
+ }).join('')+'</div>'
+}
+const repeatPic=(i,n)=>Array.from({length:n},()=>pic(i)).join('');
+function inventory(){
+ const [id,n,box]=q;
+ const picture=box<2?'<div class="pkg '+(box?'in':'')+'">'+repeatPic(id,n)+'</div>':btn('zoom',pic(5,'story')+'<span>'+ico('zoom')+(box===2?'Сосчитай носки над камином.':'Сосчитай звёзды на верхушке ёлки.')+'</span>','zoomtask');
+ return picture+'<div class="model"><b>'+(['There is','There are'][slots[0]]||'…')+'</b> <b>'+(slots[1]?noun(id,slots[1]):'…')+'</b> '+where(box)+'</div>'+
+ '<div class="pool">'+['There is','There are'].map((w,j)=>btn('form'+j,w,j===slots[0]?'on':'',solved)).join('')+'</div>'+
+ '<div class="pool numbers">'+[1,2,3,4].map(j=>btn('num'+j,noun(id,j),j===slots[1]?'on':'',solved)).join('')+'</div>'
+}
+function detective(){
+ return clues(q).map(t=>speaker(t)).join('')+'<div class="chunks">'+opts.map(([n,top],i)=>{
+  const pair=[repeatPic(q[0],n),pic(q[1])];
+  if(!top)pair.reverse();
+  return btn('case'+i,pair.map(p=>'<span class="shelf">'+p+'</span>').join('')+'<b>'+(i+1)+'</b>','chunk'+(solved&&n===q[2]&&top===q[3]?' correct':''),solved,'Шкафчик '+(i+1))
+ }).join('')+'</div>'
+}
+function chest(){
+ return '<div class="badges">'+seals.map(seal).join('')+'</div>'+speaker('First the star, then the bell, then the envelope, then the cup.')+'<div class="lock">'+dials.map((x,j)=>'<div class="dial">'+btn('up'+j,'▲','',solved,'Больше, позиция '+(j+1))+'<b>'+x+'</b>'+btn('dn'+j,'▼','',solved,'Меньше, позиция '+(j+1))+'</div>').join('')+'</div>'
+}
+function draw(){
+ const n=puzzles[k].length,progress=review?100:r.pos/n*100;
+ const sub=review?'Повтор • '+(r.again.length||'готово'):Math.min(idx+1,n)+' из '+n;
+ const exercise=[cabinetView,inventory,cabinetView,detective,chest][k]();
+ const initial=['Начни с предмета, который назван в подсказке.',q[2]===2||q[2]===3?'Нажми на картину, чтобы рассмотреть комнату.':'На полке • on the shelf. В коробке • in the box.','Put значит положи. Смотри, что показано рядом с фразой.','Сначала посчитай вещи. Потом проверь, где они стоят.','First значит сначала. Then значит затем.'][k];
+ const control=solved?btn('next',(r.done?'К разгадке':'Дальше')+ico('next'),'go'):(k===1||k===4)?btn('check',k===4?'Открыть':'Проверить','next',k===1&&(slots[0]<0||!slots[1])):'';
+ $('play').innerHTML='<div class="meta">Этап '+(k+1)+'<span class="countbar"><i style="width:'+progress+'%"></i></span>'+sub+'</div><div><h2>'+info[k][4]+'</h2><p class="desc">'+info[k][5]+'</p></div><div class="game">'+exercise+'</div><div class="respond '+tone+'" role="status">'+ico(tone==='good'?'ok':'hint')+'<span>'+(msg||initial)+(line?' <b>'+line+'</b>':'')+'</span>'+(line?sound(line):'')+'</div><div class="lower">'+(solved?'':btn('hint',ico('hint')+'Подсказка','slim'))+control+'</div>'
+}
+function summary(){
+ solved=false;
+ const finish=k===4;
+ const bonus=finish?pic(7,'story'):seal(seals[k]);
+ $('play').innerHTML='<div class="summary"><div class="kicker">'+(finish?'Сундук открыт':'Печать '+(k+1)+' из 4')+'</div>'+bonus+'<h2>'+(finish?'Звезда для городской ёлки!':'Есть новая улика!')+'</h2><p>'+(finish?'В сундуке спрятана золотая звезда. Лёва просит друзей отвезти её в город до полуночи. Успеете зажечь ёлку?':info[k][6])+'</p>'+speaker(finish?'There is a star in the chest.':'There is '+(k===0?'an ':'a ')+names[seals[k][0]][0]+' on the seal.')+'<div class="steps">'+(finish?'<a class="go" href="../midnight/index.html">К полуночи '+ico('next')+'</a>':btn('page'+(k+1),'Продолжить '+ico('next'),'go'))+btn('replay','Ещё раз','slim')+'</div></div>'
+}
+function judge(ok){
+ if(!ok){
+  if(k!==4&&!r.again.includes(idx))r.again.push(idx);
+  msg=hint();tone='try';persist();draw();return
+ }
+ solved=true;if(review)r.again.shift();else r.pos++;
+ r.done=r.pos===puzzles[k].length&&!r.again.length;persist();
+ top();line=answer();msg=k===4?'Замок щёлкнул!':'Верно!';tone='good';draw();speak(line)
+}
+function handle(a){
+ if(/^page[0-4]$/.test(a))return enter(+a.slice(-1));
+ if(a==='zoom'||a==='replay')return popup(a);
+ if(solved){if(a==='next')enter(k);return}
+ if(r.done)return;
+ if(a==='hint'){msg=hint();tone='try';return draw()}
+ if((k===0||k===2)&&/^tile[0-8]$/.test(a)){
+  const j=+a.slice(-1);if(k===2&&j!==2&&!items.some(([v],i)=>j===v&&(i>=r.pos||i===idx)))return;
+  return judge(j===q[0])
+ }
+ if(k===1){
+  if(/^form[01]$/.test(a)){slots[0]=+a.slice(-1);speak(slots[0]?'There are':'There is')}
+  else if(/^num[1-4]$/.test(a)){slots[1]=+a.slice(-1);speak(noun(q[0],slots[1]))}
+  else if(a==='check'&&slots[0]>=0&&slots[1])return judge(slots[0]===Number(q[1]>1)&&slots[1]===q[1]);
+  else return;
+  msg='';tone='';draw()
+ }else if(k===3&&/^case[0-2]$/.test(a)){
+  const [n,t]=opts[+a.slice(-1)];judge(n===q[2]&&t===q[3])
+ }else if(k===4){
+  if(a==='check')return judge(dials.every((d,i)=>d===code[i]));
+  if(!/^(up|dn)[0-3]$/.test(a))return;
+  const i=+a.slice(-1);dials[i]=(dials[i]+(a.startsWith('up')?1:4))%5;
+  msg='';tone='';draw()
+ }
+}
+const modal=$('modal');
+function popup(id){
+ modal.className=id==='zoom'?'photo':'';
+ let content='';
+ if(id==='zoom')content='<div class="cinema">'+pic(k===4&&r.done?10:info[k][1],'story')+'</div>';
+ if(id==='words')content='<h2>Слова и фразы</h2><div class="dict">'+glossary.map(([w,t],j)=>btn('say'+j,'<span>'+w+'<small>'+t+'</small></span>'+ico('voice'))).join('')+'</div>';
+ if(id==='restart')content='<h2>Начать сначала?</h2><p>Все пять этапов и найденные печати обнулятся.</p>';
+ if(id==='replay')content='<h2>Повторить этап?</h2><p>Остальные этапы сохранятся.</p>';
+ const check=id==='restart'||id==='replay';
+ modal.innerHTML=content+'<div class="lower">'+btn('close',check?'Отмена':'Закрыть')+(check?btn(id==='replay'?'again':'reset','Начать','go'):'')+'</div>';modal.showModal()
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.say)return speak(b.dataset.say);
+ const a=b.dataset.act||b.id;
+ if(a==='mute'){quiet();st.sound=!st.sound;persist();top();if(r.done&&!solved)summary();else draw();return}
+ if(a==='words'||a==='restart')return popup(a);
+ if(a==='close'){quiet();modal.close();return}
+ if(/^say\d+$/.test(a)){const w=glossary[+a.slice(3)];if(w){if(!st.sound){st.sound=true;persist();top();if(r.done&&!solved)summary();else draw()}speak(w[0])}return}
+ if(a==='reset'){modal.close();const sound=st.sound;st=fresh();st.sound=sound;try{localStorage.removeItem(flag)}catch{}enter(0);return}
+ if(a==='again'){modal.close();st.levels[k]=blank();enter(k);return}
+ handle(a)
+});
+window.addEventListener('pagehide',quiet);
+enter(st.active)
+})();
+</script>
+</body></html>

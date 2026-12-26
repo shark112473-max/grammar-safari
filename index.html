@@ -178,6 +178,16 @@ dialog button.action{--accent:var(--sun)}
 @media(min-width:1000px){.featured .spot{min-height:224px;padding:22px 24px}.spot h2{margin-top:9px}.spot .action{margin-top:16px}.heading{margin-top:20px;margin-bottom:12px}.lesson .tile{aspect-ratio:1.25}.lesson .tile:before{height:125%;top:-12.5%}}
 @media(max-width:850px){.shelf small{display:none}.shelf a{gap:9px}.shelf .tile{width:44px}}
 @media(max-width:630px){.shelf{grid-template-columns:1fr;gap:8px}.shelf a{padding:7px;gap:13px}.shelf small{display:block}.shelf .tile{width:50px}}
+
+.fest{position:relative;display:flex;gap:20px;align-items:center;margin-top:var(--gap);padding:11px 22px 11px 11px;overflow:hidden;border-radius:20px;border:1px solid #9cceee88;background:radial-gradient(ellipse at 70% 150%,#255377,transparent 55%),linear-gradient(112deg,#183861,#122741 68%,#5d2435);isolation:isolate}
+.fest .tile{width:clamp(75px,9vw,101px);border-radius:14px;flex-shrink:0;--sheet:url('winter/story.webp');--col:3;--row:3}
+.fest:after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#fffe 1px,transparent 1.5px) 57px 15px / 93px 61px,radial-gradient(#fff9 1.5px,transparent 2.5px) 22px 21px / 137px 99px;mask-image:linear-gradient(to left,#000,transparent 72%)}
+.fest h2{font-size:clamp(22px,2.4vw,32px);letter-spacing:-.03em}
+.fest p{margin-top:5px;color:#cbe1ff;font-size:clamp(14px,1.3vw,17px)}
+.fest b{color:#ffdc8a}
+.fest .action{margin:0 0 0 auto;background:#ffdd96;flex-shrink:0}
+.fest:hover{border-color:var(--sun)}
+@media(max-width:700px){.fest{gap:12px;padding:8px 12px 8px 8px}.fest .action{display:none}.fest h2{font-size:20px}.fest p{line-height:1.28}.fest .tile{width:78px}}
 </style>
 </head>
 <body>
@@ -214,7 +224,7 @@ dialog button.action{--accent:var(--sun)}
   <a class="spot bank" href="arena/index.html">
     <span class="feature-art" aria-hidden="true"><span class="tile fleet"></span></span>
     <div>
-      <span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#cards"/></svg>24 игры · Для одного и двоих</span>
+      <span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#cards"/></svg>28 игр · Для одного и двоих</span>
       <h2>Игротека</h2>
       <p>Играй сам или создай комнату для игры с учителем.</p>
       <span class="action">Выбрать игру <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
@@ -230,6 +240,7 @@ dialog button.action{--accent:var(--sun)}
     </div>
   </a>
 </nav>
+<a class="fest" href="winter/"><span class="tile"></span><div><h2>Рождество <b>и Новый год</b></h2><p>3 квеста, 4 игры и зимний словарь с озвучкой</p></div><span class="action">В снежный город <svg class="icon"><use href="#arrow"/></svg></span></a>
 <nav class="shelf" aria-label="Ещё тренировки">
 <a href="bank/index.html"><span class="tile sheet4" style="--col:2;--row:3"></span><span>Банк заданий<small>8 232 задания по 18 темам</small></span></a>
 <a href="play/index.html"><span class="tile" style="--col:3;--row:2"></span><span>Сафари-экспресс<small>Пары, лото, вагоны и ремонт</small></span></a>

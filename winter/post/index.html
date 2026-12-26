@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091c38">
+<title>Почта Северного полюса • Grammar Safari</title>
+<style>
+:root{color-scheme:dark;--navy:#081a34;--card:#122e51;--paper:#fff5da;--ink:#172a42;--gold:#ffcb6e;--ice:#a9d8fa;--mint:#91ebd7;--line:#b8dffa36;--muted:#bad0e6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 86% 32%,#0a546a75,transparent 58%),radial-gradient(ellipse at 18% 66%,#50397560,transparent 52%),#081a34;color:#fff9ea;font:550 16px/1.36 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 29% 42%,#c9eeff99 1px,transparent 1.5px) 0 0/76px 84px,radial-gradient(circle at 35% 18%,#fff5b880 1px,transparent 2px) 0 0/137px 121px,radial-gradient(circle at 42% 71%,#a7d8f955 1px,transparent 2px) 0 0/105px 167px;opacity:.65;z-index:-1}
+main{width:min(94%,1110px);margin:auto;padding-bottom:24px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.1;letter-spacing:-.036em;font-weight:840;text-wrap:balance}
+h1{font-size:clamp(34px,4.7vw,61px)}
+h2{font-size:clamp(25px,2.7vw,35px)}
+h3{font-size:clamp(19px,2vw,24px)}
+button,a{color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:inherit;transition:background .15s,transform .15s,box-shadow .15s;outline-offset:3px}
+button{border:0;background:none;margin:0;padding:0}
+:focus-visible{outline:3px solid #ffdc67}
+button:disabled{cursor:default}
+small,.tiny{color:var(--muted);font-size:14px}
+svg{display:block;flex-shrink:0}
+.ico{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:middle}
+header,.brand,.tool,.flex,.action,.progress,.end,.heading,.input,.listen,.track,.message,.stamp-row,.cargo,.ticket{display:flex;align-items:center}
+header,.heading,.end{justify-content:space-between}
+header{height:74px;gap:12px}
+.brand{font-size:22px;font-weight:830;letter-spacing:-.04em;gap:10px;margin-right:auto}
+.brand b{color:var(--gold)}
+.brand svg{height:42px;width:42px}
+.flex{gap:9px;justify-content:center;flex-wrap:wrap}
+.tool,.action,.listen{border-radius:14px;min-height:43px;line-height:1.17;padding:10px 15px;justify-content:center;gap:8px;font-size:15px;font-weight:760;background:#153356;border:1px solid var(--line)}
+.tool.icon{padding:10px}
+.action{color:#172944;background:linear-gradient(180deg,#ffdb8d,#ffc45e);font-weight:860;font-size:18px;border:1px solid var(--gold);box-shadow:0 3px #be762e,0 6px 21px #ffbd4314;min-height:49px;padding:12px 21px}
+.action:disabled{background:#1b3658;color:#8da7c3;border-color:var(--line);box-shadow:none}
+.listen{color:#d8f2ff;background:#1a4568;padding:8px 12px}
+.hero,.board,.finish{border:1px solid var(--line);background:linear-gradient(132deg,#17375c,#102748 76%);border-radius:27px;box-shadow:0 18px 48px #020e2333;isolation:isolate;overflow:hidden}
+.hero{display:grid;grid-template-columns:1.02fr 1fr;align-items:stretch}
+.copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:20px;padding:clamp(23px,3.8vw,52px)}
+.copy p,.finish p{font-size:clamp(16px,1.58vw,19px);color:#e0eaf7;line-height:1.48;text-wrap:pretty}
+.over{color:var(--gold);font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
+.heroArt{position:relative;overflow:hidden;container-type:size;min-height:clamp(390px,44vw,545px)}
+.heroArt>.pic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;width:max(100cqh,100cqw);border-radius:0}
+.heroArt:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#112a4b 0,transparent 11%)}
+.pic{display:block;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1/1;width:100%;border-radius:15px;flex-shrink:0}
+.pic:before{content:'';position:absolute;inset:0;background-image:var(--image);background-size:var(--size);background-position:var(--px) var(--py);background-repeat:no-repeat;transform:scale(1.075)}
+.progress{gap:8px;list-style:none;padding:0;margin:0 0 15px}
+.progress li{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);background:#0d2441b8;border-radius:16px;font-weight:760;font-size:15px}
+.progress li.active{background:#ffcf77;color:#1a2942;border-color:#ffe3a3}
+.progress li.won{background:#103d4a;color:#a8f4dc}
+.med{display:inline-grid;place-items:center;flex-shrink:0;width:33px;height:33px;border-radius:50%;font-weight:870;color:var(--ice);background:#173c60}
+.won .med,.med.sealed{background:#a53a35;color:var(--paper);box-shadow:inset 0 0 0 3px #a53a35,inset 0 0 0 4px #f4b36c,0 2px #692624}
+.active .med{color:var(--paper);background:#233854}
+.heading{gap:15px;margin-bottom:12px}
+.heading .tiny{font-weight:740;text-align:right}
+.track{gap:4px;margin-top:8px;justify-content:flex-end}
+.track i{display:block;height:6px;border-radius:4px;width:18px;background:#ffffff1a}
+.track .on{background:var(--mint)}
+.board,.finish{padding:clamp(16px,2.4vw,27px)}
+.rule{font-size:clamp(16px,1.7vw,19px);color:#e6f2ff;margin:0 0 18px;text-wrap:pretty}
+.columns{display:grid;grid-template-columns: minmax(0,.94fr) minmax(0,1.06fr);gap:clamp(15px,2.6vw,32px);align-items:center}
+.stack{display:flex;align-items:center;flex-direction:column;gap:13px;text-align:center;min-width:0}
+.stack>p{color:#d5e7f6;max-width:40ch}
+.stack>.pic{width:min(100%,257px);box-shadow:0 5px 16px #04183055}
+.end{margin-top:20px;border-top:1px solid var(--line);padding-top:16px;gap:14px}
+.message{gap:9px;font-size:16px;color:#d4e4f6;flex:1;text-align:left}
+.message.ok{color:var(--mint)}
+.message.bad{color:#ffda8a}
+.end .action{min-height:43px;padding:9px 16px;font-size:16px}
+.end .flex{flex-shrink:0}
+.letter{width:100%;padding:clamp(17px,2vw,26px);display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(120deg,#fffaeb,#f8eaca) padding-box,repeating-linear-gradient(130deg,#cf5945 0 12px,#f9f4e3 12px 22px,#2e6c92 22px 34px,#f9f4e3 34px 44px) border-box;border:6px solid transparent;border-radius:18px;color:var(--ink);box-shadow:0 5px #0e223c;font-weight:700}
+.letter .over,.ticket .over{color:#98512d}
+.letter strong{display:block;font-size:clamp(25px,3vw,34px);line-height:1.2;letter-spacing:-.02em}
+.letter>.pic{width:138px;height:auto}
+.letter .listen,.ticket .listen{background:#f8e7c2;color:#144674;border:1px solid #d5b989}
+.letter .muted{color:#5d5060}
+.letter .tool{color:#f4fbff}
+.markset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(100%,412px);margin:auto}
+.mark{display:flex;align-items:center;justify-content:center;gap:5px;flex-direction:column;color:var(--ink);font-weight:790;background:#ffefcd;border-radius:7px;box-shadow:0 0 0 3px #fdeac8,0 6px 0 #07192c;padding:7px;position:relative;min-width:0}
+.mark:after{content:'';position:absolute;inset:0;border:2px dashed #95715570;pointer-events:none;border-radius:7px}
+.mark .pic{width:100%;max-width:128px;border-radius:5px}
+.mark.word{font-size:clamp(19px,2.5vw,25px);min-height:89px}
+.mark.chosen,.tile.chosen,.gift.chosen{box-shadow:0 0 0 4px var(--gold);background:#ffdf8c;color:#152541}
+.mark.wrong,.tile.wrong{box-shadow:0 0 0 3px #fa9878}
+.mark.hit,.tile.hit,.gift.hit{background:#baf9de;box-shadow:0 0 0 3px #5ddbaf;color:#143a38}
+.mark.hit:before{content:'✓';position:absolute;z-index:2;right:4px;top:4px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#13806a;color:white;font-size:21px}
+.input{width:100%;justify-content:center;gap:6px;flex-wrap:wrap;min-height:58px}
+.slot,.tile{min-height:49px;min-width:43px;display:inline-grid;place-items:center;line-height:1;padding:8px 11px;font-weight:840;font-size:clamp(19px,2.2vw,25px);border-radius:12px}
+.slot{background:#081c36;color:#8aafcf;border:1px dashed #7494b7}
+.slot.full{border:1px solid #88ddc5;color:#a4f5d9}
+.tile{border:1px solid #acd9fb6b;color:#f8fbff;background:#214e77;box-shadow:0 3px #0c1932}
+.tile:disabled:not(.hit){color:#9db6ce;background:#0d223e;opacity:.72;box-shadow:none}
+.ticket{gap:10px;justify-content:space-between;padding:11px 14px;background:#ffefcf;color:#19304c;border-radius:15px;text-align:left;font-size:17px;font-weight:780}
+.ticket .listen{flex-shrink:0;padding:8px}
+.ticket .listen .ico{width:19px}
+.cargo{gap:11px;justify-content:center;flex-wrap:wrap}
+.gift{flex:1;min-width:77px;max-width:135px;padding:6px;text-align:center;background:#173f65;color:#fdf8e9;display:grid;gap:5px;border:2px solid #94bfdd4b;border-radius:17px;font-weight:820}
+.gift .pic{border-radius:11px}
+.gift:disabled{opacity:.5}
+.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%}
+.person{padding:11px 5px;min-height:100px;border-radius:14px;background:#09213e;border:2px dashed #96b1c274;font-weight:800;color:#d8ebff;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
+.person.ready{border-color:var(--gold)}
+.person .pic{width:64px;border-radius:9px}
+.person.done{background:#124d56;color:var(--mint);border:1px solid var(--mint)}
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:10px;border-radius:22px;background:#0a1c37;width:min(100%,410px);margin:auto}
+.step{position:relative;border-radius:10px;aspect-ratio:1;padding:0;display:grid;place-items:center;color:#8fbcce;background:#26435e;min-width:0}
+.step svg{width:94%;height:auto}
+.step.path{background:#46718b}
+.step.may{background:#accce1;color:#173353;box-shadow:inset 0 0 0 2px #e0f8fc;font-size:24px;font-weight:840}
+.step.snow{background:transparent}
+.step.current{background:#ffca65;color:#123046}
+.step.current:after{content:'◆';display:grid;place-items:center;position:absolute;right:-3px;top:-3px;width:22px;height:22px;background:#ffdb78;color:#162d45;border-radius:50%;font-size:16px;box-shadow:0 0 0 2px #122648}
+.step.done:before{content:'✓';position:absolute;right:0;bottom:0;background:#148471;color:white;border-radius:9px;padding:1px 5px;font-weight:850}
+.step.clue{outline:3px solid var(--gold)}
+.finish{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+.finish>.pic{width:min(100%,270px)}
+.stamp-row{gap:11px;justify-content:center}
+.stamp-row .med{font-size:20px;width:44px;height:44px}
+dialog{background:#102b4b;color:#fdfbf4;border:1px solid var(--line);border-radius:23px;width:min(560px,92vw);max-height:88dvh;padding:24px}
+dialog::backdrop{background:#07162bc7;backdrop-filter:blur(4px)}
+dialog p{margin:13px 0 18px}
+.dictionary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:17px 0}
+.dictionary button{display:flex;align-items:center;gap:9px;text-align:left;background:#1c4066;border-radius:13px;padding:7px}
+.dictionary .pic{width:54px;border-radius:9px}
+.dictionary b{display:block;color:#ffdd91;font-size:17px}
+.dictionary small{display:block}
+@media(hover:hover){button:hover:not(:disabled),a:hover{transform:translateY(-2px);filter:brightness(1.1)}}
+@media(max-width:850px){
+ main{width:96%}.progress li{padding:9px 6px;justify-content:center;font-size:13px;gap:5px}
+ .progress .med{width:29px;height:29px}.ticket{font-size:16px}.mark .pic{max-width:105px}
+}
+@media(max-width:700px){
+ main{width:94%}header{height:62px;gap:6px}.brand{font-size:17px;gap:6px}.brand svg{width:31px;height:31px}.tool{padding:8px 10px;gap:5px;font-size:14px}.tool.icon{padding:9px}
+ .hero{grid-template-columns:1fr}.heroArt{order:-1;min-height:clamp(180px,54vw,295px)}.heroArt:after{background:linear-gradient(0deg,#112a4b,transparent 15%)}.copy{padding:20px;gap:14px}
+ .columns{grid-template-columns:1fr;gap:15px}.progress{gap:5px;margin-bottom:10px}.progress li{flex-direction:column;padding:6px 1px;border-radius:11px;font-size:11px}
+ .board{padding:14px;border-radius:21px}.heading{margin-bottom:9px}.track i{width:10px;height:5px}.rule{margin-bottom:13px}
+ .stack{gap:9px}.stack>.pic{width:142px}.letter{gap:8px;padding:13px}.letter>.pic{width:92px}.mark .pic{max-width:93px}.markset{gap:12px;max-width:313px}.mark.word{min-height:58px}.mark{font-size:14px}.tile,.slot{min-height:44px;min-width:34px;padding:7px 9px}
+ .end{margin-top:14px;padding-top:12px;flex-direction:column;align-items:stretch;gap:10px}.message{font-size:15px}.end .action{flex:1}.end .tool{flex:1}.step{border-radius:8px}
+ .ticket{padding:8px 10px}.gift{max-width:97px;min-width:0;font-size:13px;padding:4px}.cargo{gap:6px}.person{min-height:85px}.person .pic{width:49px}
+ .dictionary{gap:5px}dialog{padding:15px}.dictionary .pic{width:39px}.dictionary b{font-size:15px}.dictionary small{font-size:12px}
+}
+@media(max-width:460px){
+ .input{gap:4px}.slot,.tile{min-width:28px;padding:7px;min-height:44px}.brand b{display:block}.brand{font-size:15px;line-height:1.05}.brand svg{display:none}.tool .ico{width:17px;height:17px}.progress li{font-size:10px}.progress .med{width:26px;height:26px}.tool{padding:8px}
+ .map{gap:4px;padding:7px}.ticket{font-size:15px}.gift{font-size:12px}.dictionary{grid-template-columns:1fr}.dictionary .pic{width:48px}.dictionary small{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hero,.finish{animation:arrival .28s ease both}
+ .mark.hit,.med.sealed{animation:seal .28s ease both}
+ @keyframes arrival{from{opacity:.45;transform:translateY(4px)}}
+ @keyframes seal{from{transform:scale(1.1) rotate(-5deg);opacity:.5}}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="9" width="42" height="31" rx="8" fill="#ffca68"/><path d="M5 13 24 28 43 13M5 36 18 24m25 12L30 24" fill="none" stroke="#875027" stroke-width="2.6"/><path d="m24 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#fffbed"/></svg><span>Grammar <b>Safari</b></span></div>
+ <a href="../index.html" class="tool">← Квесты</a>
+ <button class="tool" id="lex" aria-haspopup="dialog">Слова</button>
+ <button class="tool icon" id="reset" title="Начать сначала" aria-label="Начать сначала" aria-haspopup="dialog"></button>
+</header>
+<div id="game"></div>
+<div class="tiny" id="voiceNotice" role="status"></div>
+</main>
+<dialog id="dialog"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={reset:'M4 5v6h6M5 10a8 8 0 1 1 1 8',sound:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14',next:'M4 12h16m-7-7 7 7-7 7',lamp:'M9 17q0-2-2-4a7 7 0 1 1 14 0q-2 2-10 0M9 21h6',ok:'m4 12 5 5 11-11',mail:'M3 5h18v14H3Zm0 1 9 7 9-7'};
+const icon=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+const btn=(a,t,cl='tool',off=false,label='')=>'<button data-a="'+a+'" class="'+cl+'" '+(off?'disabled':'')+(label?' aria-label="'+label+'"':'')+'>'+t+'</button>';
+const say=(t,label='Слушать')=>'<button class="listen" data-say="'+t+'" aria-label="Послушать '+t+'">'+icon('sound')+label+'</button>';
+const flex=html=>'<div class="flex">'+html+'</div>';
+const over=t=>'<div class="over">'+t+'</div>';
+const gap=html=>'<div class="stack">'+html+'</div>';
+const columns=(a,b)=>'<div class="columns">'+a+b+'</div>';
+const row=(text,extra)=>'<div class="ticket"><span>'+text+'</span>'+extra+'</div>';
+const pic=(i,s='snow')=>'<span aria-hidden="true" class="pic" style="--image:url(../'+s+'.webp);--size:400% 400%;--px:'+((i%4)*100/3)+'%;--py:'+(Math.floor(i/4)*100/3)+'%"></span>';
+const photo=i=>pic(i,'story');
+const words={
+ tree:[0,'рождественская ёлка','Christmas tree'],star:[1,'звезда'],present:[2,'подарок'],stocking:[3,'рождественский чулок'],snowman:[4,'снеговик'],reindeer:[5,'северный олень'],sleigh:[6,'сани'],bell:[7,'колокольчик'],snowflake:[10,'снежинка'],clock:[12,'часы'],cocoa:[13,'горячий шоколад','hot chocolate'],envelope:[15,'конверт']
+};
+const en=w=>words[w][2]||w,ru=w=>words[w][1],image=w=>pic(words[w][0]);
+const scenes=[1,2,5,3],caps=['Марки','Слова','Подарки','Доставка','Секрет'],titles=['Марки для Мии','Слова в сугробе','Кому посылка?','Вечерний рейс','Почтовый пароль'];
+const seals=['A','T','R','S'];
+const lines=[
+ ['tree','star','present','bell'],['stocking','snowman','reindeer','sleigh'],['envelope','snowflake','clock','cocoa']
+];
+const first=lines.flat();
+const spelling=['star','bell','clock','sleigh','present','snowman','stocking','envelope'];
+const people=['Mia','Ben','Leo'];
+// First clue fixes one owner. A negative clue distinguishes the other two.
+const puzzles=[
+ {items:['present','bell','star'],a:0,b:1},
+ {items:['clock','envelope','stocking'],a:1,b:2},
+ {items:['star','present','bell'],a:2,b:0}
+];
+const homes=[{at:0,colour:'red',ru:'красный',paint:'#c54045',w:'envelope'},{at:4,colour:'blue',ru:'синий',paint:'#2368bd',w:'star'},{at:20,colour:'green',ru:'зелёный',paint:'#0f8765',w:'present'},{at:24,colour:'yellow',ru:'жёлтый',paint:'#e09e1f',w:'bell'}];
+const roads=[0,1,2,3,4,5,9,10,11,12,13,14,16,18,20,21,22,23,24];
+const delivery=[1,2,3,0];
+const lengths=[first.length,spelling.length,puzzles.length,delivery.length,3];
+
+const key='grammarSafari.winter.post.v1',winKey='grammarSafari.winter.post.done';
+const model=()=>({level:-1,n:0,ok:false,between:false,retry:[],review:false,seal:0,pos:12,done:false,pick:-1,filled:[],placed:[],error:'',tip:'',options:[],last:''});
+let s=model();
+try{const m=JSON.parse(localStorage.getItem(key));if(m&&m.level>=-1&&m.level<=4&&Array.isArray(m.options)&&Array.isArray(m.retry))s=m}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(s));if(s.done)localStorage.setItem(winKey,'1')}catch{}}
+function shuffle(a){
+ const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b
+}
+const id=()=>s.review?s.retry[0]:s.n;
+function target(){
+ if(s.level===1)return spelling[id()].toUpperCase().split('');
+ if(s.n===0)return ['S','T','A','R'];
+ if(s.n===1)return ['Merry','Christmas!'];
+ return ['Happy','New','Year!']
+}
+function prepare(){
+ s.pick=-1;s.placed=[];s.filled=[];s.ok=false;s.error='';s.tip='';s.last='';
+ if(s.level===0)s.options=shuffle(lines[Math.floor(id()/4)]);
+ if(s.level===2)s.options=shuffle(puzzles[id()].items);
+ if(s.level===1||s.level===4){
+  const t=target();s.options=shuffle(t);
+  if(s.options.join('')===t.join(''))s.options.push(s.options.shift())
+ }
+}
+function begin(level){
+ s.level=level;s.n=0;s.review=false;s.retry=[];s.between=false;s.pos=12;prepare()
+}
+function bad(text){
+ s.tip='';s.error=text;
+ if(s.level<2&&!s.review&&!s.retry.includes(id()))s.retry.push(id())
+}
+function success(text,voice){
+ s.ok=true;s.error='';s.tip='';s.last=text;s.voice=voice
+}
+function proceed(){
+ if(!s.ok)return;
+ if(s.review)s.retry.shift();else s.n++;
+ if(s.n>=lengths[s.level]){
+  if(s.retry.length){s.review=true;prepare();return}
+  if(s.level===4){s.done=true;return}
+  s.between=true;s.seal=s.level+1;return
+ }
+ prepare()
+}
+function speak(t){
+ const info=$('voiceNotice');
+ if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){info.textContent='Голос недоступен. Прочитай надпись вместе с учителем.';return}
+ try{
+  speechSynthesis.cancel();info.textContent='';
+  const msg=new SpeechSynthesisUtterance(t);msg.lang='en-GB';msg.rate=.81;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='en-gb');if(v)msg.voice=v;
+  msg.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))info.textContent='Голос недоступен. Прочитай надпись вслух.'};
+  speechSynthesis.speak(msg)
+ }catch{info.textContent='Прочитай надпись вместе с учителем.'}
+}
+const sealRow=()=>'<div class="stamp-row">'+seals.map((l,i)=>'<span class="med '+(i<s.seal?'sealed':'')+'">'+(i<s.seal?l:'?')+'</span>').join('')+'</div>';
+function intro(){
+ return '<section class="hero"><div class="copy">'+over('Зимний квест • Письма и подарки')+'<h1>Почта Северного полюса</h1><p>Метель перепутала письма. Мия ищет марки, Бен собирает посылки, а сани уже ждут у ворот.</p>'+sealRow()+'<p>Помоги друзьям доставить почту. Собери четыре печати и открой ящик с праздничным поздравлением.</p>'+btn('start','Начать смену '+icon('next'),'action')+'</div><div class="heroArt">'+photo(0)+'</div></section>'
+}
+function route(){
+ return '<ol class="progress">'+caps.map((t,i)=>'<li class="'+(s.seal>i||s.done?'won':s.level===i?'active':'')+'"><span class="med">'+(s.seal>i?seals[i]:i===4&&s.done?'✓':i+1)+'</span>'+t+'</li>').join('')+'</ol>'
+}
+function between(){
+ const text=['Мия наклеила все марки. На первом конверте проступила буква. Помоги Бену восстановить надписи на посылках.','Все слова на месте! Теперь загляни в письма. Нужно понять, кто какой подарок ждёт.','Подарки для друзей готовы. На почте остались четыре срочные доставки. Сани у дверей!','Все дома получили почту. Собери из букв на печатях пароль от ящика с поздравлением.'][s.level];
+ return '<section class="hero"><div class="copy">'+over('Печать '+s.seal+' из 4')+'<h2>Буква '+seals[s.level]+' у тебя!</h2>'+sealRow()+'<p>'+text+'</p>'+btn('move',caps[s.level+1]+' '+icon('next'),'action')+'</div><div class="heroArt">'+photo(scenes[s.level])+'</div></section>'
+}
+function stamps(){
+ const w=first[id()],rev=id()>=8;
+ const envelope='<div class="letter">'+over(rev?'Слово для картинки':'Марка для письма')+(rev?image(w)+'<b>'+ru(w)+'</b>':'<strong>'+en(w)+'</strong>'+say(en(w)))+'</div>';
+ const opts='<div class="markset">'+s.options.map((v,i)=>btn('pick'+i,rev?en(v):image(v)+'<span>'+ru(v)+'</span>','mark '+(rev?'word ':'')+(s.ok&&v===w?'hit':s.pick===i?'wrong':''),s.ok,rev?en(v):ru(v))).join('')+'</div>';
+ return columns(gap(envelope),opts)
+}
+function builder(){
+ const t=target(),secret=s.level===4,code=secret&&s.n===0,w=secret?'star':spelling[id()];
+ const text=secret?['Звезда','С Рождеством!','С Новым годом!'][s.n]:ru(w);
+ const voice=secret&&!code?t.join(' '):w;
+ const illustration=secret&&!code?photo(s.n===1?7:13):image(w);
+ const slots=t.map((l,i)=>'<span class="slot '+(i<s.filled.length?'full':'')+'">'+(i<s.filled.length?l:'·')+'</span>').join('');
+ const selection=s.options.map((l,i)=>btn('pick'+i,l,'tile',s.ok||s.filled.includes(i))).join('');
+ return columns(gap(illustration+'<h3>'+text+'</h3>'+say(voice)),gap((code?sealRow():'')+'<div class="input">'+slots+'</div><div class="input">'+selection+'</div>'))
+}
+function gifts(){
+ const {items,a,b}=puzzles[id()],other=3-a-b;
+ const clue1=(items[a]==='envelope'?'An ':'A ')+items[a]+' for '+people[a]+'.',clue2='No '+items[other]+' for '+people[b]+'.';
+ const clues=gap(over('Две записки')+'<div style="width:100%;display:grid;gap:8px">'+row(clue1,say(clue1,''))+row(clue2,say(clue2,''))+'</div>'+photo(5));
+ const parcels='<div class="cargo">'+s.options.map((w,i)=>btn('pick'+i,image(w)+'<span>'+w+'</span>','gift '+(s.pick===i?'chosen':''),s.placed.includes(w)||s.ok)).join('')+'</div>';
+ const boxes='<div class="people">'+people.map((p,i)=>btn('person'+i,(s.placed[i]?image(s.placed[i]):icon('mail'))+p,'person '+(s.placed[i]?'done':s.pick>=0?'ready':''),!!s.placed[i]||s.ok||s.pick<0)).join('')+'</div>';
+ return columns(clues,gap(parcels+boxes))
+}
+function iconHouse(colour){
+ return '<svg viewBox="0 0 70 70" aria-hidden="true"><path d="M46 9h9v18h-9" fill="#ad7558"/><path d="M10 28 35 9 60 28v33H10z" fill="#ffefc5"/><path d="M4 28 35 3 66 28v9L35 14 4 37Z" fill="#fffbec"/><path d="M3 32 35 7 67 32v10L35 18 3 42Z" fill="'+colour+'"/><rect x="17" y="36" width="14" height="25" rx="2" fill="#593636"/><rect x="37" y="35" width="18" height="19" rx="2" fill="'+colour+'"/><path d="M46 35v19M37 44h18" stroke="#fff1ce" stroke-width="2"/><path d="M10 62h50" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'
+}
+const pine='<svg viewBox="0 0 70 70" aria-hidden="true"><path d="M35 9 20 32h6L14 47h7L10 61h50L48 47h8L44 32h6Z" fill="#277061"/><path d="M35 7 20 32l14-6 16 6ZM25 35 14 47l20-5 22 5-11-12-11-4Z" fill="#c6def2"/></svg>';
+const sleigh='<svg viewBox="0 0 70 70" aria-hidden="true"><path d="M12 52h43q10 0 8-11m-41 0v11m22-11v11" fill="none" stroke="#633829" stroke-width="5" stroke-linecap="round"/><rect x="21" y="20" width="23" height="20" rx="3" fill="#126759"/><path d="M32 20v17" stroke="#fff5c1" stroke-width="4"/><path d="M8 16h8l6 17h30l6-6q1 18-11 18H20Q8 44 8 16" fill="#c63f40"/><path d="M8 16h8" stroke="#fff" stroke-width="5"/></svg>';
+function near(a,b){return Math.abs(a-b)===5||Math.abs(a-b)===1&&Math.floor(a/5)===Math.floor(b/5)}
+function routeHint(){
+ const end=homes[delivery[id()]].at,q=[[s.pos]],done=[s.pos];
+ while(q.length){
+  const z=q.shift(),n=z[z.length-1];if(n===end)return z[1];
+  roads.filter(p=>near(n,p)&&!done.includes(p)).forEach(p=>{q.push([...z,p]);done.push(p)})
+ }
+}
+function mapView(){
+ const h=homes[delivery[id()]],text='Take the '+h.w+' to the '+h.colour+' house.';
+ const map='<div class="map">'+Array.from({length:25},(_,i)=>{
+  if(!roads.includes(i))return '<div class="step snow">'+pine+'</div>';
+  const loc=homes.findIndex(t=>t.at===i),at=i===s.pos,may=near(i,s.pos)&&!s.ok;
+  const label=loc<0?'Дорога':homes[loc].ru+' дом';
+  return btn('road'+i,at?sleigh:loc>=0?iconHouse(homes[loc].paint):may?'•':'','step '+(at?'current':may?'may':'path')+(delivery.slice(0,s.n).includes(loc)?' done':'')+(s.tip&&routeHint()===i?' clue':''),!may,label)
+ }).join('')+'</div>';
+ return columns(map,gap(image(h.w)+'<h3>'+text+'</h3>'+say(text)+(s.pos===h.at&&!s.ok?btn('drop','Доставить','action'):'<p>Цвет крыши подскажет адрес.</p>')))
+}
+function clue(){
+ if(s.level===0){const w=first[id()];return en(w)+' · '+ru(w)}
+ if(s.level===1||s.level===4)return 'Следующий кусочек '+target()[s.filled.length]+'.'
+ if(s.level===2){
+  const {items,a,b}=puzzles[id()],other=3-a-b;
+  return people[a]+' получает '+items[a]+'. '+people[b]+' не получает '+items[other]+'. Кому остаётся '+items[other]+'?'
+ }
+ const h=homes[delivery[id()]];return 'Нужен '+h.ru+' дом. '+(s.pos===h.at?'Нажми Доставить.':'Сделай шаг к клетке с обводкой.')
+}
+function task(){
+ const index=s.level,total=lengths[index];
+ const rule=[id()>=8?'Посмотри на рисунок. Выбери марку с английским словом.':'Прочитай слово или послушай его. Нажми на нужную марку.','Ветер рассыпал буквы. Нажимай их по порядку, чтобы восстановить слово.','У каждого один подарок. Прочитай обе записки. Нажми подарок, потом имя.','Веди сани по светлым клеткам. У нужного дома нажми кнопку доставки.',s.n===0?'Вспомни английское слово и нажми буквы в нужном порядке.':'Собери пожелание из слов. Послушай его и прочитай вслух.'][index];
+ const bar='<div><div class="tiny">'+(s.review?'Повтор • осталось '+s.retry.length:(s.n+1)+' из '+total)+'</div><div class="track">'+Array.from({length:total},(_,i)=>'<i class="'+(i<s.n+Number(s.ok)?'on':'')+'"></i>').join('')+'</div></div>';
+ const title=index===4&&s.n>0?'Открытка для друзей':titles[index];
+ const note=s.ok?s.last:s.tip||s.error||['Назови слово вслух.','Повтори слово по памяти.','Сначала выполни первую просьбу.','Послушай название цвета.','Все нужные кусочки перед тобой.'][index];
+ const next=index===4&&s.n===2?'Открыть ящик':s.n+1===total&&!s.retry.length?'Получить печать':'Дальше';
+ const controls=s.ok?say(s.voice,'Повторить')+btn('next',next+' '+icon('next'),'action'):btn('tip',icon('lamp')+'Подсказка');
+ return '<section class="board"><div class="heading"><h2>'+title+'</h2>'+bar+'</div><p class="rule">'+rule+'</p>'+[stamps,builder,gifts,mapView,builder][index]()+'<div class="end"><div class="message '+(s.ok?'ok':s.error?'bad':'')+'" role="status">'+icon(s.ok?'ok':'lamp')+'<span>'+note+'</span></div>'+flex(controls)+'</div></section>'
+}
+function finale(){
+ return '<section class="hero"><div class="copy">'+over('Почта Северного полюса')+'<h2>Почта доставлена!</h2><p>Пароль STAR зажёг звезду на ёлке. Из ящика вылетела последняя открытка. Она для тебя!</p><div class="letter"><h3>Merry Christmas!<br>Happy New Year!</h3>'+say('Merry Christmas! Happy New Year!')+'</div><a class="action" href="../lodge/index.html">Следующий квест '+icon('next')+'</a></div><div class="heroArt">'+photo(14)+'</div></section>'
+}
+function render(){
+ $('game').innerHTML=s.level===-1?intro():route()+(s.done?finale():s.between?between():task());
+ save()
+}
+function act(a){
+ if(a==='start'&&s.level<0){begin(0);return}
+ if(s.done||s.level<0)return;
+ if(s.between){if(a==='move')begin(s.level+1);return}
+ if(s.ok){if(a==='next')proceed();return}
+ if(a==='tip'){s.error='';s.tip=clue();return}
+ const match=/^(pick|person|road)(\d+)$/.exec(a);
+ if(!match&&a!=='drop')return;
+ const n=match?+match[2]:-1,verb=match?match[1]:'';
+ if(verb==='pick'){
+  if(n>=s.options.length||s.filled.includes(n))return;
+  const v=s.options[n];
+  if(s.level===0){
+   const w=first[id()];s.pick=n;
+   if(v===w)success(en(w)+' · '+ru(w)+'. Марка на месте!',en(w));
+   else bad('Это '+en(v)+' · '+ru(v)+'. Попробуй другую марку.')
+  }else if(s.level===1||s.level===4){
+   const t=target();
+   if(v!==t[s.filled.length]){bad('Сначала нужен другой кусочек. Послушай ещё раз.');return}
+   s.error='';s.tip='';s.filled.push(n);
+   if(s.filled.length===t.length){
+    const text=t.join(s.level===4&&s.n>0?' ':'');
+    success(s.level===4&&s.n===0?'Пароль STAR подошёл!':text+' · Получилось! Прочитай вслух.',s.level===1?en(spelling[id()]):s.n===0?'star':text)
+   }
+  }else if(s.level===2&&!s.placed.includes(v)){s.pick=n;s.error='';s.tip='Теперь выбери имя.'}
+  return
+ }
+ if(s.level===2&&verb==='person'&&s.pick>=0&&n<3&&!s.placed[n]){
+  const w=s.options[s.pick],p=puzzles[id()];
+  if(p.items[n]!==w){bad('Проверь обе записки. No значит, что этот подарок не подходит.');return}
+  s.placed[n]=w;s.pick=-1;s.error='';s.tip='Упаковано! Выбери следующий подарок.';
+  if(s.placed.filter(Boolean).length===3){
+   const voice=people.map((p,i)=>(s.placed[i]==='envelope'?'An ':'A ')+s.placed[i]+' for '+p+'.').join(' ');
+   success(voice,voice)
+  }
+  return
+ }
+ if(s.level!==3)return;
+ const h=homes[delivery[id()]];
+ if(verb==='road'&&roads.includes(n)&&near(n,s.pos)){
+  s.pos=n;s.error='';s.tip='';
+  const other=homes.find(t=>t.at===s.pos);
+  if(other&&other!==h)bad('Это '+other.ru+' дом. Сверь цвет и продолжай путь.');
+  if(other===h)s.tip='Адрес верный. Можешь доставить почту!'
+ }else if(a==='drop'&&s.pos===h.at)success('Доставлено! '+h.colour+' · '+h.ru+'.','Take the '+h.w+' to the '+h.colour+' house.')
+}
+function modal(which){
+ const d=$('dialog');
+ d.innerHTML=which==='lex'?'<h2>Слова на почте</h2><p>Нажми карточку и повтори слово вслух.</p><div class="dictionary">'+first.map(w=>'<button data-say="'+en(w)+'">'+image(w)+'<span><b>'+en(w)+'</b><small>'+ru(w)+'</small></span></button>').join('')+'</div>'+flex(homes.map(h=>say(h.colour,h.colour+' · '+h.ru)).join(''))+'<p></p>'+flex(btn('close','К заданию','action')):'<h2>Начать сначала?</h2><p>Все печати и ответы этого квеста сбросятся.</p>'+flex(btn('close','Отмена')+btn('restart','Начать заново','action'));
+ d.showModal()
+}
+$('reset').innerHTML=icon('reset');
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.say){speak(b.dataset.say);return}
+ if(['lex','reset'].includes(b.id)){modal(b.id);return}
+ const a=b.dataset.a;if(!a)return;
+ if(a==='close'){$('dialog').close();return}
+ if(a==='restart'){$('dialog').close();s=model();try{localStorage.removeItem(winKey)}catch{}}
+ else act(a);
+ render();
+ if(['move','next','start','restart'].includes(a))window.scrollTo(0,0)
+});
+render();
+</script>
+</body>
+</html>

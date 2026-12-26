@@ -1,0 +1,44 @@
+.art.glacier:before{background-size:400% 400%;transform:scale(1.035)}
+.tile .art.glacier:before{transform:translateY(50%) scale(1.035)}
+.winter .tile{background:linear-gradient(140deg,#193c58,#0b2b48);border-color:#9cdaff6b}
+.winter h3{color:#ffdc91}
+.frostGame{margin:auto;max-width:920px;text-align:center}
+.stage:has(.frostGame){background:radial-gradient(ellipse at 30% 0%,#1d5773,#102440);border-color:#8bc4f560}
+.frostGame .icicle{display:block;width:100%;aspect-ratio:1;border-radius:16px;position:relative;overflow:hidden}
+.icicle:before{content:'';position:absolute;inset:-1.6%;background-image:var(--sprite);background-size:400% 400%;background-position:var(--sx) var(--sy)}
+.snowTrack{display:flex;gap:6px;max-width:500px;margin:0 auto 20px}
+.snowTrack i{flex:1;background:#ffffff25;height:8px;border-radius:10px}
+.snowTrack .right{background:#75f0d7}
+.snowTrack .miss{background:#ffa684}
+.snowTrack .now{background:var(--sun)}
+.frostGame p{color:#dcf4ff;margin:9px auto 15px}
+.frostGame button:not(.primary){background-color:#224975;border-color:#a6e2fc75}
+.frostGame button.hearSnow{background:#ca4241;border-color:#ffbdb2}
+.frostGame button:hover:not(:disabled){box-shadow:0 0 0 2px var(--sun)}
+.frostPair{display:grid;grid-template-columns: minmax(0,400px) minmax(0,1fr);align-items:center;gap:clamp(14px,4vw,36px);max-width:890px;margin:auto}
+.frostPair h2{line-height:1.26;text-wrap:pretty}
+.frostGame .frostGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.frostGrid .snowSquare{padding:0}
+.frostGrid .icicle{border-radius:11px}
+.lottoSide button,.lottoSide h2{display:block;margin:10px auto}
+.frostGrid .solved{position:relative;display:grid;place-items:center}
+.solved .icicle{opacity:.42}
+.solved b{position:absolute;font-size:34px;color:#a6ffe4;text-shadow:0 1px 5px #003524}
+.frostAnswers{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:535px;margin:18px auto 0}
+.frostSeries{display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px auto}
+.frostSeries>button,.frostSeries>.icicle,.frostSeries>.missing{width:min(15%,138px);padding:4px;font-size:14px;overflow-wrap:anywhere}
+.frostSeries>button .icicle{margin-bottom:5px}
+.frostSeries>.missing{background:#154063;border-radius:15px;aspect-ratio:1;display:grid;place-items:center;font-size:38px;border:2px dashed #7dc5f7;color:#ffcb6e}
+.frostWindow{position:relative}
+.frostWindow>div{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border-radius:16px;overflow:hidden}
+.frostWindow>div span{display:grid;place-items:center;background:linear-gradient(135deg,#588cc7,#215f8e 70%,#61b0cf);border:1px solid #b0e8ff80;color:#bdeafa;font-size:32px}
+.frostWindow>div .melt{visibility:hidden}
+.frostNote h2{font-size:clamp(21px,2.4vw,27px);line-height:1.4;margin:16px auto}
+.frostNote h2 .icicle,.wonFrost .icicle{width:min(39vw,185px);margin:14px auto}
+.frostNote h2 button{display:block;font-size:15px;margin:12px auto}
+.frostNote small{display:block;color:#bdeafa;font-weight:540;letter-spacing:0;font-size:17px}
+.frostLine{margin:8px auto;padding:10px;border-bottom:1px solid #679ec776;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.frostLine .icicle{width:55px}
+.icySteps{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:23px auto 8px}
+.icySteps button:not(.primary){color:#16345a;background:linear-gradient(#fff,#8ce5ff);box-shadow:0 6px 0 #2772a4;padding:16px;font-size:18px}
+@media(max-width:700px){.frostPair{grid-template-columns:1fr;gap:12px}.frostPair>div:first-child{width:min(65vw,260px);margin:auto}.frostPair>.frostGrid:first-child{width:min(86vw,350px)}.frostSeries>button,.frostSeries>.icicle,.frostSeries>.missing{width:30%}.frostGame h2{font-size:21px}.lottoSide button{display:inline-block;margin:4px}.frostAnswers button,.icySteps button:not(.primary){padding:9px 5px;font-size:16px}.frostGrid .snowSquare{min-height:0}.frostSeries{gap:5px}.frostSeries>button{padding:2px;font-size:13px}}

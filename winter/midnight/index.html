@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091630">
+<title>Зажги ёлку до полуночи • Grammar Safari</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffcb61' d='M32 2 41 22 63 25 46 40 51 62 32 51 13 62 18 40 1 25 23 22Z'/%3E%3C/svg%3E">
+<link rel="preload" href="../snow.webp" as="image">
+<link rel="preload" href="../story.webp" as="image">
+<style>
+:root{color-scheme:dark;--sky:#091630;--deep:#132746;--edge:#b2ddfa38;--snow:#fffaf0;--ice:#c0d8f6;--mint:#92efd7;--gold:#ffcf74;--rose:#ffbaa8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% 0%,#25457888,transparent 58%),radial-gradient(ellipse at 89% 72%,#11636957,transparent 58%),var(--sky);background-attachment:fixed;color:var(--snow);font:550 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(#9ecbff6c 1px,transparent 1.5px) 20px 10px/99px 99px,radial-gradient(#fff5d650 .9px,transparent 1.5px) 2px 6px/57px 57px}
+main{width:min(94%,1170px);margin:auto;padding-bottom:24px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.12;letter-spacing:-.037em;font-weight:840}
+h1{font-size:clamp(28px,4.2vw,49px)}
+h2{font-size:clamp(24px,2.4vw,31px)}
+a,button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;font:inherit;color:inherit;line-height:1.18;font-weight:730;background:none;border:0;padding:0;transition:border-color .15s,background .18s,transform .15s;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+button{border:1px solid var(--edge);background:#253e64;border-radius:15px;min-height:45px;padding:10px 15px}
+button:disabled{opacity:.43;cursor:default}
+button:not(:disabled):active{transform:translateY(2px)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(hover:hover){button:not(:disabled):hover{border-color:var(--gold);filter:brightness(1.09);transform:translateY(-2px)}a:hover{color:var(--gold)}}
+svg{display:block;flex:none}
+.icon{width:1.2em;height:1.2em}
+header,.hero,.level,.stages,.dock,.line,.tokens,.actions,footer,.feedback,.play,.score,.links,.prize{display:flex;align-items:center;gap:12px}
+header,.hero,.level,.dock,footer,.score{justify-content:space-between}
+header{height:clamp(62px,9vh,83px)}
+.brand{font-size:clamp(18px,2.2vw,25px);letter-spacing:-.04em;font-weight:850}
+.brand b,.eyebrow,.gold{color:var(--gold)}
+.brand svg{height:1.38em;width:1.38em}
+.links{gap:20px;font-size:15px;color:var(--ice)}
+.square{width:45px;padding:0}
+.hero{margin:8px 0 21px}
+.eyebrow{display:flex;align-items:center;gap:7px;letter-spacing:.11em;text-transform:uppercase;font-size:12px;font-weight:780;margin-bottom:7px}
+.time{display:grid;grid-template-columns:auto auto;gap:0 12px;align-items:center;padding:11px 18px;background:linear-gradient(130deg,#283f64,#102648);border:1px solid #e6b46173;border-radius:19px;color:var(--gold);flex:none}
+.time .icon{grid-row:span 2;width:35px;height:35px}
+.time b{line-height:1.05;font-size:30px;font-weight:830;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.time small{font-size:12px;color:var(--ice)}
+.stages{gap:9px;margin-bottom:16px}
+.stop{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--edge);background:#132849ad;flex:1;min-width:0;border-radius:16px;color:#b8cce6;font-size:15px;font-weight:730}
+.stop b{width:29px;height:29px;display:grid;place-items:center;flex:none;border-radius:50%;background:#213e67;color:#d0def3}
+.stop.current{color:var(--snow);border-color:#f4c368bd;background:linear-gradient(112deg,#6853375c,#254576bf)}
+.stop.current b{background:var(--gold);color:#3f2a13;box-shadow:0 0 13px #ffc06355}
+.stop.done{color:var(--mint)}.stop.done b{background:#1b645f;color:var(--mint)}
+.panel{display:grid;grid-template-columns:37% minmax(0,1fr);background:linear-gradient(130deg,#1d365b,#122443 75%);box-shadow:0 16px 54px #040d203d;border:1px solid #9dc8f05c;padding:9px;gap:12px;border-radius:30px;overflow:hidden}
+.shot{display:block;position:relative;aspect-ratio:1;overflow:hidden;border-radius:17px;background:#1f3b61;flex:none;pointer-events:none}
+.shot:before{content:'';position:absolute;inset:-2%;background-image:var(--image);background-size:400% 400%;background-position:var(--x) var(--y);background-repeat:no-repeat}
+.poster{position:relative;isolation:isolate;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:16px;min-height:438px;container-type:size;background:#0b2548}
+.poster>.shot{border-radius:0;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max(100cqw,100cqh);z-index:-3}
+.poster:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#04132bfa 0%,#071933d9 12%,transparent 43%,transparent 84%,#06142c77)}
+.garland{width:104%;position:absolute;left:-2%;top:0;overflow:visible}
+.bulb{fill:#7388a2;stroke:#0a233d;stroke-width:2}
+.bulb.on{fill:var(--bulb);stroke:#fff4af;filter:drop-shadow(0 0 9px var(--bulb));animation:glow 2.4s ease-in-out infinite alternate}
+.flurry{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-2}
+.flurry i{display:block;position:absolute;width:4px;height:4px;border-radius:50%;background:white;opacity:.72;animation:drift linear infinite}
+@keyframes drift{from{transform:translate(-20px,-20px)}to{transform:translate(24px,630px)}}
+@keyframes glow{to{filter:drop-shadow(0 0 17px var(--bulb)) brightness(1.15)}}
+.note{margin-top:auto;width:100%;padding:0 5px 5px;text-shadow:0 1px 5px #071830}
+.note small{font-size:12px;text-transform:uppercase;font-weight:800;letter-spacing:.1em;color:var(--gold)}
+.note p{font-size:clamp(16px,1.8vw,22px);font-weight:770;line-height:1.25;margin-top:4px}
+.play{flex-direction:column;align-items:stretch;gap:15px;min-width:0;padding:15px 20px 16px 12px}
+.level{gap:12px;font-weight:730;font-size:14px;color:var(--mint)}
+.level .bar{flex:1;height:7px;background:#e8f4ff20;border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#4ccbc8,#ffce70);border-radius:10px}
+.play h2{margin-bottom:5px}
+.lead{color:var(--ice);font-size:16px}
+.challenge{flex:1;display:grid;align-content:center;gap:15px;padding-block:4px}
+.gallery,.terms{display:grid;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.gallery button{min-width:0;padding:4px;position:relative;border-radius:16px}
+.gallery .shot{width:100%;border-radius:12px}
+.terms button{min-width:0;padding:9px 3px;font-size:clamp(17px,1.85vw,23px)}
+.gallery .done:after{content:'✓';position:absolute;right:5px;bottom:5px;color:#043a37;background:var(--mint);border-radius:50%;width:24px;line-height:24px}
+button.done{background:#1b615d;color:var(--mint);opacity:1;border-color:#94f9da8c}
+button.picked{background:#ffe5a8;color:#352411;box-shadow:0 0 0 2px #ffcd67}
+button.nope{background:#673c47;border-color:#ffa694;color:#ffdddd}
+.sentence{text-align:center;font-size:clamp(23px,2.7vw,34px);line-height:1.26;font-weight:800;letter-spacing:-.025em;overflow-wrap:anywhere}
+.translation{text-align:center;color:#e3effe;font-size:clamp(17px,1.9vw,22px);font-weight:690}
+.tokens,.actions,.line{flex-wrap:wrap;justify-content:center;gap:9px}
+.tokens button,.line button{padding:10px 15px;font-size:clamp(18px,2.1vw,25px);box-shadow:0 3px #081632}
+.line{border-bottom:2px dashed #88bdca85;min-height:61px;padding-bottom:12px;color:var(--ice)}
+.line button{color:#082e35;background:var(--mint)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bins button{flex-direction:column;gap:4px;padding-block:14px;font-size:20px}
+.bins button small{font-size:14px;opacity:.86}
+.bins .icon{width:30px;height:30px}
+.choices{display:grid;gap:9px}
+.choices button{justify-content:flex-start;gap:13px;text-align:left;font-size:clamp(17px,1.85vw,22px)}
+.choices b{font-size:13px;background:#071e42;color:#cee5ff;padding:6px 9px;border-radius:9px;flex:none}
+.feedback{border-radius:15px;padding:10px 13px;background:#0a1c389c;color:#cee1fb;font-size:15px;line-height:1.32;min-height:51px;gap:10px}
+.feedback.good{color:#acffdf;background:#134b47}.feedback.try{color:#ffdcbb;background:#553941}
+.feedback .icon{width:23px;height:23px}
+.primary{padding:12px 19px;background:var(--gold);color:#372309;border-color:#ffdc89;font-weight:820}
+.dock{flex-wrap:wrap;gap:8px}
+.dock .actions{gap:7px}
+footer{padding-top:16px;color:var(--ice);font-size:14px}
+.quiet{border-color:transparent;background:none;color:var(--ice);font-size:14px;padding:6px}
+dialog{background:var(--deep);color:var(--snow);border:1px solid var(--edge);border-radius:24px;max-width:min(94%,440px);padding:24px}
+dialog::backdrop{background:#000c22c2}
+dialog p{margin:13px 0 20px}
+.prize{text-align:center;flex-direction:column;justify-content:center;align-items:center;padding:18px 0;gap:14px;margin:auto}
+.prize>.shot{width:112px;border-radius:50%;box-shadow:0 0 0 3px #f4c265,0 0 40px #dca34188;animation:pop .7s ease-out}
+@keyframes pop{from{transform:scale(.3) rotate(-35deg)}75%{transform:scale(1.09) rotate(7deg)}}
+.prize .eyebrow{margin:4px 0 0}
+.prize p{max-width:390px;color:var(--ice)}
+.prize .primary{border-radius:15px}
+.prize .actions{margin-top:5px}
+@media(max-width:980px){
+.stop{gap:6px;padding:8px;font-size:14px}
+.panel{grid-template-columns:33% minmax(0,1fr)}
+.play{padding:11px 8px 11px 3px;gap:12px}
+.gallery,.terms{gap:6px}
+.dock button{padding:9px 11px;font-size:15px}
+}
+@media(max-width:800px){
+main{width:min(95%,655px)}.hero{margin:4px 0 13px}
+h1{font-size:clamp(24px,5vw,36px)}.time{padding:9px 11px;gap:4px}.time b{font-size:24px}.time small{font-size:11px}.time .icon{width:24px;height:24px}
+.panel{grid-template-columns:minmax(0,1fr);gap:4px;padding:7px;border-radius:24px}
+.poster{min-height:0;height:clamp(138px,24vh,195px);justify-content:flex-end;align-items:flex-end;padding:10px;border-radius:17px}
+.poster>.shot{top:50%;left:0;transform:translateY(-50%);width:max(47%,100cqh)}
+.poster:after{background:linear-gradient(90deg,transparent 22%,#09203cf5 47%,#122949)}
+.garland{left:48%;width:52%}.note{width:54%;padding:0 3px 4px 7px}.note small{font-size:11px}.note p{font-size:16px}
+.play{gap:10px;padding:9px 9px 10px}.lead{font-size:15px}.challenge{gap:12px;padding:3px 0}
+.stages{gap:6px;margin-bottom:10px}.stop{flex-direction:column;gap:3px;padding:6px 2px;font-size:13px;border-radius:13px}.stop b{width:24px;height:24px}
+.feedback{font-size:14px;padding:9px;min-height:43px}.dock{gap:6px}.dock button{font-size:14px;min-height:42px}
+footer{padding-top:9px;font-size:13px}
+}
+@media(max-width:510px){
+header{height:56px}.brand{font-size:17px}.brand svg{height:21px;width:21px}.links{gap:10px;font-size:13px}.square{width:39px;min-height:39px;border-radius:12px}
+.hero{gap:6px}h1{font-size:25px}.hero .eyebrow{font-size:10px;margin-bottom:4px;letter-spacing:.07em}
+.time{display:block;text-align:center;padding:8px;border-radius:13px}.time b{font-size:21px}.time small,.time .icon{display:none}
+.stop{font-size:11px}.panel{padding:5px;gap:1px}.poster{height:145px}.note p{font-size:14px}.note small{font-size:10px}
+.play{padding:8px 6px}.level{font-size:12px;gap:8px}.lead{font-size:14px}h2{font-size:22px}
+.gallery,.terms{gap:5px}.gallery button{padding:2px;border-radius:12px}.gallery .shot{border-radius:9px}.terms button{font-size:16px;border-radius:11px}
+.tokens,.line{gap:7px}.tokens button,.line button{font-size:18px;padding:9px 11px}
+.dock .actions{gap:5px}.dock button{font-size:13px;padding:8px 10px;gap:5px}
+.bins button{font-size:17px}.prize>.shot{width:84px}.prize{gap:11px}
+}
+@media(max-width:390px){
+.brand svg,.links a svg{display:none}.links{gap:7px}.brand{font-size:16px}.hero h1{font-size:22px}.stop{font-size:10px}
+.note{width:55%;padding-right:0}.note p{font-size:13px}.note small{font-size:9px}.terms button{font-size:15px}
+.dock .icon{display:none}.dock button{font-size:13px;padding:7px 9px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#f3bf61" d="M20 0l6 13 14 2-11 10 3 14-12-7-12 7 3-14L0 15l14-2z"/><path fill="#ffe5a3" d="M20 0v21L0 15l14-2zM32 39 20 21l20-6-11 10z"/></svg><span>Grammar <b>Safari</b></span></a>
+  <nav class="links"><a id="back" href="../index.html">К квестам</a><button class="square" id="sound" data-act="sound" aria-label="Звук"></button></nav>
+</header>
+<div class="hero"><div><div class="eyebrow">Grammar Safari · Зимний город</div><h1>Зажги ёлку до полуночи</h1></div><div class="time" id="time"></div></div>
+<div class="stages" id="stages"></div>
+<section class="panel"><div class="poster" id="poster"></div><div class="play" id="game"></div></section>
+<footer><span>Часы идут только за верные ответы.</span><button class="quiet" data-act="restart">Сначала</button></footer>
+</main>
+<dialog id="modal"><h2>Начать заново?</h2><p>Квест начнётся с первого огонька. Полученная награда останется.</p><div class="actions"><button data-act="cancel">Отмена</button><button class="primary" data-act="reset">Начать</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const route='safari.winter.midnight.progress.v1';
+const doneKey='safari.winter.midnight.done';
+const range=n=>Array.from({length:n},(_,i)=>i);
+function mix(list){
+ const a=list.slice();
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+const shapes={
+ time:'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M12 7v5l3 2',
+ cal:'M4 5h16v16H4zm0 5h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2',
+ hint:'M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8zM10 21h4',
+ sound:'M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14',
+ mute:'M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6',
+ back:'M20 12H4m7-7-7 7 7 7',next:'M4 12h16M13 5l7 7-7 7',
+ ok:'M4 13l5 5L20 6',talk:'M4 4h16v13H9l-5 4zm4 5h8m-8 4h5',
+ again:'M4 4v6h6M4 10A8.5 8.5 0 1 1 6 18'
+};
+const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[k]}"/></svg>`;
+const photo=(i,sheet='story')=>`<span class="shot" aria-hidden="true" style="--image:url(../${sheet}.webp);--x:${100*(i%4)/3}%;--y:${100*Math.floor(i/4)/3}%"></span>`;
+const btn=(a,t,i='',cls='',attrs='')=>`<button data-act="${a}" data-i="${i}" class="${cls}" ${attrs}>${t}</button>`;
+const names=['Находки','Время','Ремонт','Послание','Огни'];
+const titles=['Найди пять пар','Обычно или сейчас?','Почини гирлянду','Собери послание','Включи огоньки'];
+const guides=[
+ 'Выбери слово и его картинку. Можно начать с любой стороны.',
+ 'Прочитай или послушай фразу. В какую коробку её положить?',
+ 'Нажми на неверное слово. Затем выбери ему замену.',
+ 'Составь фразу по-английски. Чтобы вернуть слово, нажми на него в ответе.',
+ 'Сравни русскую фразу с английскими. Выбери точный перевод.'
+];
+const notes=[
+ 'Ёлка погасла! Найди на площади пять важных вещей.',
+ 'У часов перепутались дни. Отдели привычки от событий этой минуты.',
+ 'Мастерская открыта. Найди ошибку и почини каждую лампочку.',
+ 'По одному слову собираем послание для звезды на ёлке.',
+ 'Осталось пять огней. Подбери фразы, чтобы ёлка засияла!'
+];
+const dictionary=[[0,'tree','ёлка'],[1,'star','звезда'],[2,'gift','подарок'],[12,'clock','часы'],[7,'bell','колокольчик']];
+const times=[
+ [8,'Mia skates every winter.',0,'Мия катается на коньках каждую зиму.','Every winter значит каждую зиму. Действие повторяется.'],
+ [9,'Ben is making a snowman now.',1,'Бен сейчас лепит снеговика.','Now значит сейчас. В is making слышно окончание -ing.'],
+ [10,'Leo is drinking cocoa right now.',1,'Лёва пьёт какао прямо сейчас.','Right now значит прямо сейчас. Ищи is и глагол с -ing.'],
+ [1,'Mia writes a letter every year.',0,'Мия пишет письмо каждый год.','Every year значит каждый год. После Mia у глагола writes есть -s.'],
+ [2,'Ben often carries gifts.',0,'Бен часто носит подарки.','Often значит часто. После Ben глагол carry меняется на carries.']
+];
+// Each subject and its Russian translation are fixed. Only one word needs changing.
+const fixes=[
+ [8,'Мия сейчас катается на коньках.',['Mia','are','skating now.'],1,'is','Когда Мия одна, перед skating нужно is.'],
+ [2,'Бен носит подарки каждый год.',['Ben','carry','gifts every year.'],1,'carries','Каждый год. После Ben в слове carry замени y на ies.'],
+ [10,'Я сейчас пью какао.',['I','is','drinking cocoa now.'],1,'am','С I перед глаголом с -ing ставим am.'],
+ [9,'Смотри! Бен лепит снеговика.',['Ben','is','make','a snowman.'],2,'making','После is для действия сейчас у make убери e и добавь -ing.'],
+ [5,'Мы украшаем комнату каждую зиму.',['We','decorates','the room every winter.'],1,'decorate','После we в Present Simple у глагола нет окончания -s.']
+];
+const letters=[
+ [1,'Мия сейчас пишет письмо.','Mia is writing a letter now.','Начни с Mia is. Слово now поставь в конец.'],
+ [9,'Бен лепит снеговика каждую зиму.','Ben makes a snowman every winter.','Начни с Ben makes. Слова every winter идут в конце.'],
+ [10,'Лёва сейчас пьёт какао?','Is Leo drinking cocoa now?','В вопросе начни с Is Leo. Слово now поставь в конец.'],
+ [8,'Я часто катаюсь на коньках.','I often skate.','Начни с I. Слово often поставь перед действием.'],
+ [11,'Пип сейчас украшает ёлку.','Pip is decorating the tree now.','Сначала Pip is, затем действие с -ing. В конце поставь now.']
+];
+const lights=[
+ [3,'Олень тянет сани каждую зиму.','The reindeer pulls the sleigh every winter.',
+  ['The reindeer is pulling the sleigh now.','The reindeer pulls the sleigh every day.'],'Каждую зиму значит every winter. Для одного оленя нужно pulls.'],
+ [8,'Мия сейчас катается на коньках.','Mia is skating now.',
+  ['Mia skates every week.','Mia is writing now.'],'Сейчас значит now. Кататься на коньках значит skate.'],
+ [10,'Лёва часто пьёт какао.','Leo often drinks cocoa.',
+  ['Leo is drinking cocoa now.','Leo never drinks cocoa.'],'Часто значит often. Привычку Лёвы опиши словом drinks.'],
+ [2,'Бен сейчас несёт подарок.','Ben is carrying a gift now.',
+  ['Ben carries a gift every day.','Ben is carrying a star now.'],'Один подарок значит a gift. Для действия сейчас нужно is carrying.'],
+ [7,'Мы ставим звезду на ёлку каждый год.','We put a star on the tree every year.',
+  ['We are putting a star on the tree now.','We put a bell on the tree every year.'],'Звезда значит star. Каждый год значит every year. После we используй put.']
+];
+const initial=()=>({n:0,won:[],miss:[],sound:true});
+function valid(list,max){
+ return Array.isArray(list)&&new Set(list).size===list.length&&list.every(i=>Number.isInteger(i)&&i>=0&&i<max)
+}
+function restore(){
+ try{
+  const v=JSON.parse(localStorage.getItem(route));
+  if(v&&Number.isInteger(v.n)&&v.n>=0&&v.n<=25&&valid(v.won,5)&&v.won.length===Math.min(v.n,5)&&valid(v.miss,25)&&typeof v.sound==='boolean')return v
+ }catch{}
+ return initial()
+}
+let state=restore();
+function save(){
+ try{
+   localStorage.setItem(route,JSON.stringify(state));
+   if(state.n===25)localStorage.setItem(doneKey,'1');
+ }catch{}
+}
+let silent=false;
+function stopVoice(){try{window.speechSynthesis?.cancel()}catch{}}
+function speak(text){
+ if(!text||!state.sound)return;
+ try{
+  stopVoice();
+  const voice=new SpeechSynthesisUtterance(text);
+  voice.lang='en-GB';voice.rate=.8;
+  voice.voice=speechSynthesis.getVoices().find(v=>/^en-GB/i.test(v.lang))||null;
+  voice.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))silent=true};
+  speechSynthesis.speak(voice)
+ }catch{silent=true}
+}
+let current=0,stage=0,turn=0,waiting=false,review=null,reviewTotal=0;
+let words=[],chosen=[],options=[],picked=-1,side='',wrongPair=-1,fixing=false,utterance='',photos=[],labels=[];
+const snow=`<div class="flurry">${range(26).map(n=>`<i style="left:${(n*37)%100}%;animation-duration:${5+n%6}s;animation-delay:-${(n*1.73)%9}s;width:${2+n%4}px;height:${2+n%4}px"></i>`).join('')}</div>`;
+function garland(){
+ return `<svg class="garland" aria-hidden="true" viewBox="0 0 440 90"><path d="M-5 7 Q220 83 445 7" fill="none" stroke="#051e34" stroke-width="5"/><path d="M-5 5 Q220 81 445 5" fill="none" stroke="#577272" stroke-width="1.5"/>${[52,136,220,304,388].map((x,i)=>{
+  const y=7+152*(x/440)*(1-x/440);
+  return `<g transform="translate(${x} ${y})"><rect x="-7" y="-2" width="14" height="13" rx="3" fill="#846337"/><ellipse class="bulb ${state.n>=(i+1)*5?'on':''}" style="--bulb:${['#f5b651','#58e4c2','#f8837e','#6dcfff','#ffda7d'][i]}" cy="21" rx="11" ry="14"/><ellipse cx="-4" cy="17" rx="2.5" ry="4" fill="white" opacity=".7"/></g>`
+ }).join('')}</svg>`
+}
+function hud(){
+ const n=state.n;
+ const clock=n===25?'00:00':'23:'+String(35+n);
+ $('time').innerHTML=icon('time')+'<b>'+clock+'</b><small>На башне</small>';
+ $('stages').innerHTML=names.map((name,i)=>`<div class="stop ${n>=(i+1)*5?'done':i===stage?'current':''}"><b>${n>=(i+1)*5?icon('ok'):i+1}</b>${name}</div>`).join('');
+ $('sound').innerHTML=icon(state.sound?'sound':'mute');
+ $('sound').setAttribute('aria-pressed',String(state.sound));
+ $('sound').title=state.sound?'Выключить звук':'Включить звук';
+}
+function scene(id,description,name){
+ $('poster').innerHTML=photo(id)+snow+garland()+`<div class="note"><small>${name}</small><p>${description}</p></div>`;
+}
+function message(text,kind=''){
+ const e=$('feedback');if(!e)return;
+ e.className='feedback '+kind;
+ e.innerHTML=icon(kind==='good'?'ok':kind==='try'?'hint':'talk')+'<span>'+text+'</span>';
+}
+function level(){
+ const done=review?reviewTotal-review.length+(waiting?1:0):state.n;
+ const max=review?reviewTotal:25;
+ return `<div class="level"><b>${review?'Повтор':'Этап '+(stage+1)+' из 5'}</b><div class="bar"><i style="width:${100*done/max}%"></i></div><b>${done} / ${max}</b></div>`
+}
+function dock(){
+ const end=review?review.length===1:state.n===25;
+ if(waiting)return `<div class="dock">${btn('listen',icon('sound')+'Послушать')}${btn('next',(end?'К награде':!review&&state.n%5===0?'Новый этап':'Дальше')+icon('next'),'','primary')}</div>`;
+ const listen=stage===1||stage===0&&!review&&side==='word';
+ return `<div class="dock"><div class="actions">${btn('hint',icon('hint')+'Подсказка')}${listen?btn('listen',icon('sound')+'Слушать'):''}${stage===3?btn('clear',icon('again')+'Очистить'):''}</div>
+ ${stage===3?btn('check','Проверить','','primary',chosen.length===words.length?'':'disabled'):review?btn('return','К награде','','quiet'):''}</div>`
+}
+function deck(){
+ if(review)return `<div class="translation">${dictionary[turn][2]}</div><div class="tokens">${options.map(n=>btn('match',dictionary[n][1],n)).join('')}</div>`;
+ const cls=(k,i)=>state.won.includes(i)?'done':side===k&&picked===i?'picked':wrongPair===i&&side!==k?'nope':'';
+ const attr=i=>state.won.includes(i)?'disabled':'';
+ return `<div class="gallery">${photos.map(i=>btn('image',photo(dictionary[i][0],'snow'),i,cls('image',i),attr(i)+' aria-label="'+dictionary[i][2]+'"')).join('')}</div>
+ <div class="terms">${labels.map(i=>btn('word',dictionary[i][1],i,cls('word',i),attr(i))).join('')}</div>`;
+}
+function boxes(){
+ return `<div class="sentence" lang="en">${times[turn][1]}</div><div class="bins">${btn('classify',icon('cal')+'Обычно<small>Present Simple</small>',0)}${btn('classify',icon('time')+'Сейчас<small>Present Continuous</small>',1)}</div>`;
+}
+function broken(){
+ const [,ru,parts,bad]=fixes[turn];
+ return `<div class="translation">${ru}</div><div class="tokens" lang="en">${parts.map((w,i)=>btn('part',fixing&&i===bad?'…':w,i,fixing&&i===bad?'picked':'',fixing?'disabled':'')).join('')}</div>
+ ${fixing?`<div class="tokens" lang="en">${options.map((w,i)=>btn('repair',w,i)).join('')}</div>`:''}`
+}
+function compose(){
+ return `<p class="translation">${letters[turn][1]}</p>
+ <div class="line" aria-label="Твой ответ" lang="en">${chosen.map((n,i)=>btn('undo',words[n],i)).join('')||'<span lang="ru">Выбери первое слово</span>'}</div>
+ <div class="tokens" lang="en">${words.map((w,i)=>btn('token',w,i,'',chosen.includes(i)?'disabled':'')).join('')}</div>`
+}
+function switchOn(){
+ return `<p class="translation">${lights[turn][1]}</p><div class="choices" lang="en">${options.map((s,i)=>btn('light',`<b>${'ABC'[i]}</b>${s}`,i)).join('')}</div>`
+}
+function paint(){
+ const task=[deck,boxes,broken,compose,switchOn][stage]();
+ $('challenge').innerHTML=task;
+ $('tools').innerHTML=dock();
+}
+function round(){
+ stopVoice();
+ if(review&&!review.length){review=null;return reward(true)}
+ if(!review&&state.n===25)return reward(false);
+ current=review?review[0]:state.n;
+ stage=Math.floor(current/5);turn=current%5;waiting=false;
+ chosen=[];words=[];picked=wrongPair=-1;side='';fixing=false;utterance='';
+ if(stage===0){
+   photos=mix(range(5));labels=mix(range(5));
+   if(review)options=mix([turn,...mix(range(5).filter(i=>i!==turn)).slice(0,2)])
+ }
+ if(stage===1)utterance=times[turn][1];
+ if(stage===2){
+  const [, ,parts,bad,good]=fixes[turn];
+  const other=[['am','are'],['carry','carrying'],['is','are'],['make','makes'],['decorates','decorating']][turn];
+  options=mix([good,...other]);
+ }
+ if(stage===3){
+  words=mix(letters[turn][2].split(' '));
+  if(words.join(' ')===letters[turn][2])words.push(words.shift())
+ }
+ if(stage===4)options=mix([lights[turn][2],...lights[turn][3]]);
+ const id=stage===0?12:[null,times,fixes,letters,lights][stage][turn][0];
+ hud();scene(id,notes[stage],['Ратушная площадь','Часовая башня','Мастерская','Звёздная почта','Главная ёлка'][stage]);
+ $('game').innerHTML=`<div id="level">${level()}</div><div><h2>${review&&stage===0?'Вспомни слово':titles[stage]}</h2><p class="lead">${review&&stage===0?'Выбери английское слово.':guides[stage]}</p></div>
+ <div class="challenge" id="challenge"></div><div id="feedback" aria-live="polite"></div><div id="tools"></div>`;
+ paint();
+ message(['Узнай все пять предметов.','Ищи слова, которые подсказывают время.','Начни с поиска одного неверного слова.','Проверь, с какой буквы начинается фраза.','Проверь и действие, и время.'][stage]);
+}
+
+function error(text,id=current){
+ if(!review&&!state.miss.includes(id)){state.miss.push(id);save()}
+ message(text,'try')
+}
+function success(english,ru,fromPair=false){
+ if(!review&&!fromPair)state.n++;
+ waiting=true;utterance=english;save();hud();
+ const milestone=!review&&state.n%5===0;
+ if(milestone){
+   const stops=[13,4,5,7,14];
+   const notes=['Башенные часы снова идут. Теперь разберёмся со временем!','В окне мастерской зажёгся свет. Там ждут гирлянду!','Гирлянда цела. Теперь отправим послание.','Звезда на месте. Осталось зажечь ёлку!','Полночь! Все огоньки горят.'];
+   scene(stops[stage],notes[stage],'Зажжено огней · '+state.n/5+' из 5')
+ }
+ $('level').innerHTML=level();
+ $('challenge').innerHTML=`<div class="sentence" lang="en">${english}</div><p class="translation">${ru}</p>`;
+ $('tools').innerHTML=dock();
+ message(milestone?'Получилось! Зажглась ещё одна лампочка.':review?'Верно! Трудное место пройдено.':'Верно! Часы продвинулись на минуту.','good');
+ speak(english)
+}
+function pair(kind,i){
+ if(state.won.includes(i)||!dictionary[i])return;
+ wrongPair=-1;
+ if(side===kind||picked===-1){
+   picked=i;side=kind;utterance=kind==='word'?dictionary[i][1]:'';
+   paint();message(kind==='word'?'Теперь найди картинку.':'Теперь выбери английское слово.');
+   if(utterance)speak(utterance);return
+ }
+ const wordId=kind==='word'?i:picked;
+ if(picked!==i){
+   wrongPair=i;paint();
+   error('Проверь пару. '+dictionary[wordId][1]+' значит '+dictionary[wordId][2]+'.',wordId);return
+ }
+ state.won.push(i);state.n++;save();side='';picked=-1;hud();
+ if(state.won.length===5){success(dictionary[i][1],dictionary[i][2],true);return}
+ $('level').innerHTML=level();paint();message('Есть пара! '+dictionary[i][1]+' • '+dictionary[i][2]+'.','good');
+ speak(dictionary[i][1])
+}
+function hint(){
+ if(stage===0){
+   const target=review?turn:picked===-1?labels.find(i=>!state.won.includes(i)):picked;
+   const [,w,ru]=dictionary[target];
+   message(w+' значит '+ru+'.');speak(w)
+ }
+ if(stage===1)message(times[turn][4]);
+ if(stage===2)message(fixing?fixes[turn][5]:['Проверь слово перед skating.','Что идёт после Ben?','Проверь слово сразу после I.','Проверь действие после is.','Проверь действие после We.'][turn]);
+ if(stage===3)message(letters[turn][3]);
+ if(stage===4)message(lights[turn][4])
+}
+function reward(afterReview){
+ waiting=true;review=null;save();hud();
+ utterance='Happy New Year!';scene(15,'В полночь ёлка засияла. С Новым годом!','Зимний город · 00:00');
+ $('game').innerHTML=`<div class="prize">${photo(1,'snow')}<div class="eyebrow">Награда · Золотая звезда</div><h2>Ёлка горит!</h2>
+ <p>${afterReview?'Повтор пройден. ':''}Все пять огней зажжены. Ты справился с 25 заданиями!</p>
+ <div class="actions">${btn('listen',icon('sound')+'Happy New Year!')}${state.miss.length?btn('retry','Повторить ошибки · '+state.miss.length):''}</div>
+ <div class="actions"><a class="primary" href="../index.html">К квестам ${icon('next')}</a>${btn('restart',icon('again')+'Ещё раз')}</div></div>`;
+ if(!afterReview)speak(utterance)
+}
+function act(action,i){
+ if(action==='sound'){
+  state.sound=!state.sound;save();hud();
+  if(!state.sound)stopVoice();else if(utterance)speak(utterance);return
+ }
+ if(action==='listen'){
+  if(!state.sound){state.sound=true;save();hud()}
+  speak(utterance);
+  if(silent)message('В этом браузере нет озвучки. Все фразы есть на экране.');return
+ }
+ if(action==='restart')return $('modal').showModal();
+ if(action==='cancel')return $('modal').close();
+ if(action==='reset'){
+  $('modal').close();const sound=state.sound;state=initial();state.sound=sound;review=null;save();return round()
+ }
+ if(action==='retry'&&state.n===25&&state.miss.length){review=state.miss.slice();reviewTotal=review.length;return round()}
+ if(action==='return'&&review){review=null;return reward(false)}
+ if(action==='next'&&waiting){if(review)review.shift();return round()}
+ if(waiting)return;
+ if(action==='hint')return hint();
+ if(stage===0){
+  if(review&&action==='match')return i===turn?success(dictionary[i][1],dictionary[i][2]):error('Другое слово. Вспомни картинку или открой подсказку.');
+  if(!review&&(action==='word'||action==='image'))return pair(action,i);
+ }
+ if(stage===1&&action==='classify'){
+   const [,eng,key,ru,help]=times[turn];
+   return i===key?success(eng,ru):error(help)
+ }
+ if(stage===2){
+  const [,ru,parts,bad,good,help]=fixes[turn];
+  if(action==='part'&&!fixing){
+    if(i!==bad)return error('Это место верное. Поищи ошибку в другом слове.');
+    fixing=true;paint();message('Ошибка найдена! Чем заменить слово?');return
+  }
+  if(action==='repair'&&fixing){
+    if(options[i]!==good)return error(help);
+    const correct=parts.slice();correct[bad]=good;return success(correct.join(' '),ru)
+  }
+ }
+ if(stage===3){
+  if(action==='token'&&!chosen.includes(i)&&words[i]!=null)chosen.push(i);
+  if(action==='undo')chosen.splice(i,1);
+  if(action==='clear')chosen=[];
+  if(action==='check'&&chosen.length===words.length){
+    const [,ru,english,help]=letters[turn];
+    if(chosen.map(j=>words[j]).join(' ')===english)return success(english,ru);
+    return error(help+' Убери лишние слова нажатием.')
+  }
+  paint();message(chosen.length===words.length?'Все слова на месте. Проверь порядок.':'Слова можно менять до проверки.');return
+ }
+ if(stage===4&&action==='light'){
+  const [,ru,english,,help]=lights[turn];
+  return options[i]===english?success(english,ru):error(help)
+ }
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('button[data-act]');
+ if(!b||b.disabled)return;
+ act(b.dataset.act,Number(b.dataset.i))
+});
+$('back').innerHTML=icon('back')+'К квестам';
+round();
+</script>
+</body>
+</html>

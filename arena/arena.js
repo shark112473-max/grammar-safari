@@ -1,11 +1,11 @@
 (()=>{
 'use strict';
 const $=s=>document.getElementById(s), main=$('main'),params=new URLSearchParams(location.search);
-const ids='fleet club crossword hangman wordsearch cipher maze memory domino sort anagram ladder streams penalty express gravity editor island suspects workshop podium lagoon studio constellations'.split(' ');
+const ids='fleet club crossword hangman wordsearch cipher maze memory domino sort anagram ladder streams penalty express gravity editor island suspects workshop podium lagoon studio constellations snowlotto sack frost icebridge'.split(' ');
 const topics={simple:'Present Simple',continuous:'Present Continuous',mixed:'Обычно или сейчас?',be:'Am, is, are',past:'Past Simple',perfect:'Present Perfect',future:'Future Simple',comparative:'Сравнительная степень',superlative:'Превосходная степень',degrees:'Сравнение вместе',demonstratives:'This, that, these, those',articles:'Артикли',number:'Один или несколько?',place:'Предлоги места',time:'Предлоги времени',motion:'Предлоги движения',there:'There is / There are',have:'Have got / Has got',l1:'I am / You are',l2:'He is / She is / It is',l3:'We are / They are'};
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const pic=i=>'<span class="pic" aria-hidden="true" style="background-image:url(../bank/'+(1+Math.floor(i/16))+'.webp);background-position:'+i%4*100/3+'% '+(Math.floor(i%16/4)*100/3)+'%"></span>';
-const cover=id=>{const i=ids.indexOf(id);return '<span class="art" aria-hidden="true" style="--image:url('+(i<12?'expedition':'grammar')+'.webp);--x:'+i%4*100/3+'%;--y:'+Math.floor(i%12/4)*50+'%"></span>'};
+const cover=id=>{const i=ids.indexOf(id);if(i>=24){const n=[7,2,10,8][i-24];return '<span class="art glacier" aria-hidden="true" style="--image:url(../winter/'+(i===27?'story':'snow')+'.webp);--x:'+n%4*100/3+'%;--y:'+Math.floor(n/4)*100/3+'%"></span>'}return '<span class="art" aria-hidden="true" style="--image:url('+(i<12?'expedition':'grammar')+'.webp);--x:'+i%4*100/3+'%;--y:'+Math.floor(i%12/4)*50+'%"></span>'};
 let lastSector=null;
 let gameId=params.get('game'),topic=params.get('topic'),mode=params.get('mode'),config=games.get(gameId),room=location.hash,net=null,ctx,state,record,waiting=false,ready=false,me=0,netText='Подключение…',pending=0;
 const online=/^#(teacher|student)\./.test(room),host=room.startsWith('#teacher.');
@@ -16,14 +16,14 @@ function title(t){document.title=t+' • Grammar Safari'}
 function tile(g){
  return '<a class="tile" href="'+page(g.id)+'">'+cover(g.id)+'<div><h3>'+esc(g.name)+'</h3><p>'+esc(g.desc)+'</p></div></a>'
 }
-const sections=[['star','Для старта',ids.slice(0,4)],['words','Слова и картинки',ids.slice(4,12)],['grammar','Грамматика в игре',ids.slice(12)]];
+const sections=[['star','Для старта',ids.slice(0,4)],['words','Слова и картинки',ids.slice(4,12)],['grammar','Грамматика в игре',ids.slice(12,24)],['winter','Рождество и Новый год',ids.slice(24)]];
 function directory(){
  title('Игротека');const mainIds=ids.filter(i=>games.has(i));
- main.innerHTML='<div class="topline"><div><div class="tag">Grammar Safari · '+mainIds.length+' игры</div><h1>Игротека</h1></div><div class="lede">Выбери игру. Играй сам или создай комнату для двоих.</div></div><nav id="genres">'+[['all','Все игры'],['words','Слова'],['grammar','Грамматика'],['pair','Для двоих']].map(([key,l])=>'<button data-genre="'+key+'" class="'+(key==='all'?'active':'')+'">'+l+'</button>').join('')+'</nav><div id="catalog"></div>';
+ main.innerHTML='<div class="topline"><div><div class="tag">Grammar Safari · '+mainIds.length+' игр</div><h1>Игротека</h1></div><div class="lede">Выбери игру. Играй сам или создай комнату для двоих.</div></div><nav id="genres">'+[['all','Все игры'],['words','Слова'],['grammar','Грамматика'],['winter','Зимние'],['pair','Для двоих']].map(([key,l])=>'<button data-genre="'+key+'" class="'+(key==='all'?'active':'')+'">'+l+'</button>').join('')+'</nav><div id="catalog"></div>';
  catalog('all')
 }
 function catalog(filter){
- const txt=filter==='pair'?'<p class="pairHelp">Все игры поддерживают два устройства. Выбери игру, создай комнату и отправь ученику его ссылку.</p>':'';
+ const txt=filter==='winter'?'<p class="pairHelp"><a href="../winter/">Все зимние квесты и словарь →</a></p>':filter==='pair'?'<p class="pairHelp">Все игры поддерживают два устройства. Выбери игру, создай комнату и отправь ученику его ссылку.</p>':'';
  $('catalog').innerHTML=txt+sections.map(([key,h,list])=>{
  const cards=list.map(deck).filter(g=>g&&(filter==='all'||filter==='pair'||g.group===filter||(filter==='words'&&g.group==='special')));
  return !cards.length?'':(key!=='star'||filter==='grammar'?'<h2>'+h+'</h2>':'')+'<section class="grid '+key+'">'+cards.map(tile).join('')+'</section>'
@@ -32,7 +32,7 @@ function catalog(filter){
 function choices(g,t){return !g.topics?.length?'':'<label class="picker">Тема<select id="chooseTopic">'+g.topics.map(k=>'<option value="'+k+'" '+(k===t?'selected':'')+'>'+esc(topics[k]||k)+'</option>').join('')+'</select></label>'}
 function setup(){
  topic=usable(config,topic);title(config.name);
- main.innerHTML='<section class="setup">'+cover(gameId)+'<div><div class="tag">Игротека · '+(config.group==='grammar'?'грамматика':config.group==='words'?'слова':'приключения')+'</div><h1>'+esc(config.name)+'</h1><p class="intro">'+esc(config.desc)+'</p>'+choices(config,topic)+'<div class="playModes"><button class="primary" data-start="solo">Играть одному</button><button data-start="shared">На одном экране</button><button class="online" data-start="teacher">Создать комнату</button></div><p class="explain">Для игры с двух устройств учитель создаёт комнату. Ученик получает свою ссылку и делает первый ход. Оставьте обе вкладки открытыми.</p><p class="mini">Для связи используется PeerJS. Имена, камера и микрофон не нужны.</p></div></section>';
+ main.innerHTML='<section class="setup">'+cover(gameId)+'<div><div class="tag">Игротека · '+(config.group==='winter'?'<a href="../winter/">Рождество и Новый год</a>':config.group==='grammar'?'грамматика':config.group==='words'?'слова':'приключения')+'</div><h1>'+esc(config.name)+'</h1><p class="intro">'+esc(config.desc)+'</p>'+choices(config,topic)+'<div class="playModes"><button class="primary" data-start="solo">Играть одному</button><button data-start="shared">На одном экране</button><button class="online" data-start="teacher">Создать комнату</button></div><p class="explain">Для игры с двух устройств учитель создаёт комнату. Ученик получает свою ссылку и делает первый ход. Оставьте обе вкладки открытыми.</p><p class="mini">Для связи используется PeerJS. Имена, камера и микрофон не нужны.</p></div></section>';
 }
 function context(seed){
  let x=seed;
