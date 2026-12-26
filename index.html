@@ -167,6 +167,17 @@ dialog button.action{--accent:var(--sun)}
   .go,.express{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin:var(--gap) 0}
+.shelf a{background:#16383c;border:1px solid var(--line);border-radius:17px;display:flex;align-items:center;gap:14px;padding:10px;font-size:clamp(16px,1.66vw,22px);font-weight:770;line-height:1.26;letter-spacing:-.02em}
+.shelf .tile{width:clamp(52px,6.1vw,76px);border-radius:12px;flex-shrink:0}
+.shelf small{display:block;color:var(--stone);font-weight:540;font-size:14px;margin-top:3px;letter-spacing:0}
+.shelf a:hover{border-color:var(--sun)}
+.tile.fleet:before,.tile.pencil:before{background-image:url('arena/expedition.webp');background-size:400% 300%;background-position:0 0}
+.tile.pencil:before{background-position:66.66667% 0}
+@media(min-width:1000px){.featured .spot{min-height:224px;padding:22px 24px}.spot h2{margin-top:9px}.spot .action{margin-top:16px}.heading{margin-top:20px;margin-bottom:12px}.lesson .tile{aspect-ratio:1.25}.lesson .tile:before{height:125%;top:-12.5%}}
+@media(max-width:850px){.shelf small{display:none}.shelf a{gap:9px}.shelf .tile{width:44px}}
+@media(max-width:630px){.shelf{grid-template-columns:1fr;gap:8px}.shelf a{padding:7px;gap:13px}.shelf small{display:block}.shelf .tile{width:50px}}
 </style>
 </head>
 <body>
@@ -200,24 +211,29 @@ dialog button.action{--accent:var(--sun)}
   </button>
 </header>
 <nav class="featured" aria-label="Тренировки">
-  <a class="spot bank" href="bank/index.html">
-    <span class="feature-art" aria-hidden="true"><span class="tile sheet4" style="--col:2;--row:3"></span></span>
+  <a class="spot bank" href="arena/index.html">
+    <span class="feature-art" aria-hidden="true"><span class="tile fleet"></span></span>
     <div>
-      <span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#cards"/></svg>Все темы грамматики</span>
-      <h2>Банк заданий</h2>
-      <p>Выбери тему и тренируйся на заданиях с картинками.</p>
-      <span class="action">Открыть банк <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+      <span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#cards"/></svg>24 игры · Для одного и двоих</span>
+      <h2>Игротека</h2>
+      <p>Играй сам или создай комнату для игры с учителем.</p>
+      <span class="action">Выбрать игру <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
     </div>
   </a>
-  <a class="spot quick" href="play/index.html">
-    <span class="feature-art" aria-hidden="true"><span class="tile" style="--col:3;--row:2"></span></span>
+  <a class="spot quick" href="tests/index.html">
+    <span class="feature-art" aria-hidden="true"><span class="tile pencil"></span></span>
     <div>
-      <span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#bolt"/></svg>Быстрый старт</span>
-      <h2>Сафари-экспресс</h2>
-      <p>Выбери уровень и собери печати на станциях.</p>
-      <span class="action">Играть <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+      <span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#bolt"/></svg>18 тем · 5 вариантов</span>
+      <h2>Тесты</h2>
+      <p>Реши 12 заданий и посмотри разбор ответов.</p>
+      <span class="action">Открыть тесты <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
     </div>
   </a>
+</nav>
+<nav class="shelf" aria-label="Ещё тренировки">
+<a href="bank/index.html"><span class="tile sheet4" style="--col:2;--row:3"></span><span>Банк заданий<small>8 232 задания по 18 темам</small></span></a>
+<a href="play/index.html"><span class="tile" style="--col:3;--row:2"></span><span>Сафари-экспресс<small>Пары, лото, вагоны и ремонт</small></span></a>
+<a href="cards/index.html"><span class="tile" style="--col:3;--row:0"></span><span>Фотоохота<small>Найди кадр по фразе</small></span></a>
 </nav>
 <div class="heading">
   <h1>Карта приключений</h1>
@@ -272,6 +288,8 @@ dialog button.action{--accent:var(--sun)}
 </main>
 <dialog id="guide" aria-labelledby="tips">
   <h2 id="tips">Как играть?</h2>
+  <p>В <b>игротеке</b> выбери игру. Чтобы играть на двух устройствах, учитель создаёт комнату и отправляет ученику его ссылку. Обе вкладки должны оставаться открытыми.</p>
+  <p>В <b>тестах</b> можно открыть любой из пяти вариантов по теме. Проверка и разбор появятся после сдачи.</p>
   <p>На <b>карте</b> выбери приключение. Слушай слова, ищи пары и собирай фразы. Попробуй произнести свой ответ вслух.</p>
   <p>В <b>Сафари-экспрессе</b> каждый урок открывает свой маршрут. Нажми на номер урока, чтобы сменить уровень.</p>
   <p>В <b>банке заданий</b> найди тему, которую хочешь повторить. Рассмотри картинку и выбери ответ.</p>

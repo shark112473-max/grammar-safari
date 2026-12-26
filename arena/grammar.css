@@ -1,0 +1,185 @@
+/* Сцены грамматических игр */
+.gg{--gg-ice:#a3e6ff;--gg-night:#081d28;--gg-card:#1c4247;--gg-gold:#ffcf6a;--gg-mint:#95f1ce;--gg-pale:#d5ede9;color:#fff;max-width:970px;margin:auto;display:flex;flex-direction:column;gap:12px;line-height:1.32;min-width:0;font-size:clamp(15px,1.45vw,18px)}
+.gg *{box-sizing:border-box;min-width:0}
+.gg .pic{display:block;flex-shrink:0;aspect-ratio:1;border-radius:12px}
+.gg .gg-btn,.gg .gg-voice{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:var(--gg-card);color:#fff;font:inherit;font-weight:780;line-height:1.2;border:1px solid #87c1c462;border-radius:14px;padding:10px 15px;cursor:pointer;box-shadow:0 3px #03191e56;touch-action:manipulation;transition:background .16s,box-shadow .16s,transform .16s}
+.gg .gg-btn:disabled{opacity:.55;cursor:default;transform:none}
+.gg button:focus-visible{outline:3px solid #fff;outline-offset:3px;z-index:2}
+@media(hover:hover){.gg button:enabled:hover{box-shadow:0 0 0 2px var(--gg-mint);transform:translateY(-2px);filter:brightness(1.13)}}
+.gg button:enabled:active{transform:translateY(2px)}
+.gg .gg-main{background:var(--gg-gold);color:#372617;border-color:transparent}
+.gg .gg-small{font-size:.92em;color:var(--gg-pale)}
+.gg .gg-voice{flex:none;padding:0;width:41px;height:41px;min-height:41px;font-size:19px;border-radius:50%;box-shadow:none;background:#d9ffff1c}
+.gg .gg-tip,.gg .gg-ru{margin:0;color:var(--gg-pale);font-size:.97em;line-height:1.4;text-align:left}
+.gg-label,.gg-note,.gg-row,.gg-prompt,.gg-card,.gg-solved{display:flex;align-items:center;gap:9px}
+.gg-row{justify-content:center;flex-wrap:wrap}
+.gg-label{justify-content:space-between;font-size:.95em;font-weight:800;color:var(--gg-mint)}
+.gg-label b{color:var(--gg-gold);flex-shrink:0;white-space:nowrap}
+.gg-prompt,.gg-model{justify-content:center;text-align:center;font-size:clamp(21px,2.1vw,28px);font-weight:780;letter-spacing:-.02em;overflow-wrap:anywhere;line-height:1.25}
+.gg-card,.gg-solved{background:linear-gradient(120deg,#0b2b34,#103e43);border:1px solid #8cebc343;padding:12px 16px;border-radius:19px;justify-content:center}
+.gg-card .pic,.gg-card>em{width:clamp(65px,8vw,95px);flex:none;font-style:normal;text-align:center;font-size:1.8em;line-height:1.1;overflow-wrap:anywhere}
+.gg-card .gg-ru{text-align:center;color:#bce1de;font-size:.89em;margin-bottom:5px}
+.gg-solved{color:var(--gg-mint)}
+.gg .gg-option{font-size:clamp(18px,1.8vw,23px);padding:11px 20px;background:#d9f6ec;color:#113e39;border-color:transparent;overflow-wrap:anywhere}
+.gg .gg-option:disabled{opacity:.27}
+.gg-note{justify-content:center;border-radius:14px;padding:10px 14px;background:#125349;color:#c2ffe5;font-size:.95em;font-weight:650;animation:gg-in .25s ease both}
+.gg-note b{font-weight:850;color:#fff}
+.gg-oops{color:#ffe1ab;background:#50391f}
+.gg-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@keyframes gg-in{from{opacity:.4;transform:translateY(3px)}}
+/* Речная карта */
+.gg-stream{padding:10px 14px;display:grid;border-radius:24px;gap:2px;background:repeating-radial-gradient(ellipse at 10% 110%,transparent 0 22px,#acfdf00c 23px 26px),linear-gradient(150deg,#137487,#09516b 55%,#11635e);border-top:5px solid #cfa055;border-bottom:5px solid #cfa055}
+.gg-lane{display:grid;grid-template-columns:clamp(32px,6vw,65px) minmax(0,1fr) 42px;gap:10px;align-items:center;padding:11px 0}
+.gg-lane+.gg-lane{border-top:2px dashed #d2fffc51}
+.gg-lane>span{display:block;text-align:center;font-size:clamp(23px,3vw,37px)}
+.gg-lane .gg-btn{justify-content:space-between;background:#0b314aeb;text-align:left;min-height:59px;font-size:1.14em;border-color:#96ebef70}
+.gg-lane .gg-btn b{font-size:.8em;color:var(--gg-gold);flex:none}
+.gg-next{color:var(--gg-pale);font-size:.88em;text-align:center}
+/* Ворота */
+.gg-goal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:16px 16px 4px 4px;border:6px solid #f7ffef;border-bottom:9px solid #50bd87;gap:10px;max-width:630px;width:100%;margin:12px auto 0;padding:16px;background:repeating-linear-gradient(45deg,transparent 0 19px,#dcffff20 19px 21px),repeating-linear-gradient(-45deg,transparent 0 19px,#dcffff20 19px 21px),linear-gradient(#143d4d,#34726f)}
+.gg-goal .gg-btn{flex-direction:column;min-height:120px;background:#0d3542e0;border-color:#9bd3c7}
+.gg-goal .gg-btn b{line-height:1.25;min-height:1.25em;font-size:clamp(26px,3.8vw,43px)}
+.gg-goal .gg-btn:disabled{opacity:.87}
+/* Фраза на рельсах */
+.gg-train{display:flex;gap:8px 6px;flex-wrap:wrap;justify-content:center;align-items:center;padding:18px 6px 21px;border-radius:17px;border-bottom:5px solid #966b51;background:linear-gradient(#133f4b,#1d555e 82%,#725f49 82% 86%,#1a383b 86%)}
+.gg-train>strong{font-size:2em;transform:scaleX(-1)}
+.gg-train span{padding:8px 11px;background:#5cd6ae;color:#083329;min-width:42px;text-align:center;font-size:1.04em;font-weight:800;border-radius:8px;position:relative}
+.gg-train span:after,.gg-train span:before{content:"";position:absolute;bottom:-6px;left:15%;width:11px;aspect-ratio:1;border-radius:50%;background:#ffe5a6;box-shadow:inset 0 0 0 3px #162633}
+.gg-train span:after{right:15%;left:auto}
+.gg-train span.gg-wait{background:var(--gg-gold);color:#4b3316}
+.gg-train span.gg-wait~span{color:#accfcf;background:#22414d;border:1px dashed #689491}
+.gg-train>b{font-size:1.7em;color:var(--gg-gold)}
+/* Четыре в ряд */
+.gg-gravity{display:grid;grid-template-columns:repeat(6,1fr);margin:auto;width:min(100%,395px);background:linear-gradient(135deg,#23778b,#14425c);border-radius:21px;padding:8px;gap:4px;box-shadow:inset 0 -5px #090f283f}
+.gg-gravity .gg-chute{display:flex;flex-direction:column;gap:5px;padding:6px 4px 10px;background:#83f4d11c;border:1px solid #98ffde8a;border-radius:35px;box-shadow:none}
+.gg-gravity .gg-chute:disabled{opacity:1;background:none;border-color:transparent}
+.gg-gravity .gg-chute small{font-size:.85em;color:#e3ffc7}
+.gg-chip{width:100%;aspect-ratio:1;border-radius:50%;background:#082831;box-shadow:inset 0 3px 4px #04162088;display:grid;place-items:center}
+.gg-chip1{background:radial-gradient(circle at 30% 25%,#e0f9ff,#63c9ff 48%,#268bdc)}
+.gg-chip2{background:radial-gradient(circle at 30% 25%,#fff5b4,#ffce46 48%,#e78f1f)}
+.gg-chip3{background:#46585d;color:#abc0bb}
+.gg-ring{outline:3px solid white;outline-offset:-3px}
+/* Детектив */
+.gg-paper{background:repeating-linear-gradient(0deg,#81694612 0 1px,transparent 1px 31px),#f9edcb;color:#27322d;padding:clamp(14px,3vw,32px);border-radius:4px 27px 5px 16px;box-shadow:0 5px #af9268}
+.gg-paper p{margin:0 auto 17px;font-size:.95em;color:#5d432a;text-align:center;font-weight:650}
+.gg-paper .gg-btn{color:#142f3e;background:#fffbea;border-color:#c3a778;box-shadow:0 3px #ceba96;font-size:1.2em;opacity:1}
+.gg-paper .gg-ink{color:#731e17;background:#ffb7a0;text-decoration:line-through}
+.gg-paper .gg-btn:disabled{opacity:1}
+/* Остров */
+.gg-map,.gg-lake{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:auto;width:min(100%,470px);padding:9px;border-radius:22px;gap:5px}
+.gg-map{background:linear-gradient(135deg,#3bceb0,#21788f 70%,#1daac9);box-shadow:inset 0 0 0 3px #adf5d529}
+.gg-map .gg-btn,.gg-map>span{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffdf98;color:#74542a;min-height:0;aspect-ratio:1;line-height:1;border-radius:12px;border:0;padding:2px}
+.gg-map .gg-btn{background:linear-gradient(135deg,#ffdf94,#f4c27a);font-size:.95em}
+.gg-map>span{font-size:clamp(20px,3vw,32px);background:#abdf93;gap:3px}
+.gg-map small{font-size:clamp(10px,1.6vw,13px);line-height:1;font-weight:820;text-align:center;color:#133e33}
+.gg-map .gg-coin{background:#126063}
+.gg-island .gg-prompt{font-size:clamp(18px,2vw,24px)}
+/* Восемь карточек с уликами */
+.gg-animals,.gg-reel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:auto;width:min(100%,680px)}
+.gg-animals .gg-btn{flex-direction:column;position:relative;gap:4px;background:#184149;padding:6px 6px 9px;border-radius:15px}
+.gg-animals .gg-btn .pic{width:100%;max-width:107px;aspect-ratio:1}
+.gg-animals .gg-btn>span:not(.pic){font-size:.98em}
+.gg-animals .gg-btn b{font-size:.88em}
+.gg-animals .gg-btn.gg-gone{opacity:.19}
+.gg-animals .gg-cross{background:#64382d;border-color:#ffaa80}
+.gg-animals .gg-cross:after{content:"×";position:absolute;inset:0;background:#10151777;border-radius:inherit;color:#ffd2bc;font-size:4em;display:grid;place-items:center}
+/* Сборка слова */
+.gg-model{padding:18px 10px;background:#0c303b;border:1px solid #49898e85;border-radius:18px}
+.gg-model mark{display:inline-block;background:var(--gg-ice);color:#0a2b36;border-radius:9px;padding:3px 9px}
+.gg-dials{margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(95%,530px);gap:10px;background:linear-gradient(110deg,#5b8b92,#245860 50%,#183a43);padding:10px 16px 16px;border-radius:25px;box-shadow:0 5px #06171d}
+.gg-dials>div{display:grid;gap:6px;align-content:center;text-align:center}
+.gg-dials small{color:#fff;font-weight:700;font-size:.84em}
+.gg-dials b{background:linear-gradient(#d3c7ac,#fff6de 25%,#fff6de 75%,#c9bb9a);padding:15px 3px;color:#0a2c3a;font-size:clamp(19px,2.4vw,27px);border-radius:7px;line-height:1.1}
+.gg-dials .gg-btn{padding:4px;min-height:42px;font-size:1.1em;background:#09262e;box-shadow:none;color:var(--gg-ice)}
+/* Пьедестал */
+.gg-rank{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:6px;width:min(100%,430px);margin:auto}
+.gg-rank .gg-btn{flex-direction:column;box-shadow:none;background:none;border:0;padding:0;width:100%}
+.gg-rank .gg-btn:disabled{opacity:1}
+.gg-rank .gg-btn .pic{width:65px}
+.gg-rank .gg-btn b{font-size:26px;line-height:1;background:linear-gradient(135deg,#fff1ad,#f7ad3c);color:#624312;width:100%;padding:12px 0 50px;border-radius:12px 12px 4px 4px}
+.gg-rank .gg-rank1 b{background:linear-gradient(120deg,#fafdfc,#8ab4c7);padding-bottom:30px;color:#285c70}
+.gg-rank .gg-rank2 b{background:linear-gradient(120deg,#ffcd96,#b96e3d);padding-bottom:12px;color:#6f3014}
+.gg .gg-face{padding:6px 12px 6px 6px}
+.gg-face .pic{width:54px}
+.gg-podium .gg-prompt{font-size:clamp(18px,2vw,23px)}
+/* Лагуна */
+.gg-lake{background:repeating-linear-gradient(23deg,#0e6269,#136375 42px,#237d8b 43px,#14788a 50px)}
+.gg-lake .gg-btn{padding:2px;box-shadow:none;aspect-ratio:1.27;min-height:0;font-size:clamp(13px,1.8vw,18px);font-weight:850;border:2px solid transparent;letter-spacing:-.025em}
+.gg-lake .gg-lake0{background:#b4fae6;color:#08413a}
+.gg-lake .gg-lake1{background:#fadc98;color:#5d3517}
+.gg-lake .gg-lake2{background:#b6dafe;color:#163f63}
+.gg-lake .gg-lake3{background:#e2c7ff;color:#4f2e70}
+.gg-lake .gg-shore{border-color:white;outline:2px solid white;outline-offset:-2px;box-shadow:0 2px #01353b}
+.gg-lake .gg-btn:disabled{opacity:.59}
+.gg-lake .gg-btn[class*=gg-laketaken]{background:#053d52;opacity:1;color:#74e9ff;font-size:1.15em}
+.gg-lake .gg-btn.gg-laketaken2{color:#ffdc76}
+/* Кино */
+.gg-film{display:flex;justify-content:center;gap:14px;background:linear-gradient(#0b1c21,#0c2123) center / 100% calc(100% - 12px) no-repeat,repeating-linear-gradient(90deg,#172e31 0 5px,#89aca5 5px 12px,#172e31 12px 19px);border:6px solid #0b1c21;border-radius:12px;padding:18px}
+.gg-film>div{display:grid;text-align:center;gap:6px;background:#17353b;border:2px dashed #709398;border-radius:12px;padding:7px;font-size:.93em;font-weight:800}
+.gg-film>div.gg-focus{border-color:var(--gg-gold);color:var(--gg-gold)}
+.gg-film>div>span{display:grid;place-items:center;color:#7e9ca4;font-size:28px;width:clamp(65px,11vw,105px);aspect-ratio:1}
+.gg-reel .gg-btn{padding:4px;background:#eff7ee;border-radius:12px;position:relative}
+.gg-reel .pic{border-radius:8px;width:100%}
+.gg-reel .gg-btn b{position:absolute;bottom:9px;left:9px;background:#0e202ddb;border-radius:7px;width:1.55em;line-height:1.55em}
+.gg-reel .gg-btn:disabled{opacity:.24}
+/* Квадраты на небе */
+.gg-sky{display:grid;grid-template-columns:repeat(3,1fr 1.65fr) 1fr;width:min(100%,340px);aspect-ratio:1;margin:auto;gap:0;grid-template-rows:repeat(3,1fr 1.65fr) 1fr;padding:5px;background:radial-gradient(circle at 75% 15%,#395a7f,#172d46 70%);border-radius:24px}
+.gg-sky>span{display:grid;place-items:center}
+.gg-sky .gg-star{color:#fff8ba;font-size:clamp(19px,3vw,26px);text-shadow:0 0 14px #ffe753a1}
+.gg-sky .gg-bar{box-shadow:none;margin:0;padding:0;background:none;border:0;min-height:0;min-width:0}
+.gg-sky .gg-bar:disabled{opacity:1}
+.gg-sky .gg-bar>span:first-child{display:block;border-radius:6px;border:2px dashed #add5e570}
+.gg-sky .gg-h>span:first-child{height:11px;width:100%}
+.gg-sky .gg-v>span:first-child{width:11px;height:100%}
+.gg-sky .gg-bar:enabled>span:first-child{border-color:#e4fffb}
+.gg-sky .gg-p1>span:first-child{background:#76d8ff;border-color:#76d8ff}
+.gg-sky .gg-p2>span:first-child{background:#ffcf67;border-color:#ffcf67}
+.gg-sky .gg-box{border-radius:11px;font-size:1.2em}
+.gg-sky .gg-box.gg-p1{background:#50d2fb38;color:#78e0ff}
+.gg-sky .gg-box.gg-p2{background:#ffe45d3f;color:#ffd66b}
+@media(max-width:600px){
+.gg{font-size:15px;gap:10px}
+.gg-row{gap:7px}
+.gg .gg-tip{font-size:.92em}
+.gg .gg-option,.gg-paper .gg-btn{font-size:17px;padding:8px 10px;min-height:41px}
+.gg-card{gap:7px;padding:9px}
+.gg-card .pic,.gg-card>em{width:57px}
+.gg-card .gg-prompt{font-size:19px}
+.gg-lane{gap:5px;grid-template-columns:28px minmax(0,1fr) 38px}
+.gg-lane .gg-btn{font-size:16px;padding:8px;flex-wrap:wrap}
+.gg-lane .gg-voice{width:36px;height:36px;min-height:36px}
+.gg-stream{padding:5px 8px}
+.gg-goal{gap:5px;padding:7px}
+.gg-goal .gg-btn{padding:4px;min-height:95px;font-size:14px}
+.gg-goal .gg-btn b{font-size:24px}
+.gg-gravity,.gg-map,.gg-lake{gap:4px;padding:6px}
+.gg-gravity .gg-chute{padding:6px 2px 9px;gap:4px}
+.gg-animals,.gg-reel{gap:6px}
+.gg-animals .gg-btn{padding:3px 3px 7px;font-size:13px;border-radius:11px}
+.gg-animals .gg-btn b{font-size:12px}
+.gg-animals .gg-btn .pic{border-radius:8px}
+.gg-animals .gg-cross:after{font-size:3.3em}
+.gg-dials{width:100%;padding:7px;gap:7px}
+.gg-dials small{font-size:12px}
+.gg-rank .gg-btn .pic,.gg-face .pic{width:44px}
+.gg .gg-face{flex-direction:column;padding:5px;min-width:67px}
+.gg-lake .gg-btn{border-radius:9px;aspect-ratio:1.05;font-size:clamp(11px,3.2vw,16px)}
+.gg-reel .gg-btn{padding:2px}
+.gg-reel .gg-btn b{font-size:12px;left:6px;bottom:6px}
+}
+@media(max-width:385px){
+.gg-animals .gg-btn b{font-size:10px}
+.gg-animals .gg-btn>span:not(.pic){font-size:11px}
+.gg-dials small{font-size:11px}
+.gg-map small{font-size:9px}
+.gg-map>span{font-size:18px}
+.gg-lake .gg-btn{font-size:10px;letter-spacing:-.04em}
+.gg-goal .gg-btn b{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){.gg *{transition:none!important;animation:none!important}}
+.gg-stats{display:flex;align-items:center;justify-content:center;gap:14px}
+.gg-stats>div{display:grid;grid-template-columns:54px auto;align-items:center;gap:1px 9px}
+.gg-stats .pic{width:80px}
+.gg-stats div .pic{width:54px;grid-row:1/3}
+.gg-stats small{font-weight:780;color:var(--gg-gold)}
+@media(max-width:600px){.gg-stats{gap:7px}.gg-stats>div{display:flex;flex-direction:column;text-align:center;flex:1;font-size:14px}}
