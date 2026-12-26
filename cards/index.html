@@ -1,0 +1,58 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Фотоохота • Grammar Safari</title>
+<link href="../bank/ui.css" rel="stylesheet">
+<style>
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px auto;width:min(100%,850px)}
+.board button{display:flex;align-items:center;justify-content:center;position:relative;padding:0;overflow:hidden;border:2px solid #375750;cursor:pointer;min-height:0;background:#1a3b3e;}
+.board button.focus{border-color:var(--sun)}
+.board button img{width:100%;height:auto;max-height:28vh;object-fit:cover;aspect-ratio:1;display:block}
+.board button b{position:absolute;bottom:0;left:0;right:0;display:block;font-size:clamp(16px,1.9vw,22px);background:#051f24e8;padding:9px;color:#fff}
+.board button small{position:absolute;top:7px;left:7px;border-radius:30px;font-weight:800;min-width:30px;background:#082324ea;color:white;padding:5px}
+#caption{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:12px;margin:14px 0}
+#caption strong{font-size:clamp(21px,3vw,31px)}
+#count{min-width:6em;text-align:right}
+main{width:min(94%,940px)}
+h1{font-size:clamp(24px,3vw,34px)}
+.topbar{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.tools{margin:0}
+.tools a{padding:9px 16px}
+.tools .active{background:var(--foam);color:#082324}
+#hint{font-size:clamp(15px,1.65vw,18px);color:var(--foam);font-weight:620}
+@media(max-width:620px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tools a{padding:8px 11px}.board button img{max-height:20vh}.topbar{flex-wrap:wrap}#caption{gap:7px;margin:9px auto}#caption button{font-size:14px;padding:8px}.board button small{min-width:24px;padding:2px}.board button b{padding:4px}}
+</style></head><body>
+<main><header><a class="brand" href="../index.html">Grammar <b>Safari</b></a><a href="../bank/index.html">Банк заданий →</a></header>
+<div class="topbar"><h1>Фотоохота</h1><nav class="tools" id="levels"></nav></div>
+<div id="caption"></div>
+<div class="row"><p id="hint"></p><span id="count"></span></div>
+<section class="board"></section>
+<div class="rowflex"><button id="say">▷ Послушать</button><button id="mode">Показать подписи</button><button id="new">Перемешать</button></div>
+</main><script>
+const decks=[
+ [[0,'I am happy.'],[1,'I am sad.'],[2,'I am tired.'],[64,'You are happy.'],[65,'You are sad.'],[66,'You are tired.']],
+ [[67,'She is fast.'],[68,'He is happy.'],[69,'He is sad.'],[70,'He is tired.'],[5,'It is big.'],[6,'It is small.']],
+ [[72,'We are ready.'],[74,'We are tired.'],[75,'We are sad.'],[77,'They are fast.'],[8,'It is red.'],[9,'It is blue.']]
+];
+const hints=['Лёва говорит о себе и обращается к Мии.','Она, он или животное? Найди нужный кадр.','Ты в красной команде. Синяя команда играет против тебя.'];
+const $=id=>document.getElementById(id);
+const i=([1,2,3].includes(+new URLSearchParams(location.search).get('lesson'))?+new URLSearchParams(location.search).get('lesson'):1)-1;
+const mix=xs=>{let a=xs.slice();for(let n=a.length-1;n>0;n--){let j=Math.floor(Math.random()*(n+1));[a[n],a[j]]=[a[j],a[n]]}return a};
+let cards,queue,cleared,labels,tricky,tip,second;
+function play(){cards=mix(decks[i]);queue=mix(cards);cleared=new Set;tricky=new Set;labels=false;second=false;tip='';render()}
+function render(){
+ $('levels').innerHTML=decks.map((_,j)=>'<a class="btn '+(i===j?'active':'')+'" href="?lesson='+(j+1)+'">Урок '+(j+1)+'</a>').join('');
+ $('caption').innerHTML=queue.length?'<strong lang="en">'+queue[0][1]+'</strong><span aria-live="polite">'+(tip||'Нажми на подходящую картинку')+'</span>':'<strong>Все шесть кадров найдены!</strong><a class="btn primary" href="../bank/index.html?topic=l'+(i+1)+'">Собрать фразы →</a>';
+ $('count').textContent=cleared.size+' / 6';$('hint').textContent=hints[i];
+ $('mode').textContent=labels?'Скрыть подписи':'Показать подписи';$('say').disabled=!queue.length;
+ document.querySelector('.board').innerHTML=cards.map(([id,text],j)=>'<button data-id="'+id+'" class="'+(cleared.has(id)?'focus':'')+'"><img src="frame-'+id+'.jpg" alt="Кадр '+(j+1)+'"><small>'+(j+1)+'</small>'+(cleared.has(id)||labels?'<b>'+text+'</b>':'')+'</button>').join('');
+}
+document.querySelector('.board').onclick=e=>{
+ const b=e.target.closest('button');if(!b||!queue.length)return;const id=+b.dataset.id;
+ if(id!==queue[0][0]){tricky.add(queue[0]);tip='Попробуй ещё раз. '+['I • я, You • ты.','He • он, She • она, It • животное.','We • мы, They • они.'][i]}
+ else{tip='Верно! Найди ещё один кадр.';cleared.add(id);queue.shift();
+ if(!queue.length&&tricky.size&&!second){queue=mix([...tricky]);second=true;queue.forEach(([idx])=>cleared.delete(idx));cards=mix(cards);tip='Повтори трудные кадры.';labels=false}}
+ render()
+};
+$('say').onclick=()=>{if(!queue.length)return;if(!window.speechSynthesis){tip='Прочитай фразу вслух.';render();return}speechSynthesis.cancel();const v=new SpeechSynthesisUtterance(queue[0][1]);v.lang='en-GB';v.rate=.82;speechSynthesis.speak(v)};
+$('new').onclick=play;$('mode').onclick=()=>{labels=!labels;render()};play()
+</script></body></html>
