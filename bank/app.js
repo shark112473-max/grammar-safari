@@ -58,7 +58,10 @@ let mode=Object.hasOwn(modes,params.get('mode'))?params.get('mode'):'all';
 let size=[8,12,20,40].includes(+params.get('n'))?+params.get('n'):12;
 let easy=params.get('level')==='easy';
 let block=Math.max(0,Number.parseInt(params.get('set'))-1||0),pool=[],queue=[],mistakes=[],current,words,chosen,opts,solved,wrong,counter,usedHint,finished,feedback,correct,full,round;
+let pages=[],activeRound=false;
+const gameTitle=()=>info[0]+' · '+round+(easy?' · Легко':'');
 function setup(){
+ activeRound=false;
  document.title=info[0]+' • Grammar Safari';
  if(!rows.some(modes[mode][1])||mode==='photo'&&rows.every(modes.photo[1]))mode='all';
  pool=fixed(rows.filter(modes[mode][1]));
@@ -73,7 +76,36 @@ function setup(){
 }
 function sync(){try{history.replaceState(null,'','?topic='+key+'&mode='+mode+'&n='+size+'&set='+(block+1)+'&level='+(easy?'easy':'full'))}catch{}}
 function begin(list,name){
- queue=list;round=name;mistakes=[];solved=0;counter=0;reset();
+ queue=list;round=name;mistakes=[];solved=0;counter=0;pages=[];activeRound=true;
+ reset();
+ globalThis.SafariPlayer?.start(gameTitle(),{
+  prev:()=>turnPage(-1),next:()=>turnPage(1),read:readQuestion,
+  prevLabel:'Назад',nextLabel:'Дальше'
+ });
+}
+function readQuestion(){
+ if(!activeRound||!current)return '';
+ return finished?full:current.type==='order'?words.join(', '):current.q.replace('___',' blank ');
+}
+function turnPage(direction){
+ if(!activeRound){
+  const n=Math.ceil(pool.length/size);
+  block=(block+n+direction)%n;
+  sync();begin(pool.slice(size*block,size*(block+1)),'Серия '+(block+1));window.scrollTo(0,0);return;
+ }
+ // Keep both the shuffled options and the answer to prevent a second score.
+ pages[counter]={current,words,chosen,opts,wrong,usedHint,finished,feedback,correct,full};
+ let target=counter+direction;
+ if(target<0)target=queue.length-1;
+ const answered=solved+mistakes.length;
+ if(direction>0&&answered===queue.length)target=queue.length;
+ else if(target===queue.length)target=queue.findIndex((_,i)=>!pages[i]?.finished);
+ counter=target;
+ if(pages[counter]){
+  ({current,words,chosen,opts,wrong,usedHint,finished,feedback,correct,full}=pages[counter]);
+  display();
+ }else reset();
+ window.scrollTo(0,0);
 }
 function reset(){
  current=queue[counter];if(!current)return summaryPage();
@@ -88,6 +120,7 @@ function reset(){
  display();
 }
 function speech(text){
+ if(globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(text);
  if(!('speechSynthesis' in window)){feedback='В этом браузере нет озвучки.';display();return}
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.8;
  const voices=speechSynthesis.getVoices();u.voice=voices.find(v=>/en-GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang))||null;
@@ -100,7 +133,11 @@ function display(){
  const prompt=order?'':x.q.replace('___','<em>___</em>');
  const right=find?x.img:x.a,complete=chosen.length===words.length;
  const q=order?'<div class="answer" aria-label="Твой ответ">'+chosen.map((i,j)=>'<button data-undo="'+j+'" '+(finished?'class="ok" disabled':'')+'>'+words[i]+'</button>').join('')+(chosen.length?'':'<p>Нажми на первое слово</p>')+'</div><div class="choices">'+words.map((s,i)=>'<button data-word="'+i+'" '+(finished||chosen.includes(i)?'disabled':'')+'>'+s+'</button>').join('')+'</div>':'<div class="question" lang="en">'+prompt+'</div><div class="choices '+(find?'photos'+(opts.length===2?' two':''):'')+'">'+opts.map((v,i)=>'<button data-option="'+i+'" '+(finished?'disabled':'')+' class="'+(finished&&v===right?'ok':finished&&v===wrong?'bad':'')+'" '+(find?'aria-label="Кадр '+(i+1)+'"':'')+'>'+(find?photo(v):v)+'</button>').join('')+'</div>';
- root.innerHTML=nav()+'<div class="row"><h3>'+info[0]+'</h3><b class="stat">'+(counter+1)+' / '+queue.length+'</b></div><div class="progress"><i style="width:'+100*(counter+(finished?1:0))/queue.length+'%"></i></div><div class="exercise '+(pic&&!x.podium?'illustrated':'')+'">'+(x.podium?panels:pic?photo(x.img):'')+'<div>'+(!pic&&!find&&x.art?'<div class="art">'+x.art+'</div>':'')+'<div class="actline">'+lead+'</div>'+q+'</div></div><div class="utility"><button data-settings>← '+round+'</button>'+(!finished?'<button data-hint>Подсказка</button>':'')+(finished||find?'<button data-speak>▷ Послушать</button>':'')+(order&&!finished?'<button data-clear>Сначала</button>':'')+'</div><div class="foot"><div class="feedback '+(finished?correct?'good':'note':'')+'" role="status">'+feedback+'</div>'+(finished?'<button class="primary" data-next>'+(counter+1===queue.length?'Итоги':'Дальше →')+'</button>':order?'<button class="primary" data-check '+(complete?'':'disabled')+'>Проверить</button>':'')+'</div>';
+ root.innerHTML=nav()+'<div class="row"><h3>'+info[0]+'</h3><b class="stat">'+(counter+1)+' / '+queue.length+'</b></div><div class="progress"><i style="width:'+100*(solved+mistakes.length)/queue.length+'%"></i></div><div class="exercise '+(pic&&!x.podium?'illustrated':'')+'">'+(x.podium?panels:pic?photo(x.img):'')+'<div>'+(!pic&&!find&&x.art?'<div class="art">'+x.art+'</div>':'')+'<div class="actline">'+lead+'</div>'+q+'</div></div><div class="utility"><button data-settings>← '+round+'</button>'+(!finished?'<button data-hint>Подсказка</button>':'')+'<button data-speak>▷ Послушать</button>'+(order&&!finished?'<button data-clear>Сначала</button>':'')+'</div><div class="foot"><div class="feedback '+(finished?correct?'good':'note':'')+'" role="status">'+feedback+'</div>'+(finished?'<button class="primary" data-next>'+(solved+mistakes.length===queue.length?'Итоги →':'Дальше →')+'</button>':order?'<button class="primary" data-check '+(complete?'':'disabled')+'>Проверить</button>':'')+'</div>';
+ if(finished&&!correct&&x.type==='order'){
+  root.querySelector('.answer').textContent=full;
+  root.querySelector('.choices').innerHTML='';
+ }
 }
 function check(v){
  if(finished)return;
@@ -111,9 +148,10 @@ function check(v){
  feedback=(correct?'Верно! ':'Посмотри ещё раз. ')+full+(!correct?'<br>'+x.hint:'');
  if(x.type==='order'&&!correct)chosen=[];
  display();
- if(!correct&&x.type==='order'){root.querySelector('.answer').textContent=full;root.querySelector('.choices').innerHTML=''}
 }
 function summaryPage(){
+ activeRound=false;
+ globalThis.SafariPlayer?.finish(gameTitle(),solved,queue.length);
  root.innerHTML=nav()+'<section class="exercise finish"><div>'+photo(mistakes.length?72:77)+'<div class="tag" style="justify-content:center">'+info[0]+'</div><h2>Серия пройдена!</h2><p>С первой попытки без подсказки <strong>'+solved+' из '+queue.length+'</strong></p><p>'+(mistakes.length?'Для повтора • '+mistakes.length:'Все ответы верны!')+'</p><div class="act">'+(mistakes.length?'<button class="primary" data-retry>Повторить трудные</button>':'')+(pool.length>size?'<button data-more>Следующая серия</button>':'')+'<button data-settings>Выбрать задания</button></div></div></section>';
 }
 root.addEventListener('click',e=>{
@@ -125,14 +163,14 @@ root.addEventListener('click',e=>{
  else if('retry'in d)begin(shuffled(mistakes),'Повтор');
  else if('more'in d){block=(block+1)%Math.ceil(pool.length/size);sync();begin(pool.slice(size*block,size*(block+1)),'Серия '+(block+1))}
  else if('settings'in d)setup();
- else if('next'in d){counter++;reset();window.scrollTo(0,0)}
+ else if('next'in d)turnPage(1);
  else if('option'in d)check(opts[+d.option]);
  else if('word'in d){chosen.push(+d.word);display()}
  else if('undo'in d){chosen.splice(+d.undo,1);display()}
  else if('clear'in d){chosen=[];display()}
  else if('check'in d)check(chosen.map(i=>words[i]).join(' '));
  else if('hint'in d){usedHint=true;feedback=current.hint;display()}
- else if('speak'in d)speech(full);
+ else if('speak'in d)speech(readQuestion());
 });
 if(Object.hasOwn(topicInfo,key)&&Array.isArray(rows)){
  if(rows.filter(modes[mode][1]).length<size)size=[40,20,12,8].find(n=>n<=rows.filter(modes[mode][1]).length)||8;

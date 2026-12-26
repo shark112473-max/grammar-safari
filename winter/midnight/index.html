@@ -145,6 +145,18 @@ header{height:56px}.brand{font-size:17px}.brand svg{height:21px;width:21px}.link
 .dock .icon{display:none}.dock button{font-size:13px;padding:7px 9px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#quest-pages{max-width:min(94vw,560px);width:100%;border:1px solid #9ed5ff65;border-radius:22px;padding:22px;background:#102d4b;color:#fff4d8}
+#quest-pages .q-caption{color:#8ce4cf;font-size:15px;font-weight:750;margin:0 0 14px}
+#quest-pages .q-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+#quest-pages .q-actions button{background:#204463;color:#f2fbff;font-size:15px;font-weight:760;border:1px solid #aed2ee40;min-height:43px;padding:9px 13px;border-radius:12px}
+#quest-pages .q-actions button:disabled{opacity:.42}
+#quest-pages #q-newer{color:#142942;background:#ffda8b}
+#quest-pages h2{color:#fff;font-size:clamp(23px,2.4vw,31px);text-wrap:pretty;line-height:1.28}
+#quest-pages .q-detail{color:#d1e6f4;margin-top:13px;font-size:16px}
+#quest-pages .q-close{margin-left:auto}
+#quest-pages::backdrop{background:#020c20ce;backdrop-filter:blur(4px)}
+
 </style>
 </head>
 <body>
@@ -159,8 +171,56 @@ header{height:56px}.brand{font-size:17px}.brand svg{height:21px;width:21px}.link
 <footer><span>Часы идут только за верные ответы.</span><button class="quiet" data-act="restart">Сначала</button></footer>
 </main>
 <dialog id="modal"><h2>Начать заново?</h2><p>Квест начнётся с первого огонька. Полученная награда останется.</p><div class="actions"><button data-act="cancel">Отмена</button><button class="primary" data-act="reset">Начать</button></div></dialog>
+<dialog id="quest-pages" aria-label="Предыдущие ответы">
+ <div class="q-caption" id="q-page"></div>
+ <h2 lang="en" id="q-sentence"></h2>
+ <div class="q-detail" id="q-detail"></div>
+ <div class="q-actions"><button id="q-older">← Назад</button><button id="q-voice">▶ Слушать</button><button id="q-newer">Дальше →</button><button class="q-close" id="q-back">К игре</button></div>
+</dialog>
+<script src="../../player.js"></script>
 <script>
 'use strict';
+
+// Answer history is read-only. Browsing it never awards another point.
+function winterQuest(name,total,getState,read,next){
+ const box=$('quest-pages');
+ let page=-1;
+ const history=()=>getState().cards||[];
+ function show(i){
+  const cards=history();if(!cards.length){location.href='../index.html';return}
+  if(i>=cards.length){if(box.open)box.close();return}
+  page=Math.max(0,i);
+  const card=cards[page];
+  $('q-page').textContent='Повтор · Карточка '+(page+1)+' из '+cards.length;
+  $('q-sentence').textContent=card.en;
+  $('q-detail').textContent=card.hint||'Повтори фразу вслух.';
+  $('q-older').disabled=page===0;
+  $('q-newer').textContent=page===cards.length-1?'К заданию →':'Дальше →';
+  if(!box.open)box.showModal();
+ }
+ const prev=()=>show(box.open?page-1:history().length-1);
+ const forward=()=>{if(box.open)show(page+1);else next()};
+ const voice=()=>box.open?history()[page]?.en||'':read();
+ $('q-older').onclick=prev;$('q-newer').onclick=forward;
+ $('q-voice').onclick=()=>{if(window.SafariPlayer?.say)window.SafariPlayer.say(voice());else speak(voice())};
+ $('q-back').onclick=()=>box.close();
+ function start(){window.SafariPlayer?.start?.(name,{prev,next:forward,read:voice})}
+ function remember(en,hint){
+  const s=getState();if(!Array.isArray(s.cards))s.cards=[];
+  s.cards.push({en,hint});if(s.cards.length>90)s.cards.shift()
+ }
+ function fail(id){
+  const s=getState();if(!Array.isArray(s.errors))s.errors=[];
+  if(!s.errors.includes(id))s.errors.push(id)
+ }
+ function finish(errors=getState().errors?.length||0){
+  const s=getState();
+  if(s.reported||!window.SafariPlayer?.finish)return;
+  s.reported=true;window.SafariPlayer.finish(name,Math.max(0,total-errors),total)
+ }
+ return {start,remember,fail,finish,prev,forward,voice}
+}
+
 const $=id=>document.getElementById(id);
 const route='safari.winter.midnight.progress.v1';
 const doneKey='safari.winter.midnight.done';
@@ -256,6 +316,7 @@ let silent=false;
 function stopVoice(){try{window.speechSynthesis?.cancel()}catch{}}
 function speak(text){
  if(!text||!state.sound)return;
+ if(window.SafariPlayer?.say){window.SafariPlayer.say(text);return}
  try{
   stopVoice();
   const voice=new SpeechSynthesisUtterance(text);
@@ -298,9 +359,9 @@ function level(){
 }
 function dock(){
  const end=review?review.length===1:state.n===25;
- if(waiting)return `<div class="dock">${btn('listen',icon('sound')+'Послушать')}${btn('next',(end?'К награде':!review&&state.n%5===0?'Новый этап':'Дальше')+icon('next'),'','primary')}</div>`;
+ if(waiting)return `<div class="dock">${btn('older','← Назад')}${btn('listen',icon('sound')+'Послушать')}${btn('next',(end?'К награде':!review&&state.n%5===0?'Новый этап':'Дальше')+icon('next'),'','primary')}</div>`;
  const listen=stage===1||stage===0&&!review&&side==='word';
- return `<div class="dock"><div class="actions">${btn('hint',icon('hint')+'Подсказка')}${listen?btn('listen',icon('sound')+'Слушать'):''}${stage===3?btn('clear',icon('again')+'Очистить'):''}</div>
+ return `<div class="dock"><div class="actions">${btn('older','← Назад')}${btn('hint',icon('hint')+'Подсказка')}${listen?btn('listen',icon('sound')+'Слушать'):''}${stage===3?btn('clear',icon('again')+'Очистить'):''}</div>
  ${stage===3?btn('check','Проверить','','primary',chosen.length===words.length?'':'disabled'):review?btn('return','К награде','','quiet'):''}</div>`
 }
 function deck(){
@@ -366,7 +427,8 @@ function error(text,id=current){
  message(text,'try')
 }
 function success(english,ru,fromPair=false){
- if(!review&&!fromPair)state.n++;
+ if(!review&&!fromPair){state.n++;quest.remember(english,ru)}
+ if(!review&&state.n===25)quest.finish(state.miss.length);
  waiting=true;utterance=english;save();hud();
  const milestone=!review&&state.n%5===0;
  if(milestone){
@@ -393,7 +455,7 @@ function pair(kind,i){
    wrongPair=i;paint();
    error('Проверь пару. '+dictionary[wordId][1]+' значит '+dictionary[wordId][2]+'.',wordId);return
  }
- state.won.push(i);state.n++;save();side='';picked=-1;hud();
+ state.won.push(i);state.n++;quest.remember(dictionary[i][1],dictionary[i][2]);save();side='';picked=-1;hud();
  if(state.won.length===5){success(dictionary[i][1],dictionary[i][2],true);return}
  $('level').innerHTML=level();paint();message('Есть пара! '+dictionary[i][1]+' • '+dictionary[i][2]+'.','good');
  speak(dictionary[i][1])
@@ -419,6 +481,7 @@ function reward(afterReview){
  if(!afterReview)speak(utterance)
 }
 function act(action,i){
+ if(action==='older')return quest.prev();
  if(action==='sound'){
   state.sound=!state.sound;save();hud();
   if(!state.sound)stopVoice();else if(utterance)speak(utterance);return
@@ -431,7 +494,7 @@ function act(action,i){
  if(action==='restart')return $('modal').showModal();
  if(action==='cancel')return $('modal').close();
  if(action==='reset'){
-  $('modal').close();const sound=state.sound;state=initial();state.sound=sound;review=null;save();return round()
+  $('modal').close();const sound=state.sound;state=initial();state.sound=sound;review=null;quest.start();save();return round()
  }
  if(action==='retry'&&state.n===25&&state.miss.length){review=state.miss.slice();reviewTotal=review.length;return round()}
  if(action==='return'&&review){review=null;return reward(false)}
@@ -473,13 +536,28 @@ function act(action,i){
   return options[i]===english?success(english,ru):error(help)
  }
 }
+function readMidnight(){
+ if(utterance)return utterance;
+ if(stage===0)return dictionary[review?turn:picked===-1?labels.find(i=>!state.won.includes(i)):picked]?.[1]||'Happy New Year!';
+ if(stage===1)return times[turn][1];
+ if(stage===2){const parts=fixes[turn][2].slice();parts[fixes[turn][3]]='blank';return parts.join(' ')}
+ if(stage===3)return letters[turn][2];
+ return options.join(' ')
+}
+function forwardMidnight(){
+ if(waiting&&state.n===25&&!review&&utterance==='Happy New Year!'){location.href='../hunt.html';return}
+ if(waiting)return act('next');
+ if(stage===3&&chosen.length===words.length)return act('check');
+ hint()
+}
+const quest=winterQuest('Зажги ёлку до полуночи',25,()=>state,readMidnight,forwardMidnight);
 document.addEventListener('click',event=>{
  const b=event.target.closest('button[data-act]');
  if(!b||b.disabled)return;
  act(b.dataset.act,Number(b.dataset.i))
 });
 $('back').innerHTML=icon('back')+'К квестам';
-round();
+round();quest.start();
 </script>
 </body>
 </html>

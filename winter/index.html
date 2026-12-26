@@ -77,13 +77,30 @@ footer{padding:26px 0 10px}
 @media(max-width:730px){.grid{grid-template-columns:1fr}.wordGrid{gap:9px;grid-template-columns:repeat(3,1fr)}nav{gap:13px;font-size:14px}.hero:before{background:linear-gradient(0deg,#0b203dee 5%,#0b203de3 29%,transparent 66%),url('city.webp') 91% 0%/auto 67% no-repeat}.hero{padding:174px 19px 21px}.hero p{max-width:26em;font-size:15px}.hero h1{font-size:39px;margin:7px 0 9px}.hero .label{font-size:11px}.button{margin-top:14px}.card{display:grid;grid-template-columns:34% 1fr;align-items:center}.card .face{width:100%;aspect-ratio:1;border-radius:0 15px 15px 0}.card .content{padding:14px}.card p{font-size:14px;margin:6px 0}.badge{top:6px;left:6px;padding:4px 8px;font-size:12px}.caption,.line>span{font-size:14px}.line{margin:22px 0 12px}.textLine{font-size:15px;gap:10px;padding:9px 10px}.textLine button{font-size:14px;padding:9px}.word{font-size:14px;gap:6px}.game small{font-size:14px}.game .face{width:28%}.brand svg{display:none}}
 @media(max-width:440px){nav a:first-child{display:none}.hero{padding-top:155px}.hero:before{background-size:cover,auto 57%;background-position:center,91% top}.wordGrid{grid-template-columns:repeat(2,1fr)}.card h3{font-size:19px}.caption{font-size:13px}.line h2{font-size:24px}.game{padding:9px}.game .rule{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.doorway{margin-top:var(--gap);gap:clamp(10px,1.3vw,17px)}
+.doorway .gateway{display:flex;align-items:center;gap:14px;min-width:0;padding:12px;border:1px solid #b1dbff59;border-radius:20px;box-shadow:0 12px 25px #04112833;background:linear-gradient(115deg,#512c3e,#38283e);transition:transform .19s,border-color .2s}
+.doorway .gateway:nth-child(2){background:linear-gradient(115deg,#194e52,#103747)}
+.doorway .gateway:nth-child(3){background:linear-gradient(115deg,#234b75,#182d55)}
+.doorway .face{width:30%;border-radius:13px;flex-shrink:0}
+.doorway h2{font-size:clamp(18px,1.71vw,24px)}
+.doorway .gateway p{font-size:14px;color:#e4edf4;margin:5px 0 7px;text-wrap:pretty;line-height:1.28}
+.doorway .rule{font-size:14px;font-weight:780}
+.doorway .gateway:hover{border-color:var(--gold);transform:translateY(-2px)}
+.shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.shortcuts a{padding:9px 14px;border:1px solid var(--edge);background:#173858;color:#d9ecff;font-weight:730;font-size:14px;border-radius:16px}
+.shortcuts a:hover{color:var(--gold);border-color:var(--gold)}
+@media(max-width:1000px){.doorway .gateway{display:block;padding:10px 12px 14px}.doorway .face{width:100%;aspect-ratio:2;margin-bottom:12px}.doorway h2{font-size:19px}}
+@media(max-width:730px){.doorway .gateway{display:flex;padding:9px 11px}.doorway .face{width:min(27%,107px);aspect-ratio:1;margin:0}.doorway .gateway p{margin:5px 0}.shortcuts a{padding:9px 11px;font-size:13px}nav{gap:10px}nav a:first-child{display:none}}
+@media(max-width:470px){nav a:nth-child(2){display:none}nav{gap:8px;font-size:13px}}
+@media(max-width:360px){nav a:last-child{display:none}}
 </style>
 </head>
 <body>
 <main>
 <header>
  <a class="brand" href="../"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="20" stroke="#ffca64" stroke-width="2"/><path d="m34 9-5 19-19 10 9-19z" fill="#ecf1da"/><path d="m34 9-5 19-10-9z" fill="#ffca64"/></svg><span>Grammar <b>Safari</b></span></a>
- <nav><a href="#quests">Квесты</a><a href="#games">Игры</a><a href="#words">Словарь</a><a href="../">Карта</a></nav>
+ <nav><a href="#quests">Квесты</a><a href="#games">Игры</a><a href="vocab.html">Словарь</a><a href="hunt.html?game=test">Тесты</a><a href="../">Карта</a></nav>
 </header>
 <section class="hero">
  <div class="label">Зимняя экспедиция · 01 / 03</div>
@@ -91,6 +108,14 @@ footer{padding:26px 0 10px}
  <p>Письма потерялись, звезда исчезла, а ёлка погасла. Помоги Лёве спасти праздник!</p>
  <a class="button" id="start" href="post/">На почту <span>→</span></a>
 </section>
+<section class="grid doorway" aria-label="Зимние задания">
+<a class="gateway" href="hunt.html"><span class="face" style="--x:33.333%;--y:33.333%"></span><div><h2>Бюро зимних тайн</h2><p>Найди подарки, проверь улики и открой сейф.</p><span class="rule">Игры и тесты →</span></div></a>
+<a class="gateway" href="vocab.html"><span class="face" style="--x:33.333%;--y:0%"></span><div><h2>Мой словарь</h2><p>Выбери слова для игр из 216 карточек.</p><span class="rule">A1 · A2 · B1 →</span></div></a>
+<a class="gateway" href="vocab.html?game=cross"><span class="face" style="--x:33.333%;--y:100%"></span><div><h2>Кроссворды</h2><p>Играй в своём темпе или включи таймер.</p><span class="rule">Заполнить сетку →</span></div></a>
+</section>
+<div class="shortcuts">
+<a href="hunt.html?game=gifts">Поиск подарков →</a><a href="hunt.html?game=test">15 зимних тестов →</a><a href="hunt.html?game=verbs">Неправильные глаголы →</a><a href="hunt.html?game=prep">Предлоги →</a><a href="vocab.html?game=menu">Игры с моими словами →</a>
+</div>
 <div class="line" id="quests"><h2>Три зимних квеста</h2><span id="pass">Можно начать с любого</span></div>
 <section class="grid">
 <a class="card" href="post/"><span class="face" style="--x:0%;--y:0%"><span class="badge">01 · Почта</span></span><div class="content"><h3>Почта Северного полюса</h3><p>Разбери марки, упакуй посылки и найди путь для саней. Письмо с паролем ждёт тебя.</p><div class="caption">Слова и загадки <b>→</b></div></div></a>
@@ -104,12 +129,13 @@ footer{padding:26px 0 10px}
 <a class="game" href="../arena/?game=frost"><span class="face" style="--spr:url(snow.webp);--x:66.667%;--y:66.667%"></span><div><h3>Ледяное окно</h3><small>За льдом спрятан предмет. Разгадай загадку или растопи часть узора.</small><span class="rule">Читай и угадывай →</span></div></a>
 <a class="game" href="../arena/?game=icebridge"><span class="face" style="--x:0%;--y:66.667%"></span><div><h3>Мост к ёлке</h3><small>Выбери слово для каждого кадра. Пройди 12 шагов по ледяной дорожке.</small><span class="rule">Собирай фразы →</span></div></a>
 </section>
-<section><div class="line" id="words"><h2>16 зимних слов</h2><button class="again" aria-pressed="false" id="practice">Скрыть подписи</button></div>
+<section><div class="line" id="words"><h2>Первые 16 картинок</h2><a class="again" href="vocab.html">Все 216 слов →</a><button class="again" aria-pressed="false" id="practice">Скрыть подписи</button></div>
 <div class="textLine"><span id="phrase" aria-live="polite">Нажми на картинку, чтобы услышать слово и увидеть пример.</span><button hidden id="listen">▶ Фраза</button></div>
 <div class="wordGrid" id="deck"></div></section>
 <footer><a href="../">← Карта приключений</a><a href="../arena/">Вся игротека →</a></footer>
 </main>
 <script src="words.js"></script>
+<script src="../player.js"></script>
 <script>
 const $=s=>document.getElementById(s);
 function restore(){
@@ -129,6 +155,7 @@ function restore(){
 }
 addEventListener('pageshow',restore);addEventListener('storage',restore);
 function speak(t){
+ if(window.SafariPlayer?.say){window.SafariPlayer.say(t);return}
  if(!window.speechSynthesis){$('phrase').textContent+=' · Озвучка недоступна на этом устройстве.';return}
  speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.8;speechSynthesis.speak(u)
 }

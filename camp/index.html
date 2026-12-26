@@ -166,6 +166,7 @@ dialog div{display:flex;gap:12px;justify-content:flex-end}
 <div class="guide"><p id="guide"></p><button id="restart"></button></div>
 </div>
 <dialog id="resetDialog"><h2>Начать сначала?</h2><p>Звёзды и ответы в четырёх играх этого лагеря обнулятся.</p><div><button class="mini" id="cancel">Отмена</button><button class="go" id="confirm">Начать</button></div></dialog>
+<script type="text/javascript" src="../player.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -216,7 +217,9 @@ let st=empty();try{const read=JSON.parse(localStorage.getItem(storageKey));if(re
 let sound=st.sound, k=st.k, q=0, review=false, chosen=null, holding=[], complete=false, tip='', currentVoice='', message='', partial=null, mode='', answered='', done=false;
 function persist(){st.k=k;st.sound=sound;try{localStorage.setItem(storageKey,JSON.stringify(st))}catch(e){}}
 function shuffle(a){let b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
-function speak(str){if(!sound||!str||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(str);u.lang='en-GB';u.rate=.8;const voices=speechSynthesis.getVoices();u.voice=voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'))||null;speechSynthesis.speak(u)}catch(e){}}
+function speak(str){
+ if(sound&&str&&globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(str);
+if(!sound||!str||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(str);u.lang='en-GB';u.rate=.8;const voices=speechSynthesis.getVoices();u.voice=voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'))||null;speechSynthesis.speak(u)}catch(e){}}
 function total(){return st.s.reduce((a,v)=>a+v.won.length,0)}
 function nextIndex(i){return lists[i].findIndex((_,j)=>!st.s[i].won.includes(j))}
 function finished(i){const a=st.s[i];return nextIndex(i)===-1&&a.again.every(j=>a.retried.includes(j))}
@@ -229,7 +232,8 @@ function mark(){const s=st.s[k];if(!s.again.includes(q))s.again.push(q);persist(
 function wrong(t,el){mark();feedback(t,'warn');if(el){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad')}}
 function flurry(n){if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
 for(let i=0;i<n;i++){let p=document.createElement('i');p.className='flake';p.style.background=['#ffc63d','#ff774a','#198975','#6abbee','#c18cff'][i%5];p.style.setProperty('--x',(Math.random()-.5)*95+'vw');p.style.setProperty('--y',(Math.random()-.46)*93+'vh');p.style.setProperty('--r',Math.random()*700+'deg');document.body.appendChild(p);setTimeout(()=>p.remove(),1100)}}
-function score(){let s=st.s[k],a=review?s.retried:s.won;if(!a.includes(q))a.push(q);persist();update();$('barfill').style.width=(review?s.retried.length/s.again.length:s.won.length/totals[k])*100+'%'}
+function score(){let s=st.s[k],a=review?s.retried:s.won;if(!a.includes(q))a.push(q);persist();update();
+ if(finished(k))globalThis.SafariPlayer?.finish(gameTitle(),totals[k]-(s.again?.length||0),totals[k]);$('barfill').style.width=(review?s.retried.length/s.again.length:s.won.length/totals[k])*100+'%'}
 function success(text,voice){
 complete=true;score();answered=voice||'';speak(voice);document.querySelectorAll('#zone button').forEach(b=>b.disabled=true);
 feedback(good[total()%good.length]+' '+text,'won');document.querySelector('.hero')?.classList.add('cheer');
@@ -302,7 +306,20 @@ art('Лагерь Лёвы',all?'Ты следопыт!':'Значок твой!
 $('task').innerHTML='<div class="zone donebox"><div class="medals">'+names.map((_,i)=>finished(i)?badge(i):'').join('')+'</div><h2>'+(all?'Все '+sum+' звезды твои!':names[k]+' • '+totals[k]+' из '+totals[k])+'</h2><p>'+['Покажи эмоцию. Пусть напарник назовёт её по-английски.','Покажи на себя и скажи, как ты себя чувствуешь.','Скажи, что ты рад, а друг устал. Потом поменяйтесь ролями.','Поздоровайся с Лёвой и представься. Скажи, как вы оба себя чувствуете.'][k]+'</p>'+(all?'<button class="go" data-action="reset">Новая экспедиция '+ic('undo')+'</button>':'<button class="go" data-game="'+next+'">Дальше • '+names[next]+ic('next')+'</button>')+'<button class="mini" data-action="replay">Повторить эту игру</button><a class="map" href="../index.html">'+ic('map')+' К карте</a></div>';
 flurry(30)
 }
+let playerStage;
+const gameTitle=()=>'Лагерь Лёвы · '+names[k];
+function mountPlayer(stage){
+ if(playerStage===stage)return;
+ playerStage=stage;
+ globalThis.SafariPlayer?.start(gameTitle(),{
+  prev:()=>{k=(k+3)%4;render()},next:()=>{k=(k+1)%4;render()},
+  prevLabel:'Предыдущая игра',nextLabel:'Следующая игра',
+  read:()=>answered||currentVoice||''
+ });
+}
 function render(){
+ mountPlayer(st.s[k]);
+
 update();persist();complete=false;review=false;chosen=null;holding=[];partial=null;done=false;answered='';currentVoice='';tip='';q=nextIndex(k);
 if(q<0){const s=st.s[k];review=true;q=s.again.find(i=>!s.retried.includes(i));if(q===undefined){end();return}}
 [playEcho,gamePair,gamePack,radioGame][k]();

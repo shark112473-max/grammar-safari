@@ -193,6 +193,7 @@ main{display:block;padding:5px;border-radius:22px}.scene{min-height:0;height:cla
 <section id="play" aria-label="Задание"></section></main>
 <footer><button id="dict">Словарик</button><button id="rules">Как играть?</button><button id="restart">Сначала</button></footer>
 </div><dialog id="dialog"></dialog>
+<script type="text/javascript" src="../player.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -294,6 +295,8 @@ function allDone(){return quests.every((arr,i)=>done(i))}
 function mix(xs){const a=xs.slice();for(let j=a.length-1;j>0;j--){let b=Math.floor(Math.random()*(j+1));[a[b],a[j]]=[a[j],a[b]]}return a}
 function quiet(){try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch{}}
 function say(str){
+ if(state.sound&&str&&globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(str);
+
  if(!state.sound||!str||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
  try{quiet();const u=new SpeechSynthesisUtterance(str);u.lang='en-GB';u.rate=.8;
  const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase()==='en-gb')||voices.find(x=>x.lang.startsWith('en'));if(v)u.voice=v;
@@ -321,8 +324,21 @@ function tip(){
  if(k===2)return p+' дружит с '+v+'. '+(negative?'Сразу за '+v+' поставь not.':'Здесь три слова. Что делает или чувствует герой?');
  return negative?'В переводе есть отрицание. Поставь not после '+v+'.':'В русской фразе нет отрицания. Нужно ли что-то менять?'
 }
+let playerStage;
+const gameTitle=()=>'У оазиса · '+labels[k];
+function mountPlayer(stage){
+ if(playerStage===stage)return;
+ playerStage=stage;
+ globalThis.SafariPlayer?.start(gameTitle(),{
+  prev:()=>{moveTo((k+3)%4)},next:()=>{moveTo((k+1)%4)},
+  prevLabel:'Предыдущая игра',nextLabel:'Следующая игра',
+  read:()=>id==null?'':k===2&&!solved?unordered.join(', '):voice
+ });
+}
 function round(){
- quiet();k=state.game;top();const level=state.levels[k];id=quests[k].findIndex((item,i)=>!level.won.includes(i));replay=id<0;
+ quiet();k=state.game;top();const level=state.levels[k];
+ mountPlayer(level);
+id=quests[k].findIndex((item,i)=>!level.won.includes(i));replay=id<0;
  if(replay)id=level.retry[0];
  if(id==null)return finish();
  q=quests[k][id];solved=false;choice=null;attempt=null;selected=[];output='';
@@ -357,7 +373,8 @@ function setNext(){
  $('hint').style.display='none'
 }
 function miss(i){
- const level=state.levels[k];if(!level.retry.includes(id))level.retry.push(id);save();
+ const level=state.levels[k];if(!level.retry.includes(id))level.retry.push(id);
+ if(!(level.missed??=[]).includes(id))level.missed.push(id);save();
  if(k===2){selected=[];$('zone').innerHTML=zone()}
  const b=document.querySelector('[data-answer="'+i+'"]');if(b){b.classList.add('miss');setTimeout(()=>b.classList.remove('miss'),650)}
  output=tip();message(output,'hmm')
@@ -371,6 +388,7 @@ function win(i){
  const level=state.levels[k];solved=true;choice=i;
  if(!replay)level.won.push(id);else level.retry.shift();
  save();top();voice=fact();if(k===0)scene();
+ if(done(k))globalThis.SafariPlayer?.finish(gameTitle(),quests[k].length-(level.missed?.length||0),quests[k].length);
  const answer=k===0?voice+' • '+words[voice][0]:voice;
  output=cheers[(id+k)%cheers.length]+' '+answer;
  if(k===1&&!q[2])output='Мираж! Вот верная фраза. '+answer;

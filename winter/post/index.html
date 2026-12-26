@@ -151,6 +151,18 @@ dialog p{margin:13px 0 18px}
  @keyframes seal{from{transform:scale(1.1) rotate(-5deg);opacity:.5}}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#quest-pages{max-width:min(94vw,560px);width:100%;border:1px solid #9ed5ff65;border-radius:22px;padding:22px;background:#102d4b;color:#fff4d8}
+#quest-pages .q-caption{color:#8ce4cf;font-size:15px;font-weight:750;margin:0 0 14px}
+#quest-pages .q-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+#quest-pages .q-actions button{background:#204463;color:#f2fbff;font-size:15px;font-weight:760;border:1px solid #aed2ee40;min-height:43px;padding:9px 13px;border-radius:12px}
+#quest-pages .q-actions button:disabled{opacity:.42}
+#quest-pages #q-newer{color:#142942;background:#ffda8b}
+#quest-pages h2{color:#fff;font-size:clamp(23px,2.4vw,31px);text-wrap:pretty;line-height:1.28}
+#quest-pages .q-detail{color:#d1e6f4;margin-top:13px;font-size:16px}
+#quest-pages .q-close{margin-left:auto}
+#quest-pages::backdrop{background:#020c20ce;backdrop-filter:blur(4px)}
+
 </style>
 </head>
 <body>
@@ -165,8 +177,56 @@ dialog p{margin:13px 0 18px}
 <div class="tiny" id="voiceNotice" role="status"></div>
 </main>
 <dialog id="dialog"></dialog>
+<dialog id="quest-pages" aria-label="Предыдущие ответы">
+ <div class="q-caption" id="q-page"></div>
+ <h2 lang="en" id="q-sentence"></h2>
+ <div class="q-detail" id="q-detail"></div>
+ <div class="q-actions"><button id="q-older">← Назад</button><button id="q-voice">▶ Слушать</button><button id="q-newer">Дальше →</button><button class="q-close" id="q-back">К игре</button></div>
+</dialog>
+<script src="../../player.js"></script>
 <script>
 'use strict';
+
+// Answer history is read-only. Browsing it never awards another point.
+function winterQuest(name,total,getState,read,next){
+ const box=$('quest-pages');
+ let page=-1;
+ const history=()=>getState().cards||[];
+ function show(i){
+  const cards=history();if(!cards.length){location.href='../index.html';return}
+  if(i>=cards.length){if(box.open)box.close();return}
+  page=Math.max(0,i);
+  const card=cards[page];
+  $('q-page').textContent='Повтор · Карточка '+(page+1)+' из '+cards.length;
+  $('q-sentence').textContent=card.en;
+  $('q-detail').textContent=card.hint||'Повтори фразу вслух.';
+  $('q-older').disabled=page===0;
+  $('q-newer').textContent=page===cards.length-1?'К заданию →':'Дальше →';
+  if(!box.open)box.showModal();
+ }
+ const prev=()=>show(box.open?page-1:history().length-1);
+ const forward=()=>{if(box.open)show(page+1);else next()};
+ const voice=()=>box.open?history()[page]?.en||'':read();
+ $('q-older').onclick=prev;$('q-newer').onclick=forward;
+ $('q-voice').onclick=()=>{if(window.SafariPlayer?.say)window.SafariPlayer.say(voice());else speak(voice())};
+ $('q-back').onclick=()=>box.close();
+ function start(){window.SafariPlayer?.start?.(name,{prev,next:forward,read:voice})}
+ function remember(en,hint){
+  const s=getState();if(!Array.isArray(s.cards))s.cards=[];
+  s.cards.push({en,hint});if(s.cards.length>90)s.cards.shift()
+ }
+ function fail(id){
+  const s=getState();if(!Array.isArray(s.errors))s.errors=[];
+  if(!s.errors.includes(id))s.errors.push(id)
+ }
+ function finish(errors=getState().errors?.length||0){
+  const s=getState();
+  if(s.reported||!window.SafariPlayer?.finish)return;
+  s.reported=true;window.SafariPlayer.finish(name,Math.max(0,total-errors),total)
+ }
+ return {start,remember,fail,finish,prev,forward,voice}
+}
+
 const $=id=>document.getElementById(id);
 const paths={reset:'M4 5v6h6M5 10a8 8 0 1 1 1 8',sound:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14',next:'M4 12h16m-7-7 7 7-7 7',lamp:'M9 17q0-2-2-4a7 7 0 1 1 14 0q-2 2-10 0M9 21h6',ok:'m4 12 5 5 11-11',mail:'M3 5h18v14H3Zm0 1 9 7 9-7'};
 const icon=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
@@ -230,10 +290,12 @@ function begin(level){
  s.level=level;s.n=0;s.review=false;s.retry=[];s.between=false;s.pos=12;prepare()
 }
 function bad(text){
+ quest.fail(s.level+'-'+id());
  s.tip='';s.error=text;
  if(s.level<2&&!s.review&&!s.retry.includes(id()))s.retry.push(id())
 }
 function success(text,voice){
+ quest.remember(voice,text===voice?'Повтори вслух.':text);speak(voice);
  s.ok=true;s.error='';s.tip='';s.last=text;s.voice=voice
 }
 function proceed(){
@@ -241,12 +303,13 @@ function proceed(){
  if(s.review)s.retry.shift();else s.n++;
  if(s.n>=lengths[s.level]){
   if(s.retry.length){s.review=true;prepare();return}
-  if(s.level===4){s.done=true;return}
+  if(s.level===4){s.done=true;quest.finish();return}
   s.between=true;s.seal=s.level+1;return
  }
  prepare()
 }
 function speak(t){
+ if(window.SafariPlayer?.say){window.SafariPlayer.say(t);return}
  const info=$('voiceNotice');
  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){info.textContent='Голос недоступен. Прочитай надпись вместе с учителем.';return}
  try{
@@ -330,7 +393,7 @@ function task(){
  const title=index===4&&s.n>0?'Открытка для друзей':titles[index];
  const note=s.ok?s.last:s.tip||s.error||['Назови слово вслух.','Повтори слово по памяти.','Сначала выполни первую просьбу.','Послушай название цвета.','Все нужные кусочки перед тобой.'][index];
  const next=index===4&&s.n===2?'Открыть ящик':s.n+1===total&&!s.retry.length?'Получить печать':'Дальше';
- const controls=s.ok?say(s.voice,'Повторить')+btn('next',next+' '+icon('next'),'action'):btn('tip',icon('lamp')+'Подсказка');
+ const controls=btn('older','← Назад')+(s.ok?say(s.voice,'Повторить')+btn('next',next+' '+icon('next'),'action'):btn('tip',icon('lamp')+'Подсказка'));
  return '<section class="board"><div class="heading"><h2>'+title+'</h2>'+bar+'</div><p class="rule">'+rule+'</p>'+[stamps,builder,gifts,mapView,builder][index]()+'<div class="end"><div class="message '+(s.ok?'ok':s.error?'bad':'')+'" role="status">'+icon(s.ok?'ok':'lamp')+'<span>'+note+'</span></div>'+flex(controls)+'</div></section>'
 }
 function finale(){
@@ -391,6 +454,28 @@ function modal(which){
  d.innerHTML=which==='lex'?'<h2>Слова на почте</h2><p>Нажми карточку и повтори слово вслух.</p><div class="dictionary">'+first.map(w=>'<button data-say="'+en(w)+'">'+image(w)+'<span><b>'+en(w)+'</b><small>'+ru(w)+'</small></span></button>').join('')+'</div>'+flex(homes.map(h=>say(h.colour,h.colour+' · '+h.ru)).join(''))+'<p></p>'+flex(btn('close','К заданию','action')):'<h2>Начать сначала?</h2><p>Все печати и ответы этого квеста сбросятся.</p>'+flex(btn('close','Отмена')+btn('restart','Начать заново','action'));
  d.showModal()
 }
+function readPost(){
+ if(s.done)return 'Merry Christmas! Happy New Year!';
+ if(s.level<0)return 'Welcome to the North Pole post office!';
+ if(s.between)return 'You found the letter '+seals[s.level]+'.';
+ if(s.ok)return s.voice;
+ if(s.level===0)return en(first[id()]);
+ if(s.level===1)return en(spelling[id()]);
+ if(s.level===2){
+  const {items,a,b}=puzzles[id()];
+  return (items[a]==='envelope'?'An ':'A ')+items[a]+' for '+people[a]+'. No '+items[3-a-b]+' for '+people[b]+'.'
+ }
+ if(s.level===3){const h=homes[delivery[id()]];return 'Take the '+h.w+' to the '+h.colour+' house.'}
+ return ['star','Merry Christmas!','Happy New Year!'][s.n]
+}
+function forwardPost(){
+ if(s.done){location.href='../lodge/index.html';return}
+ if(s.level===3&&!s.between&&!s.ok&&s.pos===homes[delivery[id()]].at)act('drop');
+ else act(s.level<0?'start':s.between?'move':s.ok?'next':'tip');
+ render();window.scrollTo(0,0)
+}
+const quest=winterQuest('Почта Северного полюса',30,()=>s,readPost,forwardPost);
+quest.start();
 $('reset').innerHTML=icon('reset');
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -398,7 +483,8 @@ document.addEventListener('click',e=>{
  if(['lex','reset'].includes(b.id)){modal(b.id);return}
  const a=b.dataset.a;if(!a)return;
  if(a==='close'){$('dialog').close();return}
- if(a==='restart'){$('dialog').close();s=model();try{localStorage.removeItem(winKey)}catch{}}
+ if(a==='older'){quest.prev();return}
+ if(a==='restart'){$('dialog').close();s=model();quest.start();try{localStorage.removeItem(winKey)}catch{}}
  else act(a);
  render();
  if(['move','next','start','restart'].includes(a))window.scrollTo(0,0)

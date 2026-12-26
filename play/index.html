@@ -175,6 +175,7 @@ main{grid-template-columns:1fr;gap:0;padding:6px;border-radius:22px}.scenery{hei
 <footer><button id="info"></button><div class="hint" id="tip"></div><button id="reset"></button></footer>
 </div>
 <dialog id="dialog"></dialog>
+<script type="text/javascript" src="../player.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -314,6 +315,8 @@ function save(){try{localStorage.setItem(routeKey+l,JSON.stringify(data))}catch{
 function silence(){try{window.speechSynthesis?.cancel()}catch{}}
 let said='',voiceID=0,unavailable=!('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window);
 function speak(t){
+ if(data.sound&&t&&globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(t);
+
  if(!t||!data.sound)return;
  if(unavailable){if(k===1)showCue();return}
  let token=++voiceID;
@@ -327,13 +330,15 @@ function speak(t){
 const stage=()=>data.stages[k],finished=i=>data.stages[i].won.length===sizes[i]&&data.stages[i].again.length===0;
 const won=(i,m=k)=>data.stages[m].won.includes(i);
 const count=()=>data.stages.reduce((s,a)=>s+a.won.length,0);
-function addRetry(i){if(!stage().again.includes(i))stage().again.push(i);save()}
+function addRetry(i){if(!stage().again.includes(i))stage().again.push(i);
+ if(!(stage().missed??=[]).includes(i))stage().missed.push(i);save()}
 let review=false,waiting=false,active=-1,sel=-1,order=[],cards=[],opened=[],mismatch=false,marked=-1,visibleCue=false,selectedWord=-1,currentBoard=0,hold=null;
 function stamp(i){
  const s=stage();
  if(!won(i))s.won.push(i);
  if(review)s.again=s.again.filter(n=>n!==i);
  save();chromeUI();updateMeter()
+ if(finished(k))globalThis.SafariPlayer?.finish(gameTitle(),sizes[k]-(s.missed?.length||0),sizes[k]);
 }
 function soundControl(){
  $('sound').innerHTML=ic(data.sound?'sound':'mute');$('sound').title=data.sound?'Выключить звук':'Включить звук';$('sound').setAttribute('aria-pressed',String(data.sound))
@@ -362,7 +367,20 @@ function goTo(m,n){
  silence();l=m;k=n;data=restore();try{const u=new URL(location.href);u.searchParams.set('lesson',l+1);u.searchParams.set('game',k+1);history.replaceState(null,'',u.href)}catch{}
  begin()
 }
+let playerStage;
+const gameTitle=()=>'Сафари-экспресс · Урок '+(l+1)+' · '+menu[k];
+function mountPlayer(stage){
+ if(playerStage===stage)return;
+ playerStage=stage;
+ globalThis.SafariPlayer?.start(gameTitle(),{
+  prev:()=>{goTo(l,(k+3)%4)},next:()=>{goTo(l,(k+1)%4)},
+  prevLabel:'Предыдущая игра',nextLabel:'Следующая игра',
+  read:()=>said||(finished(k)?'':k===3?repairData().phrase.join(' '):k===2?[jobs[l][sel<0?active:sel][0],'blank',jobs[l][sel<0?active:sel][1]].join(' '):k===0?words[mem[l][active]][0]:'')
+ });
+}
 function begin(){
+ mountPlayer(stage());
+
  order=k===1?shuffle(range(9).filter(i=>!won(i))):range(sizes[k]).filter(i=>!won(i));
  cards=[];round()
 }

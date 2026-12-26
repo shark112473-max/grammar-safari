@@ -191,6 +191,7 @@ dialog p{margin:12px 0}
 <footer class="road"><span id="sum"></span> • <button id="guide">Как играть?</button></footer>
 </div>
 <dialog id="modal"></dialog>
+<script type="text/javascript" src="../player.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -261,6 +262,8 @@ let g,q,t,id,item,ok=false,feedback='',tone='',pieces=[],chosen=[],left=null,rig
 const solved=()=>S.steps.reduce((s,x)=>s+x.solved.length,0);
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function speak(str){
+ if(S.sound&&str&&globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(str);
+
 if(!S.sound||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
 try{
 speechSynthesis.cancel();
@@ -295,11 +298,24 @@ function landscapeUI(){
 function available(){
 return S.steps.flatMap((s,i)=>s.queue.length||s.retry.length?[i]:[]);
 }
+let playerStage;
+const gameTitle=()=>'Гонка джипов · '+names[g];
+function mountPlayer(stage){
+ if(playerStage===stage)return;
+ playerStage=stage;
+ globalThis.SafariPlayer?.start(gameTitle(),{
+  prev:()=>{start((g+3)%4)},next:()=>{start((g+1)%4)},
+  prevLabel:'Предыдущая игра',nextLabel:'Следующая игра',
+  read:()=>id==null?'':ok?S.last:g===0?lexicon[item[0]][0]:g===1?(item[1]?'They':'We')+' are '+item[2]:g===2?pieces.join(', '):duos[left??id][1]
+ });
+}
 function start(k=S.game){
 g=S.game=k;q=S.steps[g];ok=false;shown=false;firstTry=true;feedback='';tone='';chosen=[];left=right=null;matched=[];
 roundReview=!q.queue.length&&!!q.retry.length;
 t=roundReview?q.retry:q.queue;
 id=t[0];item=bank[g][id];
+ mountPlayer(q);
+
 if(id!=null){
 if(g===0)pieces=shuffle(item);
 if(g===2){
@@ -350,6 +366,7 @@ for(let el of document.querySelectorAll('[data-ride]'))el.disabled=g!==1||ok;
 }
 function review(n){
 if(!q.retry.includes(n))q.retry.push(n);
+ if(!(q.missed??=[]).includes(n))q.missed.push(n);
 save();
 }
 function hint(){
@@ -372,6 +389,7 @@ render();return;
 if(!roundReview&&shown)review(n);
 if(!q.solved.includes(n))q.solved.push(n);
 const where=t.indexOf(n);if(where>=0)t.splice(where,1);
+ if(!q.queue.length&&!q.retry.length)globalThis.SafariPlayer?.finish(gameTitle(),bank[g].length-(q.missed?.length||0),bank[g].length);
 tone='win';let praiseText=praise[(solved()+g)%praise.length];
 feedback='<b>'+praiseText+'</b>'+reason;
 if(g===3){matched.push(n);left=right=null;ok=roundReview||matched.length===4;shown=false;firstTry=true}

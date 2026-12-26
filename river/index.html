@@ -92,6 +92,7 @@
 <footer class="foot"><button class="link" id="words">Словарик</button><button class="link" id="home">К играм</button><button class="link" id="reset">Сначала</button></footer>
 </div>
 <dialog id="dialog" class="modalwrap"></dialog>
+<script type="text/javascript" src="../player.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -172,6 +173,8 @@ let saying=null;
 function silence(){if(voices){saying=null;window.speechSynthesis.cancel()}}
 function voiceStatus(){ $('sound').innerHTML=icon(data.sound&&voices?'sound':'mute')+'<span id="soundLabel">'+(data.sound&&voices?'Звук':'Без звука')+'</span>';$('sound').setAttribute('aria-pressed',String(data.sound&&voices)) }
 function say(text){
+ if(data.sound&&text&&globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(text);
+
  if(!data.sound||!voices)return;
  try{
  silence();const s=window.speechSynthesis,u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.8;u.pitch=1.04;
@@ -198,7 +201,15 @@ function home(){
  screen('<section class="hero"><div class="heroBanner fillShot">'+still(1,5)+'</div><div class="heroCopy"><div class="eyebrow">'+icon('star',18)+'Урок 2 · He, she, it</div><h1>Тайна реки</h1><p>'+(all?'Все четыре подсказки у тебя! Посмотри, кто спрятался в воде.':'Кто пускает пузыри в реке? Помоги слону собрать четыре подсказки и раскрыть тайну.')+'</p>'+act('start',(all?'Открыть тайну':count?'Продолжить':'В путь!')+icon('next',25),'button gold maincta')+'</div></section>'+
  '<div class="row split pathHead"><h2>Маршрут</h2><span class="tiny">'+total()+' из 4 · около 15 мин</span></div><div class="tracks">'+lessons.map(([name,desc,tint],i)=>'<button class="track '+(finished(i)?'complete':i===open?'focus':'')+'" data-play="'+i+'" style="--tint:'+tint+'"><span class="num">'+(finished(i)?icon('yes',19):i+1)+'</span><span class="icon">'+badge(i)+'</span><strong>'+name+'</strong><span class="tiny">'+(finished(i)?'Пройдено · Ещё раз':data.route[i].seen.length?'Продолжить · '+data.route[i].seen.length+' из 10':desc)+'</span></button>').join('')+'</div>')
 }
-function play(i){stage=i;if(finished(i)){data.route[i]=fresh().route[i];save()}build()}
+const gameTitle=i=>'Тайна реки · '+lessons[i][0];
+function play(i){
+ stage=i;
+ globalThis.SafariPlayer?.start(gameTitle(i),{
+  prev:()=>play((i+3)%4),next:()=>play((i+1)%4),
+  prevLabel:'Предыдущая игра',nextLabel:'Следующая игра',
+  read:()=>!task?'':phase==='done'||stage===1?task.q.en:stage===3&&task.open?task.msg:task.q.adj
+ });
+ if(finished(i)){data.route[i]=fresh().route[i];save()}build()}
 function build(){
  const s=data.route[stage],id=s.queue[0];if(id===undefined)return prize();
  const r=rounds[stage][id],q=info(Array.isArray(r)?r[0]:r);
@@ -250,7 +261,10 @@ function win(btn){
  if(!s.seen.includes(id))s.seen.push(id);
  if(wrong){s.queue.splice(Math.min(3,s.queue.length),0,id);if(!s.retry.includes(id))s.retry.push(id)}
  else s.retry=s.retry.filter(x=>x!==id);
+ if(wrong&&!(s.missed??=[]).includes(id))s.missed.push(id);
  save();
+ const max=rounds[stage].length;
+ if(!s.queue.length)globalThis.SafariPlayer?.finish(gameTitle(stage),max-(s.missed?.length||0),max);
  game.querySelectorAll('[data-pick]').forEach(x=>x.disabled=true);
  if(stage!==2)btn.classList.add('good');
  if(!stage)$('sentence').innerHTML='<span style="color:var(--teal)">'+q.pro+'</span> '+q.verb+' '+q.adj+'.';

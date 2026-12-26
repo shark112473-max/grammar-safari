@@ -66,8 +66,27 @@ const makeItem=id=>{
   return {id,options,marks:[]};
 };
 let initial=[],items=[],index=0,repeat=false,submitted=false,toastTimer,printMode='',printing=false;
+const gameTitle=()=>title+' · Тест '+version+(repeat?' · Повтор':'');
+function readQuestion(){
+  const item=items[index],row=rows[item.id];
+  if(submitted)return fill(row);
+  return isOrder(item)?item.options.join(', '):row.q.replace('___',' blank ');
+}
+function turnPage(direction){
+  if(submitted){
+    location.assign('?topic='+topic+'&v='+((version-1+direction+5)%5+1));
+  }else if(direction>0&&index===items.length-1)confirmSubmit();
+  else go((index+items.length+direction)%items.length);
+}
+function startPlayer(){
+  globalThis.SafariPlayer?.start(gameTitle(),{
+    prev:()=>turnPage(-1),next:()=>turnPage(1),read:readQuestion,
+    prevLabel:'Назад',nextLabel:'Дальше'
+  });
+}
 function begin(){
   initial=range(rows.length).map(makeItem);items=initial;index=0;repeat=false;submitted=false;
+  startPlayer();
 }
 function save(){
   // Store only unfinished choices in this tab, never names or submitted results.
@@ -94,6 +113,7 @@ function retry(){
   const errors=missed(items);
   if(!errors.length)return;
   items=errors.map(item=>makeItem(item.id));index=0;repeat=true;submitted=false;
+  startPlayer();
   display();toTop();
 }
 function original(){
@@ -162,7 +182,7 @@ function display(focus=''){
     </div><div class="tracker">${steps()}<strong>${done} из ${items.length}</strong></div>
     <section class="task">
       <div class="taskhead"><span class="status">${repeat?'№ '+(item.id+1)+' в тесте':'Задание '+(index+1)}<i></i> ${label}</span>
-      <div class="actions">${find?btn('listen',icon('speaker')+'Слушать','text-btn'):''}${btn('clear',icon('again')+'Очистить','text-btn',item.marks.length?'':'disabled')}</div></div>
+      <div class="actions">${btn('listen',icon('speaker')+'Слушать','text-btn')}${btn('clear',icon('again')+'Очистить','text-btn',item.marks.length?'':'disabled')}</div></div>
       <div class="taskbody ${x.img!=null&&!find&&!x.podium?'split':''} ${x.podium?'scoreboard':''}">
         ${visual(x)}<div class="content">
           <p class="instruction">${instruction(x)}</p>${prompt(x)}${optionsView(item)}
@@ -244,6 +264,7 @@ async function copyText(text,what){
   }
 }
 function speak(text){
+  if(globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(text);
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
@@ -305,13 +326,15 @@ function handle(action,i){
   }
   if(action==='finish')return confirmSubmit();
   if(action==='submit'&&modal.open){
-    modal.close();submitted=true;forget();results();toTop();return;
+    modal.close();submitted=true;forget();results();toTop();
+    globalThis.SafariPlayer?.finish(gameTitle(),score(items),items.length);
+    return;
   }
   if(action==='startOver')return resetDialog();
   if(action==='jump')return go(i);
   if(action==='next')return go(index+1);
   if(action==='back')return go(index-1);
-  if(action==='listen')return speak(rows[item.id].q);
+  if(action==='listen')return speak(readQuestion());
   if(action==='pick'&&!isOrder(item)&&i>=0&&i<item.options.length){
     item.marks=[i];return display('[data-act="pick"][data-i="'+i+'"]');
   }

@@ -235,6 +235,7 @@ function crossLayout(words,limit,draw){
 let state=null,interval=0;
 function clear(){
  clearInterval(interval);state=null;
+ window.SafariPlayer?.hide?.();
  try{window.speechSynthesis?.cancel()}catch{}
 }
 function pregame(mode,seed,subset=null){
@@ -260,10 +261,23 @@ function pregame(mode,seed,subset=null){
 function begin(){
  const s=state;if(!s||s.started)return;
  s.started=Date.now();s.deadline=time?s.started+time*1000:0;
- window.SafariPlayer?.start(s.name);
  if(s.mode==='cross')setCross(0);
  else if(s.mode==='pairs')newPairs();
  else prepare();
+ const available=Object.keys(games).filter(mode=>!blocked(mode));
+ const switchGame=d=>pregame(available[(available.indexOf(s.mode)+d+available.length)%available.length]);
+ window.SafariPlayer?.start(s.name,{
+  prev:()=>switchGame(-1),next:()=>switchGame(1),
+  prevLabel:'Предыдущая игра',nextLabel:'Следующая игра',
+  read:()=>{
+   if(s.mode==='cross')return s.pool[s.i].en;
+   if(s.mode==='pairs')return (s.a??s.left.find(w=>!s.matched.has(w.id))??s.left[0]).en;
+   if(s.ok!==null)return s.w.sample;
+   if(s.mode==='context')return s.w.cloze.replace('*',' blank ');
+   if(s.mode==='verbs')return s.w.forms.map((word,i)=>i===s.missing?'blank':word).join(', ');
+   return s.w.en
+  }
+ });
  function tick(){
   if(!state||state!==s||s.over)return;
   s.elapsed=Math.floor((Date.now()-s.started)/1000);

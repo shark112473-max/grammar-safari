@@ -93,7 +93,7 @@ body{margin:0;background:radial-gradient(ellipse at 9% 4%,#25617884,transparent 
 #hunt .parcel:disabled{opacity:.82}
 #hunt .parcel.found{background:#0e4642c9;border-color:var(--hunt-mint);color:var(--hunt-mint);font-size:22px;display:grid;place-items:center;opacity:1}
 #hunt .scene .parcel.nope{border-color:#ff766e;background:#c043438c}
-#hunt .evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#hunt .evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
 #hunt .evidence figure{margin:0;display:grid;gap:5px;text-align:center;font-size:14px;font-weight:730}
 #hunt .evidence .pic{aspect-ratio:1}
 #hunt .ledger{padding:12px 15px;background:#eef5f2;color:#12324a;border-radius:16px;box-shadow:0 6px 0 #adc4cb;display:grid;gap:8px}

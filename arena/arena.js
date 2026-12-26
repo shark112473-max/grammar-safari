@@ -23,7 +23,7 @@ function directory(){
  catalog('all')
 }
 function catalog(filter){
- const txt=filter==='winter'?'<p class="pairHelp"><a href="../winter/">Все зимние квесты и словарь →</a></p>':filter==='pair'?'<p class="pairHelp">Все игры поддерживают два устройства. Выбери игру, создай комнату и отправь ученику его ссылку.</p>':'';
+ const txt=filter==='winter'?'<p class="pairHelp"><a href="../winter/vocab.html">Выбрать слова и играть →</a> · <a href="../winter/hunt.html">Детективы и зимняя грамматика →</a></p>':filter==='pair'?'<p class="pairHelp">Все игры поддерживают два устройства. Выбери игру, создай комнату и отправь ученику его ссылку.</p>':'';
  $('catalog').innerHTML=txt+sections.map(([key,h,list])=>{
  const cards=list.map(deck).filter(g=>g&&(filter==='all'||filter==='pair'||g.group===filter||(filter==='words'&&g.group==='special')));
  return !cards.length?'':(key!=='star'||filter==='grammar'?'<h2>'+h+'</h2>':'')+'<section class="grid '+key+'">'+cards.map(tile).join('')+'</section>'
@@ -32,7 +32,7 @@ function catalog(filter){
 function choices(g,t){return !g.topics?.length?'':'<label class="picker">Тема<select id="chooseTopic">'+g.topics.map(k=>'<option value="'+k+'" '+(k===t?'selected':'')+'>'+esc(topics[k]||k)+'</option>').join('')+'</select></label>'}
 function setup(){
  topic=usable(config,topic);title(config.name);
- main.innerHTML='<section class="setup">'+cover(gameId)+'<div><div class="tag">Игротека · '+(config.group==='winter'?'<a href="../winter/">Рождество и Новый год</a>':config.group==='grammar'?'грамматика':config.group==='words'?'слова':'приключения')+'</div><h1>'+esc(config.name)+'</h1><p class="intro">'+esc(config.desc)+'</p>'+choices(config,topic)+'<div class="playModes"><button class="primary" data-start="solo">Играть одному</button><button data-start="shared">На одном экране</button><button class="online" data-start="teacher">Создать комнату</button></div><p class="explain">Для игры с двух устройств учитель создаёт комнату. Ученик получает свою ссылку и делает первый ход. Оставьте обе вкладки открытыми.</p><p class="mini">Для связи используется PeerJS. Имена, камера и микрофон не нужны.</p></div></section>';
+ main.innerHTML='<section class="setup">'+cover(gameId)+'<div><div class="tag">Игротека · '+(config.group==='winter'?'<a href="../winter/">Рождество и Новый год</a>':config.group==='grammar'?'грамматика':config.group==='words'?'слова':'приключения')+'</div><h1>'+esc(config.name)+'</h1><p class="intro">'+esc(config.desc)+'</p>'+choices(config,topic)+'<label class="picker">Таймер для одного<select id="timerChoice"><option value="0">Без таймера</option>'+[1,2,3,5,10].map(n=>'<option value="'+n*60+'">'+n+' мин</option>').join('')+'</select></label><div class="playModes"><button class="primary" data-start="solo">Играть одному</button><button data-start="shared">На одном экране</button><button class="online" data-start="teacher">Создать комнату</button></div><p class="explain">Для игры с двух устройств учитель создаёт комнату. Ученик получает свою ссылку и делает первый ход. Оставьте обе вкладки открытыми.</p><p class="mini">Для связи используется PeerJS. Для рейтинга используется игровой псевдоним.</p></div></section>';
 }
 function context(seed){
  let x=seed;
@@ -40,8 +40,31 @@ function context(seed){
  return {rnd,shuffle:items=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},bank,topic,esc,pic,duo:mode!=='solo',shared:mode==='shared',me};
 }
 const number=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+
+let buzzer,endsAt=0;
+function roundTitle(){return config.name+(config.topics?.length?' · '+topics[topic]:'')+(endsAt?' · '+(+params.get('seconds')/60)+' мин':'')}
+function shiftGame(n){
+ if(online&&!host){toast('Игру переключает учитель.');return}
+ if(!state.done&&record.log.length&&!confirm('Перейти к другой игре? Этот раунд закончится без записи нового результата.'))return;
+ const id=ids[(ids.indexOf(gameId)+n+ids.length)%ids.length],t=usable(deck(id),topic);
+ if(online){gameId=id;topic=t;restart();history.replaceState(null,'',page(gameId,topic)+room)}
+ else navigate(page(id,t,mode));
+}
+function timeLeft(){
+ if(!endsAt||state.done)return;
+ const left=Math.max(0,Math.ceil((endsAt-Date.now())/1000)),node=$('seconds');
+ if(node)node.textContent='⏱ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ if(left===0){state.done=true;state.result='Время вышло. Твой результат • '+state.score[0];render()}
+}
 function start(seed=number()){
  config=deck(gameId);topic=usable(config,topic);record={id:gameId,topic,seed,log:[]};ctx=context(seed);state=config.make(ctx);title(config.name);
+ if(buzzer)clearInterval(buzzer);endsAt=0;
+ const limit=+params.get('seconds');
+ if(mode==='solo'&&[60,120,180,300,600].includes(limit)){endsAt=Date.now()+limit*1000;buzzer=setInterval(timeLeft,300)}
+ globalThis.SafariPlayer?.start(roundTitle(),{
+ prev:()=>shiftGame(-1),next:()=>shiftGame(1),nextLabel:'Следующая игра',prevLabel:'Предыдущая игра',
+ read:()=>main.querySelector('.stage [data-say]')?.dataset.say||main.querySelector('.stage h2,.stage h3,.stage .task')?.innerText||config.desc
+ });
 }
 function sufficient(a){
  if(typeof a!=='string'||a.length>95||state.done)return false;
@@ -113,22 +136,23 @@ function header(){
 function render(){
  if(!state)return;
  if(ctx.shared)ctx.me=state.turn;
+ if(state.done){if(buzzer)clearInterval(buzzer);if(!host)globalThis.SafariPlayer?.finish(roundTitle(),state.score[0],0)}
  const frozen=state.done||online&&(!ready||waiting||me!==state.turn);
  const controls=(!online||host)?'<button data-again class="'+(state.done?'primary':'')+'">'+(state.done?'Ещё раунд':'Начать заново')+'</button>':'';
  const result=state.done?'<div class="finish" role="status"><strong>'+esc(state.result||'Раунд завершён!')+'</strong> '+controls+'</div>':'';
- main.innerHTML=header()+result+'<section class="stage" data-game="'+gameId+'">'+config.view(state,ctx)+'</section><footer>'+(!state.done?controls:'')+'<a href="'+page(gameId,topic)+'">Режимы игры</a><a href="./">Выбрать игру</a></footer>';
- if(gameId==='club'&&state.sector!==lastSector){lastSector=state.sector;main.querySelector('.wheel')?.classList.add('spinning')}
+ main.innerHTML=header()+(endsAt&&!state.done?'<b id="seconds" style="font-size:1.28rem;color:#ffd782"></b>':'')+result+'<section class="stage" data-game="'+gameId+'">'+config.view(state,ctx)+'</section><footer>'+(!state.done?controls:'')+'<a href="'+page(gameId,topic)+'">Режимы игры</a><a href="./">Выбрать игру</a></footer>';
+ if(endsAt&&!state.done)timeLeft();if(gameId==='club'&&state.sector!==lastSector){lastSector=state.sector;main.querySelector('.wheel')?.classList.add('spinning')}
  if(frozen)main.querySelectorAll('.stage button[data-a]').forEach(b=>b.disabled=true);
 }
 function toast(text){$('toast').hidden=false;$('toast').textContent=text;setTimeout(()=>$('toast').hidden=true,2400)}
-function say(t){if(!window.speechSynthesis){toast('Устройство не поддерживает озвучку.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.81;speechSynthesis.speak(u)}
+function say(t){if(globalThis.SafariPlayer)return globalThis.SafariPlayer.say(t);if(!window.speechSynthesis){toast('Устройство не поддерживает озвучку.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.81;speechSynthesis.speak(u)}
 function navigate(path){location.assign(path)}
 window.addEventListener('hashchange',()=>{if(location.hash!==room)location.reload()});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const d=b.dataset;
  if(d.genre){document.querySelectorAll('[data-genre]').forEach(x=>x.classList.toggle('active',x===b));catalog(d.genre)}
- else if(d.start){const t=usable(config,$('chooseTopic')?.value);navigate(page(gameId,t,d.start==='teacher'?'':d.start)+(d.start==='teacher'?Net.invite():''))}
+ else if(d.start){const t=usable(config,$('chooseTopic')?.value);navigate(page(gameId,t,d.start==='teacher'?'':d.start)+(d.start==='teacher'?Net.invite():d.start==='solo'&&+$('timerChoice').value?'&seconds='+$('timerChoice').value:''))}
  else if('say'in d)say(d.say);
  else if('copy'in d){
  const el=$(d.copy);el.select();

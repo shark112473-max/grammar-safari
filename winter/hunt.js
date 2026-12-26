@@ -12,7 +12,6 @@ const rank=['A1','A2','B1'],M={
  test:['Рождественские тесты',15,'Выбери один из пяти вариантов. Ответы и объяснения появятся после сдачи.','15 тестов · по 12 вопросов']
 };
 const kinds=Object.keys(M),params=new URLSearchParams(location.search);
-const choose=(arr,n)=>Array.from({length:n},(_,i)=>arr[i%arr.length]);
 function shuffle(a,rng=Math.random){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function seeded(seed){let n=seed;return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)}
 const pic=(i,s='story')=>'<span class="pic" aria-hidden="true" style="--sheet:url('+s+'.webp);--x:'+i%4*100/3+'%;--y:'+Math.floor(i/4)*100/3+'%"></span>';
@@ -138,11 +137,11 @@ m('Than показывает сравнение двух предметов. К 
 8|Skating is ___ than walking for Mia.|more exciting|most exciting|exciting
 14|This tree is ___ than that one.|taller|tallest|tall`);
 m('Выбираем одного из всей группы. Нужна превосходная степень, например the tallest.',`
-13|It is the ___ tower in town.|oldest|older|old
-10|This is the ___ drink on the menu.|best|better|good
-5|That is the ___ stocking of the three.|longest|longer|long
-3|This is the ___ sleigh in town.|fastest|faster|fast
-7|It is the ___ star in the shop.|most beautiful|more beautiful|beautiful`);
+13|Of all five towers, this one is the ___.|oldest|older|old
+10|Of all the drinks on the menu, this is the ___.|best|better|good
+5|Of these three stockings, that one is the ___.|longest|longer|long
+3|Of all the sleighs in town, this one is the ___.|fastest|faster|fast
+7|Of all the stars in the shop, this one is the ___.|most beautiful|more beautiful|beautiful`);
 m('После числа больше одного нужно множественное число. Помни о формах children, feet и snowmen.',`
 6|There are two red ___ by the door.|boxes|box|boxs
 9|Ben made three ___ last year.|snowmen|snowman|snowmans
@@ -159,10 +158,10 @@ m('Выбирай направление по смыслу. Into значит в
 0|Ben went ___ the post office and waited inside.|into|out of|away from
 4|Mia came ___ the cabin and stood outside.|out of|into|along
 8|We skated ___ the lake to the other side.|across|into|between
-13|We walked ___ the tower without stopping.|past|through|inside
+13|We walked ___ the tower without going inside.|past|through|into
 3|The sleigh moved ___ us, getting closer.|towards|away from|between`);
 m('Usually и every year называют привычку. Now, look и right now указывают на действие в этот момент.',`
-9|Look! Ben ___ a carrot on the snowman.|is putting|put|puts
+9|Look! Ben ___ a carrot on the snowman right now.|is putting|is put|putting
 1|Mia usually ___ cards on Sundays.|writes|is write|writing
 8|Mia ___ on the pond right now.|is skating|skate|skating
 3|Every year Ben ___ gifts to the village.|takes|take|taking
@@ -176,14 +175,14 @@ m('Вопросительное слово подскажет, о чём спр�
 h('Since отмечает точку отсчёта, for показывает длительность.',`
 4|We’ve stayed here ___ three nights.|for|since|from
 13|That clock has been broken ___ Monday.|since|for|during
-0|Mia has worked here ___ last winter.|since|for|during
+0|Mia has worked here ___ the start of last winter.|since|for|at
 8|Ben has been skating ___ two hours.|for|since|at
-10|Leo hasn’t had cocoa ___ breakfast.|since|for|on`);
+10|Leo hasn’t had cocoa ___ last Friday.|since|for|on`);
 h('Завершённое прошлое с конкретным временем требует Past Simple. Для периода до настоящего момента используй Present Perfect.',`
 6|I ___ the gift two hours ago.|hid|have hidden|hide
-4|We ___ this cabin three times so far.|have visited|visit|visited yesterday
+4|We ___ this cabin three times so far.|have visited|have visit|has visited
 8|She ___ her first race last winter.|won|has won|wins
-1|Mia ___ four letters so far today.|has written|wrote yesterday|write
+1|Mia ___ four letters so far today.|has written|has wrote|have written
 14|The lights ___ out at nine last night.|went|have gone|go`);
 h('Более раннее из двух прошлых событий можно выделить с помощью had и третьей формы.',`
 13|By the time we arrived, the clock ___ already struck twelve.|had|has|will
@@ -202,7 +201,7 @@ h('Для воображаемой ситуации в настоящем пос
 4|I’d stay longer if I ___ more time.|had|have|will have
 10|If Leo ran a café, he ___ free cocoa.|would serve|will serve|serves
 8|If Mia lived near the lake, she ___ daily.|would skate|will skate|skates
-2|I would help Ben if I ___ here now.|were|am|will be`);
+2|I would help Ben if I ___ there now.|were|am|will be`);
 h('После enjoy, avoid, keep, finish и mind нужен глагол с окончанием -ing.',`
 1|Mia enjoys ___ Christmas cards.|making|make|to make
 8|Avoid ___ on thin ice.|skating|to skate|skate
@@ -240,11 +239,11 @@ h('После утверждения нужен отрицательный ко�
 5|The stockings are red, ___ they?|aren’t|don’t|weren’t
 11|Pip likes decorating, ___ he?|doesn’t|isn’t|didn’t`);
 h('В косвенном вопросе сначала ставим подлежащее, затем глагол. Убираем вспомогательные do, does и did для вопроса.',`
-0|Can you tell me where ___?|the post office is|is the post office|does the post office be
+0|Can you tell me where ___?|the post office is|is the post office|the post office are
 3|Do you know when ___?|the sleigh leaves|does the sleigh leave|leaves the sleigh
 6|Could you tell me where ___?|you hid the box|did you hide the box|hid you the box
-13|Do you know what time ___?|it is|is it|does it be
-1|I wonder why ___.|Mia is writing|is Mia writing|does Mia writing`);
+13|Do you know what time ___?|it is|is it|it are
+1|I wonder why ___.|Mia is writing|is Mia writing|does Mia write`);
 
 const parcels=[
  [22,76,'Find the gift on the armchair.','Take the parcel on the seat, next to the blanket.','Look for the box resting on the piece of furniture you can sit on.','На сиденье кресла.'],
@@ -387,12 +386,12 @@ const times=[
  [['the end of December','at'],['New Year’s Eve','on'],['the morning of 1 January','on'],['half past eight','at'],['the afternoon','in'],['noon','at'],['the first day of winter','on'],['the middle of the night','in'],['2030','in']],
  [['We’ve lived here ___ 2020.','since','Since показывает, с какого момента длится действие.'],['I’ve been waiting ___ an hour.','for','For показывает, как долго длится действие.'],['The town is quiet ___ night.','at','Запомни сочетание at night.'],['Mia was born ___ 2014.','in','С годом ставим in.'],['We met ___ Christmas Eve.','on','С конкретным днём ставим on.'],['The show lasts ___ two hours.','for','For показывает, как долго длится действие.'],['We haven’t seen him ___ last year.','since','Since показывает, с какого момента длится действие.'],['I’ll be back ___ five minutes.','in','Через пять минут.'],['The clock rang ___ midnight.','at','В конкретный момент.']]
 ];
-function direction(l,k,rng){
+function direction(l,k,rng,v=1){
  const grid=shuffle([0,1,2,3,4,5,6,7,8,9,10,12,13,14,15],rng).slice(0,9);
  if(k%2){
-  const [phrase,answer,why]=times[l][Math.floor(k/2)];
+  const [phrase,answer,why]=times[l][(Math.floor(k/2)+v-1)%times[l].length];
   const opts=l===2?['in','at','on','for','since']:['in','on','at'];
-  const wrong=shuffle(opts.filter(w=>w!==answer&&!(k===15&&w==='for')),rng).slice(0,2);
+  const wrong=shuffle(opts.filter(w=>w!==answer&&!(phrase.startsWith('I’ll be back')&&w==='for')),rng).slice(0,2);
   return str(l===2?phrase:'___ '+phrase,answer,wrong,why||'At перед точным временем, on перед днём, in перед месяцем, сезоном или годом.',13)
  }
  const direction=['above','below','to the left of','to the right of'];
@@ -414,7 +413,7 @@ function series(id,l,v,useWords){
  switch(id){
   case 'test':return mix(grammar[l].map(row=>qpick(row[v-1])));
   case 'gifts':{
-   const chosen=mix(SW()),pool=mix(grammar[l].map(row=>row[Math.floor(rand()*5)]));
+   const chosen=useWords?mix(SW()):[],pool=mix(grammar[l].map(row=>row[Math.floor(rand()*5)]));
    return mix(range(6)).map((place,k)=>{
     let q=pool[k];
     if(useWords&&chosen.length>=3){
@@ -432,7 +431,7 @@ function series(id,l,v,useWords){
    return {img:+img,text:ru,answer:chunks.join(' '),chunks,order,why:'Послушай фразу и проверь порядок слов.'}
   });
   case 'verbs':return mix(range(12)).map(i=>qpick(verb(l,i+12*l,rand)));
-  case 'prep':return mix(range(16)).map(i=>qpick(direction(l,i,rand)));
+  case 'prep':return mix(range(16)).map(i=>qpick(direction(l,i,rand,v)));
  }
 }
 let mode=kinds.includes(params.get('game'))?params.get('game'):'',l=levelIndex(params.get('level')),v=[1,2,3,4,5].includes(+params.get('v'))?+params.get('v'):1;
@@ -496,11 +495,27 @@ function config(){
  root.innerHTML='<div class="bar">'+back()+btn('share','Ссылка на этот вариант','bare slim')+'</div><section class="panel config">'+pic(img)+'<div class="stack"><div class="tag">'+size[mode]+' '+(mode==='prep'||mode==='test'||mode==='editor'||mode==='verbs'?'заданий':mode==='detective'?'расследований':mode==='safe'?'замков':'подарков')+' · '+rank[l]+'</div><h1>'+name+'</h1><p class="subtitle">'+desc+'</p><div class="form">'+options('hunt-level','Уровень',rank.map((s,i)=>[i,s]),l)+options('hunt-variant','Вариант',range(5).map(i=>[i+1,'№ '+(i+1)]),v)+options('hunt-time','На всю игру',timeslots.map(s=>[s,s?s/60+' мин':'Без таймера']),seconds)+'</div>'+vocab+'<div class="notice">'+lessons[mode][l]+(seconds?' По сигналу игра завершится, ответы сохранятся в разборе.':'')+'</div><div class="row">'+btn('begin',mode==='test'?'Начать тест →':'Начать игру →','primary big')+'<span class="hint">'+(mode==='test'?'Ответ можно изменить до сдачи.':'Балл за ответ с первой попытки.')+'</span></div></div></section>'
 }
 function label(){return M[mode][0]+' · '+rank[l]+' · '+v+(mode==='gifts'&&useWords?' · Слова':'')+(seconds?' · '+seconds/60+' мин':'')}
+function readCurrent(){
+ if(!session||session.finished)return '';
+ const q=item(),p=state();
+ if(p.done&&mode!=='test')return q.clues?q.why:line(q);
+ if(mode==='gifts'&&!p.opened)return q.clue;
+ return sentence(q)
+}
+function forward(){
+ if(!session||dialog.open)return;
+ if(session.finished)return route('nextgame');
+ const p=state(),q=item();
+ if(mode==='test'||p.done)return route('next');
+ if(mode==='safe'&&p.code.length===q.hints.length||mode==='editor'&&p.order.length===q.chunks.length)return route('check');
+ message(mode==='gifts'&&!p.opened?'Сначала найди свёрток на картинке.':'Выполни задание, чтобы идти дальше.')
+}
 function begin(revisit=false){
  const questions=revisit?session.questions.filter((q,i)=>!session.progress[i].ok):series(mode,l,v,useWords);
  clearInterval(clock);resetVoice();
  session={questions,index:0,review:revisit,progress:questions.map(()=>({attempted:false,done:false,ok:false,choice:null,opened:false,nope:null,order:[],code:'',bad:[],feedback:'',hint:false})),finished:false,start:Date.now(),end:Date.now()+1000*seconds};
- if(!revisit)window.SafariPlayer?.start?.(label());draw();toTop();
+ if(!revisit)window.SafariPlayer?.start?.(label(),{read:readCurrent,next:forward,prev:()=>{if(session&&!dialog.open&&!session.finished)route(session.index?'prev':'exit')}});
+ draw();toTop();
  if(seconds&&!revisit)clock=setInterval(tick,250)
 }
 const timed=()=>seconds>0&&!session.review;
@@ -568,7 +583,7 @@ function draw(){
  const meter='<div class="meter">'+session.progress.map((x,i)=>'<span class="'+(i===index?'current':x.done?isTest||x.ok?'pass':'fail':'')+'"></span>').join('')+'</div>';
  const bar='<div class="bar"><h2>'+M[mode][0]+'</h2><div class="tools"><span class="stat">'+(review?'Повтор':rank[l])+' · '+(index+1)+' / '+count+' · '+(isTest?'Ответов '+completed():'Баллы '+summary())+'</span>'+(timed()?'<b id="hunt-counter" class="digit">'+clockText(Math.max(0,Math.ceil((session.end-Date.now())/1000)))+'</b>':'')+btn('exit','К настройкам','bare slim')+'</div></div>';
  const numbers=isTest?'<div class="row">'+session.progress.map((x,i)=>btn('jump:'+i,i+1,'slim '+(i===index?'primary':x.done?'correct':'bare'))).join('')+'</div>':'';
- const left=isTest?btn('prev','← Назад','bare',index===0):'<span class="hint">'+(p.done?'Можно идти дальше.':'Ответь, чтобы идти дальше.')+'</span>';
+ const left=btn('prev','← Назад','bare',index===0);
  root.innerHTML=bar+meter+challenge(q,p)+'<div class="foot">'+left+btn('next',last?isTest?'Сдать тест →':'К результату →':'Дальше →','primary',!isTest&&!p.done)+'</div>'+numbers;
 }
 
@@ -671,7 +686,7 @@ function route(a,n){
   }
   session.index++;draw();toTop();return
  }
- if(isTest&&(a==='prev'||a==='jump')){
+ if(a==='prev'||isTest&&a==='jump'){
   const index=a==='prev'?session.index-1:+n;
   if(session.questions[index])session.index=index;draw();toTop();return
  }
