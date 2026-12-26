@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081b32">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffcb61' d='M32 2 41 22 63 25 46 40 51 62 32 51 13 62 18 40 1 25 23 22Z'/%3E%3C/svg%3E">
+<title>Зимний словарь • Grammar Safari</title>
+<link rel="stylesheet" href="vocab.css">
+</head>
+<body>
+<main id="vocabApp">
+<header class="vNav">
+<a class="vBrand" href="index.html"><svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="#ffda8b" stroke-width="2"/><path d="M22 6v32M8 14l28 16M8 30l28-16M17 9l5 5 5-5M17 35l5-5 5 5M8 20l7-2-2-7M36 24l-7 2 2 7M13 33l2-7-7-2M31 11l-2 7 7 2" stroke="#badffb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Зимний город</a>
+<nav><button data-do="words">Словарь</button><button data-do="games">Игры</button><a href="../">Карта</a></nav>
+</header>
+<div id="vRoot"></div>
+<div id="vAlert" hidden role="status"></div>
+<dialog id="shareV"><h2>Ссылка для ученика</h2><p id="shareCount"></p><input readonly aria-label="Ссылка на набор" id="linkV"><div class="vRow"><button data-do="close" class="vBtn">Закрыть</button><button data-do="copy" class="vBtn prime">Копировать</button></div><p id="copyNote" role="status"></p></dialog>
+<noscript>Включите JavaScript в браузере для работы словаря.</noscript>
+</main>
+<script src="vocab.js"></script>
+<script src="../player.js"></script>
+<script src="vocab-games.js"></script>
+</body></html>

@@ -1,0 +1,564 @@
+(function(){
+'use strict';
+const W=window.SnowWords,{list,levels,positions,captions,themes}=W;
+const $=id=>document.getElementById(id);
+const root=$('vRoot'),params=new URLSearchParams(location.search);
+const range=n=>Array.from({length:n},(_,i)=>i);
+const pick=(arr,i)=>arr[(i%arr.length+arr.length)%arr.length];
+const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+function shuffle(seq,draw=Math.random){
+ const arr=seq.slice();
+ for(let i=arr.length-1;i>0;i--){let j=Math.floor(draw()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+ return arr
+}
+const pic=(i,isScene=false)=>'<span class="vPic" aria-hidden="true" style="--sprite:url('+(isScene?'story':'snow')+'.webp);--px:'+i%4*100/3+'%;--py:'+Math.floor(i/4)*100/3+'%"></span>';
+const voiceIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8M18 5q7 7 0 14"/></svg>';
+const btn=(a,t,c='',off=false,extra='')=>'<button type="button" class="vBtn '+c+'" data-do="'+a+'" '+(off?'disabled':'')+' '+extra+'>'+t+'</button>';
+const say=(t,label='')=>'<button class="vSpeak" data-say="'+t+'" aria-label="Послушать по-английски">'+voiceIcon+label+'</button>';
+const groupKey={level:levels,pos:positions,theme:themes};
+const labels={level:'Уровни',pos:'Части речи',theme:'Темы'};
+const games={
+ flash:['Открытки','Вспомни перевод и переверни открытку.',1],
+ pairs:['Секретные пары','Найди пару каждому слову. Начни с любой стороны.',2],
+ listen:['Голос за окном','Услышь слово и выбери перевод.',10],
+ letters:['Снежные буквы','Составь слово из букв. Можно и с клавиатуры.',9],
+ verbs:['Три формы','Верни пропавшую форму неправильного глагола.',8],
+ context:['Письма из зимы','Восстанови фразы. Найди пропавшее слово по переводу.',0],
+ cross:['Кроссворд','Впиши слова по подсказкам. Играй на время или без спешки.',4]
+};
+let counter=0;
+function announce(text){$('vAlert').hidden=false;$('vAlert').textContent=text;clearTimeout(counter);counter=setTimeout(()=>$('vAlert').hidden=true,3200)}
+function speak(t){
+ if(window.SafariPlayer?.say){window.SafariPlayer.say(t);return}
+ try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.8;speechSynthesis.speak(u)}
+ catch{announce('Озвучка недоступна на этом устройстве.')}
+}
+function url(game,seed){
+ const u=new URL(location.href);u.search='';u.hash='';
+ u.searchParams.set('set',game&&state?.custom?state.custom:W.token());
+ if(game)u.searchParams.set('game',game);
+ if(seed!==undefined)u.searchParams.set('seed',seed);
+ u.searchParams.set('time',time);u.searchParams.set('count',count);
+ return u.href
+}
+function replace(game,seed){try{history.replaceState(null,'',url(game,seed))}catch{}}
+function share(game,seed){
+ if(!W.selected().length){announce('Сначала отметь слова.');return}
+ $('linkV').value=url(game,seed);
+ $('shareCount').textContent='Выбрано слов · '+(state?.custom?state.pool.length:W.selected().length)+'. '+(game&&games[game]?'Откроется игра '+games[game][0]+'. В ссылке сохранён именно этот раунд.':'Ученик сможет выбрать одну из игр.')+' '+(time?'Таймер · '+fmt(time):'Без таймера.');
+ $('copyNote').textContent='Ссылка содержит только настройки задания.';
+ $('shareV').showModal();$('linkV').select()
+}
+function resetScroll(){window.scrollTo({top:0,behavior:'instant'})}
+let chosen=new Set(W.selected().map(w=>w.id)),exclude=new Set(),filters={},irregular=false,query='',only=false;
+let time=[60,120,180,300,600].includes(+params.get('time'))?+params.get('time'):0;
+let count=params.has('count')&&[0,6,10,16].includes(+params.get('count'))?+params.get('count'):10;
+function setupGroups(){
+ const words=W.selected();
+ irregular=!!words.length&&words.every(w=>!!w.forms);
+ for(const key of Object.keys(groupKey)){
+  filters[key]=new Set(words.length?words.map(w=>w[key]):key==='level'?[]:groupKey[key]);
+ }
+ exclude=new Set(list.filter(w=>match(w)&&!chosen.has(w.id)).map(w=>w.id))
+}
+function match(w){
+ return filters.level.has(w.level)&&filters.pos.has(w.pos)&&filters.theme.has(w.theme)&&(!irregular||!!w.forms)
+}
+function visible(){
+ const q=query.toLowerCase().trim().replaceAll('ё','е');
+ return list.filter(w=>match(w)&&(!only||chosen.has(w.id))&&(!q||(w.en+' '+w.ru).toLowerCase().replaceAll('ё','е').includes(q)))
+}
+function save(){
+ W.save([...chosen]);replace('');
+ if($('vCount')){
+  $('vCount').textContent=chosen.size;
+  $('vStatus').textContent=W.stored()?'Выбор сохранён в этом браузере':'Выбор сохранён до закрытия страницы';
+  for(let b of root.querySelectorAll('[data-do="games"],[data-do="share"]'))b.disabled=!chosen.size
+ }
+}
+function check(k,t,value,yes,cls=''){
+ return '<label class="vCheck '+cls+'"><input type="checkbox" data-vk="'+k+'" value="'+value+'" '+(yes?'checked':'')+'><span>'+t+'</span></label>'
+}
+function drawFilter(){
+ const el=$('vGroups');
+ el.innerHTML=Object.entries(groupKey).map(([k,arr])=>'<section><div class="vRow"><b>'+labels[k]+'</b>'+btn('toggle:'+k,filters[k].size===arr.length?'Снять все':'Все','asLink')+'</div><div class="vOpts">'+arr.map((value,i)=>check(k,captions[value]||value,i,filters[k].has(value))).join('')+'</div></section>').join('')+'<section>'+check('irreg','Только неправильные глаголы',0,irregular,'vIrregular')+'</section>';
+}
+function drawList(){
+ const pool=visible(),vis=pool.filter(w=>chosen.has(w.id));
+ $('vShown').textContent='На экране · '+pool.length;
+ $('markVisible').disabled=!pool.length;
+ $('markVisible').checked=!!pool.length&&pool.length===vis.length;
+ $('markVisible').indeterminate=vis.length>0&&vis.length<pool.length;
+ let cards='';
+ for(const theme of themes){
+  const words=pool.filter(w=>w.theme===theme);
+  if(!words.length)continue;
+  cards+='<div class="vTitle"><h3>'+theme+'</h3><span>'+words.filter(w=>chosen.has(w.id)).length+' / '+words.length+'</span></div><div class="vCards">';
+  for(const w of words){
+   const details=w.forms?'<small>'+w.forms.join(' · ')+'</small>':'';
+   cards+='<article class="vWord"><label><input type="checkbox" data-vk="item" value="'+w.id+'" '+(chosen.has(w.id)?'checked':'')+'>'+(w.pic>=0?pic(w.pic):'')+'<span><strong lang="en">'+w.en+'</strong><span class="vRu">'+w.ru+'</span>'+details+'<small>'+w.level+' · '+({noun:'Сущ.',verb:'Глагол',adj:'Прил.'}[w.pos])+'</small></span></label>'+say(w.forms?w.forms.join(', '):w.en)+'</article>'
+  }
+  cards+='</div>'
+ }
+ $('vList').innerHTML=cards||'<div class="vEmpty"><h3>Здесь пока нет слов</h3><p>Проверь поиск, уровни, части речи и темы. Можно начать с готового набора.</p>'+btn('level:A1','Взять слова A1','prime')+'</div>'
+}
+function allLevels(level){
+ chosen=new Set(list.filter(w=>level==='all'||w.level===level).map(w=>w.id));exclude.clear();query='';only=false;irregular=false;
+ W.save([...chosen]);setupGroups();wordsPage()
+}
+function recalc(){
+ chosen=new Set(list.filter(w=>match(w)&&!exclude.has(w.id)).map(w=>w.id));
+ save();drawFilter();drawList()
+}
+function wordsPage(){
+ clear();resetScroll();replace('');
+ root.innerHTML='<section class="vHero"><div class="vMicro">216 слов · A1, A2, B1</div><h1>Зимний словарь</h1><p>Отметь нужные слова. Игры возьмут их из твоего набора.</p><div class="vPresets">'+levels.map(l=>btn('level:'+l,'Только '+l,'clear')).join('')+'</div></section>'+
+ '<div class="vToolbar"><div><b>Выбрано · <span id="vCount">'+chosen.size+'</span> из '+list.length+'</b><small id="vStatus"></small></div><div class="vRow">'+btn('share','Ссылка ученику')+btn('games','В игры →','prime')+'</div></div>'+
+ '<div class="vLayout"><aside class="vSide"><div class="vRow">'+btn('all','Выбрать всё','asLink')+btn('none','Снять всё','asLink')+'</div><div id="vGroups"></div><p class="vFine">Уровни примерные. Меняй группы, а затем убирай отдельные слова галочками.</p></aside><div class="vSheet"><div class="vSearch"><input id="vFind" type="search" aria-label="Найти слово" placeholder="Поиск по слову или переводу">'+check('only','Только выбранные',0,only)+'</div><div class="vRow vAll"><label class="vCheck"><input id="markVisible" type="checkbox" data-vk="visible"><span>Все на экране</span></label><span id="vShown"></span></div><div id="vList"></div></div></div>';
+ $('vFind').value=query;save();drawFilter();drawList()
+}
+function mark(id,yes){
+ if(yes){chosen.add(id);exclude.delete(id)}else{chosen.delete(id);exclude.add(id)}
+}
+root.addEventListener('change',ev=>{
+ const el=ev.target,k=el.dataset.vk;
+ if(el.id==='vTime'){time=+el.value;replace('menu');return}
+ if(el.id==='vAmount'){count=+el.value;replace('menu');return}
+ if(!k)return;
+ if(k==='only'){only=el.checked;drawList();return}
+ if(k==='irreg'){
+  irregular=el.checked;
+  if(irregular){
+   if(!filters.level.size)filters.level=new Set(levels);filters.pos=new Set(['verb']);
+   if(!filters.theme.size)filters.theme=new Set(themes);
+  }else filters.pos=new Set(positions);
+  recalc();return
+ }
+ if(k==='item'||k==='visible'){
+  if(k==='item')mark(+el.value,el.checked);else visible().forEach(w=>mark(w.id,el.checked));
+  save();drawList();if(k==='item'&&!only)root.querySelector('[data-vk="item"][value="'+el.value+'"]')?.focus({preventScroll:true});return
+ }
+ if(k==='pos')irregular=false;
+ const value=groupKey[k][+el.value];
+ if(el.checked)filters[k].add(value);else filters[k].delete(value);
+ recalc()
+});
+root.addEventListener('input',ev=>{if(ev.target.id==='vFind'){query=ev.target.value;drawList()}});
+function fmt(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
+function opts(a,now){return a.map(([val,text])=>'<option value="'+val+'" '+(val===now?'selected':'')+'>'+text+'</option>').join('')}
+function blocked(mode){
+ const pool=W.selected();
+ if(!pool.length)return 'Сначала выбери слова.';
+ if(mode==='verbs'&&!pool.some(w=>w.forms))return 'Добавь неправильные глаголы.';
+ if(mode==='cross'&&!canCross(pool))return 'Нужны два слова с общей буквой.';
+ if((mode==='listen'||mode==='pairs'||mode==='context')&&pool.length<2)return 'Нужны хотя бы два слова.';
+ return ''
+}
+function gamesPage(){
+ clear();resetScroll();replace('menu');
+ const selection=W.selected(),setLevels=levels.filter(l=>selection.some(w=>w.level===l)).join(' · ');
+ root.innerHTML='<div class="vTop"><div><div class="vMicro">Слов в наборе · '+selection.length+(setLevels?' &nbsp; '+setLevels:'')+'</div><h1>Игры со словами</h1></div><div class="vRow">'+btn('words','← Изменить слова')+btn('share','Ссылка ученику','prime',!chosen.size)+'</div></div>'+
+ '<div class="vOptions"><label>Слов за раунд <select id="vAmount">'+opts([[6,'6'],[10,'10'],[16,'16'],[0,'Весь набор']],count)+'</select></label><label>Таймер <select id="vTime">'+opts([[0,'Без таймера'],[60,'1 минута'],[120,'2 минуты'],[180,'3 минуты'],[300,'5 минут'],[600,'10 минут']],time)+'</select></label><span>В кроссворде до 12 слов с пересечениями. В игре с глаголами только неправильные.</span></div>'+
+ '<div class="vGames">'+Object.entries(games).map(([id,[name,desc,n]])=>{
+  const why=blocked(id);
+  return '<button class="vGame" data-do="'+(why?'words':'play:'+id)+'">'+pic(n,true)+'<span><strong>'+name+'</strong><span>'+desc+'</span><b>'+(why?why+' →':'Играть →')+'</b></span></button>'
+ }).join('')+'</div><p class="vFine">У каждого нового раунда свой порядок слов. Чтобы дать ученику именно эти задания, открой игру и скопируй ссылку на раунд до старта.</p>'
+}
+const letters=w=>w.en.toUpperCase().replace(/[^A-Z]/g,'');
+const key=(x,y)=>x+','+y;
+function canCross(pool){
+ const seen=new Set;
+ for(const w of pool){
+  const str=letters(w);
+  if([...str].some(ch=>seen.has(ch)))return true;
+  for(const ch of str)seen.add(ch)
+ }
+ return false
+}
+// Connected crossword. A letter can belong to one across and one down entry.
+// Parallel neighbours and unmatched touching endpoints are prohibited.
+function crossLayout(words,limit,draw){
+ const pool=shuffle(words,draw).map(w=>({w,str:letters(w)})),cells=new Map(),placed=[];
+ const size=Math.max(14,...pool.map(it=>it.str.length));
+ const first=pool.find(it=>pool.some(other=>other!==it&&[...it.str].some(ch=>other.str.includes(ch))));
+ if(!first)return null;
+ let minX=0,maxX=0,minY=0,maxY=0;
+ function add(it,x,y,d){
+  const {w,str}=it,dx=1-d,dy=d,loc=[];
+  for(let i=0;i<str.length;i++){
+   let xx=x+i*dx,yy=y+i*dy,k=key(xx,yy),val=cells.get(k);
+   if(!val){val={x:xx,y:yy,ch:str[i],k,dirs:[],items:[]};cells.set(k,val)}
+   val.dirs.push(d);val.items.push(placed.length);loc.push(k);
+   minX=Math.min(minX,xx);minY=Math.min(minY,yy);
+   maxX=Math.max(maxX,xx);maxY=Math.max(maxY,yy)
+  }
+  placed.push({w,str,x,y,d,loc});
+  pool.splice(pool.indexOf(it),1)
+ }
+ function candidate(it,x,y,d){
+  let dx=1-d,dy=d,len=it.str.length;
+  const width=Math.max(maxX,x+(len-1)*dx)-Math.min(minX,x)+1,height=Math.max(maxY,y+(len-1)*dy)-Math.min(minY,y)+1;
+  if(width>size||height>size||cells.has(key(x-dx,y-dy))||cells.has(key(x+dx*len,y+dy*len)))return null;
+  let crossings=0;
+  for(let i=0;i<len;i++){
+   const xx=x+i*dx,yy=y+i*dy,cell=cells.get(key(xx,yy));
+   if(cell){
+    if(cell.ch!==it.str[i]||cell.dirs.includes(d))return null;
+    crossings++
+   }else if(cells.has(key(xx+dy,yy+dx))||cells.has(key(xx-dy,yy-dx)))return null
+  }
+  return {it,x,y,d,cost:width*height*.25+Math.max(width,height)-crossings*18+draw()*7}
+ }
+ add(first,0,0,0);
+ while(placed.length<limit&&pool.length){
+  let best=null,checked=0;
+  for(const it of pool){
+   for(const c of cells.values()){
+    if(c.dirs.length>1)continue;
+    const d=1-c.dirs[0];
+    for(let i=it.str.indexOf(c.ch);i>=0;i=it.str.indexOf(c.ch,i+1)){
+     const cand=candidate(it,c.x-i*(1-d),c.y-i*d,d);
+     if(cand&&(!best||cand.cost<best.cost))best=cand
+    }
+   }
+   if(++checked>20&&best)break
+  }
+  if(!best)break;
+  add(best.it,best.x,best.y,best.d)
+ }
+ let index=0;
+ for(const w of placed.slice().sort((a,b)=>a.y-b.y||a.x-b.x)){
+  const c=cells.get(w.loc[0]);if(!c.num)c.num=++index;w.num=c.num
+ }
+ return {cells,placed,minX,minY,width:maxX-minX+1,height:maxY-minY+1}
+}
+let state=null,interval=0;
+function clear(){
+ clearInterval(interval);state=null;
+ try{window.speechSynthesis?.cancel()}catch{}
+}
+function pregame(mode,seed,subset=null){
+ const why=blocked(mode);
+ if(why){wordsPage();announce(why);return}
+ clear();resetScroll();
+ if(seed===undefined)seed=Math.floor(Math.random()*4294967296);
+ const draw=rng(seed),[name,desc,n]=games[mode];
+ const source=(subset||W.selected()).filter(w=>mode!=='verbs'||w.forms);
+ let nmax=count||source.length;
+ let pool=shuffle(source,draw).slice(0,nmax);
+ const s={mode,seed,name,draw,custom:subset?W.encode(source.map(w=>w.id)):null,source,pool,correct:new Set(),failed:new Set(),done:new Set(),i:0,round:0,retry:false,elapsed:0};
+ if(mode==='cross'){
+  s.board=crossLayout(source,Math.min(nmax,12),draw);
+  s.pool=s.board.placed.map(it=>it.w);
+  s.filled=new Map();s.locks=new Set();s.at=0
+ }
+ state=s;
+ replace(mode,seed);
+ const help={context:'Прочитай предложение с пропуском. Подбери английское слово по русскому переводу. В конце проверь фразу на слух.',cross:'Нажми на подсказку или клетку. Вводи буквы кнопками или с клавиатуры. Слова из нескольких частей пиши слитно. За слово с первой попытки без подсказки даётся 1 балл.',listen:'Нажми на динамик. Если нет звука, раскрой слово. Выбери его перевод.',verbs:'Нужны три формы глагола. Выбери пропущенную форму. В конце можно повторить трудные слова.',letters:'Выбери буквы по порядку. Нажми на стрелку стирания, чтобы исправить последнюю букву.',flash:'Вспомни перевод. Переверни открытку и честно отметь, удалось ли тебе вспомнить слово.',pairs:'Нажми на английское слово и перевод. После верного ответа пара загорается. За ошибку пара вернётся в конце игры.'};
+ root.innerHTML='<div class="vReady">'+pic(n,true)+'<div><div class="vMicro">Слов · '+s.pool.length+' &nbsp; '+(time?'Время · '+fmt(time):'Без таймера')+'</div><h1>'+name+'</h1><p>'+help[mode]+'</p><p class="vFine">'+(mode==='cross'?'Можно послушать слово. Подсказка открывает букву.':'По 1 баллу за слово с первой попытки. Ошибки вернутся на повтор.')+'</p><div class="vRow">'+btn('begin','Начать →','prime')+btn('roundlink','Ссылка на раунд')+'</div><div class="vRow">'+btn('games','← В игры','asLink')+btn('new','Другой раунд ↻','asLink')+'</div></div></div>'
+}
+function begin(){
+ const s=state;if(!s||s.started)return;
+ s.started=Date.now();s.deadline=time?s.started+time*1000:0;
+ window.SafariPlayer?.start(s.name);
+ if(s.mode==='cross')setCross(0);
+ else if(s.mode==='pairs')newPairs();
+ else prepare();
+ function tick(){
+  if(!state||state!==s||s.over)return;
+  s.elapsed=Math.floor((Date.now()-s.started)/1000);
+  if(s.deadline&&Date.now()>=s.deadline){finish(true);return}
+  if($('vClock')){$('vClock').textContent=fmt(time?time-s.elapsed:s.elapsed);$('vClock').classList.toggle('low',!!time&&time-s.elapsed<=15)}
+ }
+ interval=setInterval(tick,250);drawGame()
+}
+function status(s){
+ const total=s.retry?s.again.length:s.pool.length,n=s.retry?s.i+(s.mode==='pairs'?s.matched.size:Number(s.ok!==null)):s.done.size;
+ return '<div class="vHeads"><div><div class="vMicro">'+(s.retry?'Повтор слов':s.name)+'</div><b>Готово · '+n+' из '+total+'</b></div><div class="vRow"><span class="vPoints">★ '+s.correct.size+'</span><span class="vTimer">'+(time?'Осталось':'Время')+' <b id="vClock">'+fmt(time?time-s.elapsed:s.elapsed)+'</b></span></div></div><div class="vTrack"><span style="width:'+n*100/total+'%"></span></div>'
+}
+function drawGame(){
+ const s=state;if(!s||s.over)return;
+ root.innerHTML=status(s)+'<section class="vPlay">'+(s.mode==='cross'?drawCross(s):s.mode==='pairs'?drawPairs(s):drawSolo(s))+'</section><div class="vRow vBottom">'+btn('games','← К выбору игр','asLink')+btn('roundlink','Ссылка на раунд','asLink')+(s.mode==='cross'?btn('submit','Завершить раунд →','asLink'):'')+'</div>'
+}
+function record(w,ok){
+ const s=state;
+ if(!ok)s.failed.add(w.id);
+ else{
+  if(!s.failed.has(w.id))s.correct.add(w.id);
+  s.done.add(w.id)
+ }
+}
+function next(){
+ const s=state;
+ if(s.mode==='pairs')s.i+=s.left.length;
+ else s.i++;
+ if(s.i>=(s.retry?s.again:s.pool).length){
+  if(s.retry||!s.failed.size)return finish(false);
+  s.retry=true;s.again=shuffle(s.pool.filter(w=>s.failed.has(w.id)),s.draw);
+  s.i=0
+ }
+ if(s.mode==='pairs')newPairs();else prepare();
+ drawGame()
+}
+function finish(timeout){
+ const s=state;if(!s||s.over)return;
+ clearInterval(interval);s.over=true;
+ s.elapsed=Math.floor((Date.now()-s.started)/1000);
+ const total=s.pool.length,correct=s.correct.size;
+ const missed=s.pool.filter(w=>!s.correct.has(w.id));
+ window.SafariPlayer?.finish(s.name,correct,total);
+ const more=pick(Object.keys(games).filter(k=>!blocked(k)),Object.keys(games).filter(k=>!blocked(k)).indexOf(s.mode)+1);
+ root.innerHTML='<div class="vResult"><div class="vMicro">'+s.name+' · '+fmt(timeout?time:s.elapsed)+'</div><h1>'+(timeout?'Время вышло!':correct===total?'Все слова собраны!':'Раунд завершён')+'</h1><h2>'+correct+' из '+total+' с первой попытки</h2><p>'+(missed.length?'Слова для повторения можно прослушать ниже.':'Отличная работа! Попробуй другую игру с этими же словами.')+'</p><div class="vRow">'+(missed.length?btn('errors','Повторить трудные','prime'):'')+btn('new','Новый раунд',missed.length?'':'prime')+btn('play:'+more,'Следующая игра →')+btn('games','Все игры')+'</div></div>'+
+ (missed.length?'<div class="vReview">'+missed.map(w=>'<article><div><b>'+w.en+'</b><span>'+w.ru+'</span>'+(w.forms?'<small>'+w.forms.join(' · ')+'</small>':'')+'</div>'+say(w.forms?w.forms.join(', '):w.en)+'</article>').join('')+'</div>':'');
+ resetScroll()
+}
+function prepare(){
+ const s=state,w=(s.retry?s.again:s.pool)[s.i];s.w=w;s.ok=null;s.turned=false;s.reveal=false;s.answer='';
+ if(s.mode==='letters'){
+  s.pieces=shuffle(letters(w).split(''),s.draw);s.picked=[];
+  if(s.pieces.join('')===letters(w))s.pieces.push(s.pieces.shift())
+ }
+ if(s.mode==='listen'||s.mode==='context'){
+  let other=shuffle(s.source.filter(t=>t!==w),s.draw);
+  if(s.mode==='context')other.sort((l,r)=>Number(r.pos===w.pos)-Number(l.pos===w.pos));
+  s.options=shuffle([w,...other.slice(0,3)],s.draw)
+ }
+ if(s.mode==='verbs'){
+  s.missing=s.retry?1+Math.floor(s.draw()*2):1+(s.i+s.seed)%2;
+  const correct=w.forms[s.missing];
+  const choices=new Set([correct]);
+  for(const v of shuffle(s.source,s.draw))if(choices.size<4)choices.add(v.forms[s.missing]);
+  if(choices.size<2)for(const str of w.forms)choices.add(str);
+  if(choices.size<2)choices.add(w.en+'ted');
+  s.options=shuffle([...choices],s.draw)
+ }
+}
+function soloAnswer(val){
+ const s=state,w=s.w;
+ if(s.ok!==null)return;
+ s.ok=val;
+ record(w,val);s.done.add(w.id);
+ drawGame()
+}
+function drawSolo(s){
+ const w=s.w;
+ const countHere=s.retry?s.again.length:s.pool.length;
+ let head='<div class="vMicro">'+(s.i+1)+' / '+countHere+'</div>';
+ const image=w.pic>=0?pic(w.pic):'';
+ if(s.ok!==null){
+  const text=w.forms&&s.mode==='verbs'?w.forms.join(' · '):w.en;
+  return '<div class="vSolo">'+head+(s.mode==='context'?'':image)+'<div class="vMessage '+(s.ok?'ok':'wrong')+'" role="status">'+(s.ok?'✓ Верно!':'Запомни ответ')+'</div><h2 lang="en">'+text+'</h2><p>'+w.ru+'</p><div class="vExample"><span lang="en">'+w.sample+'</span>'+say(w.sample,'Фраза')+'</div><div class="vRow">'+say(text.replaceAll(' · ',', '),'Послушать')+btn('next',s.i+1<countHere?'Дальше →':!s.retry&&s.failed.size?'К повтору →':'Итоги →','prime')+'</div></div>'
+ }
+ let body='';
+ if(s.mode==='flash'){
+  body=image+'<h2 lang="en">'+w.en+'</h2>'+say(w.en,'Послушать')+
+  (s.turned?'<p class="vAnswer">'+w.ru+'</p><div class="vRow">'+btn('forgot','Ещё раз')+btn('knew','Помню →','prime')+'</div>':btn('flip','Проверить себя →','prime'))
+ }
+ if(s.mode==='context'){
+  body='<div class="vTranslate">Вставь слово со значением <b>'+w.ru+'</b></div><h2 lang="en">'+w.cloze.replace('*','<span class="vBlank">___</span>')+'</h2><div class="vAnswers">'+s.options.map((x,i)=>btn('answer:'+i,x.en)).join('')+'</div>'
+ }
+ if(s.mode==='listen'){
+  body='<h2>Что прозвучало?</h2>'+say(w.en,'Послушать')+
+  (s.reveal?'<div class="vAnswer">'+w.en+'</div>':btn('reveal','Показать слово','asLink'))+
+  '<div class="vAnswers">'+s.options.map((x,i)=>btn('answer:'+i,x.ru)).join('')+'</div>'
+ }
+ if(s.mode==='verbs'){
+  body='<h2>'+w.ru+'</h2><div class="vForms">'+w.forms.map((f,i)=>'<div class="'+(i===s.missing?'gap':'')+'"><small>'+['Начальная форма','Past Simple','Причастие V3'][i]+'</small><b>'+(i===s.missing?'?':f)+'</b></div>').join('')+'</div><div class="vAnswers">'+s.options.map((x,i)=>btn('answer:'+i,x)).join('')+'</div>'
+ }
+ if(s.mode==='letters'){
+  let offset=0;
+  body='<div class="vPrompt">'+image+'<h2>'+w.ru+'</h2>'+say(w.en)+'</div>'+
+  '<div class="vSlots">'+w.en.split(' ').map(word=>'<span>'+[...word].map(()=>{let p=s.picked[offset++];return '<b>'+(p===undefined?'·':s.pieces[p])+'</b>'}).join('')+'</span>').join('')+'</div>'+
+  '<div class="vKeys">'+s.pieces.map((ch,j)=>btn('letter:'+j,ch,'',s.picked.includes(j))).join('')+'</div>'+
+  '<div class="vRow">'+btn('erase','⌫ Стереть','',!s.picked.length)+btn('check','Проверить →','prime',s.picked.length!==s.pieces.length)+'</div>'
+ }
+ return '<div class="vSolo">'+head+body+'</div>'
+}
+function newPairs(){
+ const s=state,items=s.retry?s.again:s.pool;
+ s.left=items.slice(s.i,s.i+4);
+ if(items.length-s.i===5)s.left.pop();
+ s.right=shuffle(s.left,s.draw);s.matched=new Set();s.a=null;s.b=null;s.msg='Выбери слово и его перевод.';
+ if(s.right.length>1&&s.right.every((x,j)=>x===s.left[j]))s.right.push(s.right.shift())
+}
+function matchPair(side,n){
+ const s=state;
+ const w=(side==='a'?s.left:s.right)[n];if(s.matched.has(w.id))return;
+ s[side]=s[side]===w?null:w;
+ if(s.a&&s.b){
+  if(s.a===s.b){
+   s.matched.add(s.a.id);record(s.a,true);
+   s.msg='✓ '+s.a.en+' · '+s.a.ru
+  }else{
+   record(s.a,false);record(s.b,false);
+   s.msg='Это разные слова. Подбери другую пару.'
+  }
+  s.a=null;s.b=null
+ }
+ drawGame()
+}
+function drawPairs(s){
+ const col=(side,words)=>'<div>'+words.map((w,j)=>{
+  let done=s.matched.has(w.id);
+  return '<div class="vPair">'+btn('pair'+side+':'+j,(done?'✓ ':'')+(side==='a'?w.en:w.ru),done?'solved':w===s[side]?'active':'',done)+(side==='a'?say(w.en):'')+'</div>'
+ }).join('')+'</div>';
+ const ready=s.matched.size===s.left.length;
+ return '<div class="vCouples"><h2>Найди пары</h2><div class="vPairGrid">'+col('a',s.left)+col('b',s.right)+'</div><p role="status">'+s.msg+'</p>'+btn('next','Дальше →','prime',!ready)+'</div>'
+}
+function setCross(index,k){
+ const s=state,it=s.board.placed[index];s.i=index;
+ s.at=k&&it.loc.includes(k)?it.loc.indexOf(k):Math.max(0,it.loc.findIndex(x=>!s.filled.has(x)));
+ s.msg='Выбери букву на панели или нажми её на клавиатуре.';
+ const choices=new Set(it.str.split(''));
+ for(const ch of shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],rng(s.seed+index+1)))if(choices.size<Math.max(9,it.str.length))choices.add(ch);
+ s.keys=shuffle([...choices],rng(s.seed+index+731))
+}
+function moveCross(dir){
+ const s=state;
+ if(s.done.size===s.pool.length){finish(false);return}
+ for(let step=1;step<=s.pool.length;step++){
+  let index=(s.i+dir*step+s.pool.length)%s.pool.length;
+  if(!s.done.has(s.pool[index].id)){setCross(index);break}
+ }
+ drawGame()
+}
+function crossKey(ch){
+ const s=state,it=s.board.placed[s.i],loc=it.loc;
+ if(s.done.has(it.w.id))return;
+ if(ch==='erase'){
+  let i=s.at;
+  if(!s.filled.has(loc[i])||s.locks.has(loc[i]))i--;
+  while(i>=0&&s.locks.has(loc[i]))i--;
+  if(i>=0){s.at=i;s.filled.delete(loc[i])}
+  drawGame();return
+ }
+ let k=loc[s.at];
+ if(s.locks.has(k)){
+  const open=loc.findIndex(x=>!s.locks.has(x)&&!s.filled.has(x));
+  if(open<0)return;
+  s.at=open;k=loc[open]
+ }
+ if(ch==='hint'){
+  record(it.w,false);ch=s.board.cells.get(k).ch;s.locks.add(k);
+  s.msg='Открыта буква '+ch+'. За это слово балл не начисляется.'
+ }else s.msg='Клавиша ⌫ стирает букву.';
+ s.filled.set(k,ch);
+ const notFilled=loc.findIndex((x,n)=>n>s.at&&!s.filled.has(x));
+ s.at=notFilled<0?Math.max(0,loc.findIndex(x=>!s.filled.has(x))):notFilled;
+ const complete=w=>w.loc.every(c=>s.filled.has(c));
+ const correct=w=>w.loc.every(c=>s.filled.get(c)===s.board.cells.get(c).ch);
+ if(complete(it)&&!correct(it)){
+  record(it.w,false);
+  for(const x of it.loc)if(s.filled.get(x)!==s.board.cells.get(x).ch)s.filled.delete(x);
+  s.at=loc.findIndex(x=>!s.filled.has(x));s.msg='Проверь пропуски. Верные буквы остались на месте.'
+ }
+ for(const entry of s.board.placed){
+  if(!s.done.has(entry.w.id)&&complete(entry)&&correct(entry)){
+   entry.loc.forEach(x=>s.locks.add(x));record(entry.w,true);
+   if(entry===it)s.msg='✓ '+it.w.en+' · '+it.w.ru
+  }
+ }
+ if(s.done.size===s.pool.length){finish(false);return}
+ drawGame()
+}
+function drawCross(s){
+ const b=s.board,it=b.placed[s.i],solved=s.done.has(it.w.id);
+ const num=entry=>entry.num+(entry.d?' ↓':' →');
+ const max=Math.max(b.width,b.height,7);
+ const matrix='<div class="vMatrix" style="--cols:'+b.width+';--rows:'+b.height+';--max:'+max+'">'+[...b.cells.values()].map(c=>{
+  const active=it.loc.includes(c.k),filled=s.filled.get(c.k);
+  return '<button class="vCell '+(active?'inLine ':'')+(s.locks.has(c.k)?'fixed ':'')+(c.k===it.loc[s.at]&&!solved?'cursor':'')+'" style="grid-area:'+(c.y-b.minY+1)+'/'+(c.x-b.minX+1)+'" data-do="cell:'+c.k+'" aria-label="Строка '+(c.y-b.minY+1)+', столбец '+(c.x-b.minX+1)+', '+(filled||'пусто')+'">'+(c.num?'<small>'+c.num+'</small>':'')+'<b>'+(filled||'')+'</b></button>'
+ }).join('')+'</div>';
+ const clues='<div class="vClues">'+b.placed.map((entry,j)=>btn('clue:'+j,(s.done.has(entry.w.id)?'✓ ':'')+num(entry)+' '+entry.w.ru,s.i===j?'active':s.done.has(entry.w.id)?'solved':'')).join('')+'</div>';
+ const keys='<div class="vKeys">'+s.keys.map(ch=>btn('key:'+ch,ch,'',solved)).join('')+btn('erase','⌫','',solved,'aria-label="Стереть букву"')+'</div>';
+ return '<div class="vCross"><div class="vBoard">'+matrix+'</div><div class="vPuzzle"><div class="vMicro">Кроссворд · '+it.w.level+'</div><h2>'+num(it)+' '+it.w.ru+' <small>('+it.w.en.split(' ').map(w=>w.length).join(' + ')+')</small></h2>'+keys+'<div class="vRow">'+say(it.w.en,'Слово')+btn('hint','Буква','',solved)+btn('forward',solved?'Дальше →':'Пропустить →','prime')+'</div><p role="status">'+s.msg+'</p>'+clues+'</div></div>'
+}
+function navigate(action){
+ const [verb,arg]=action.split(':'),s=state,n=Number(arg);
+ if(verb==='share'){share('menu');return}
+ if(verb==='roundlink'&&s){share(s.mode,s.seed);return}
+ if(verb==='close'){$('shareV').close();return}
+ if(verb==='copy'){
+  $('linkV').select();
+  try{
+   navigator.clipboard.writeText($('linkV').value).then(()=>$('copyNote').textContent='Ссылка скопирована.').catch(()=>$('copyNote').textContent='Скопируй выделенную ссылку вручную.')
+  }catch{$('copyNote').textContent='Скопируй выделенную ссылку вручную.'}
+  return
+ }
+ if(verb==='words'){wordsPage();return}
+ if(verb==='games'){gamesPage();return}
+ if(verb==='level'){allLevels(arg);return}
+ if(verb==='all'||verb==='none'){allLevels(verb);return}
+ if(verb==='toggle'){
+  const group=groupKey[arg];
+  if(arg==='pos')irregular=false;
+  filters[arg]=new Set(filters[arg].size===group.length?[]:group);recalc();return
+ }
+ if(verb==='play'&&Object.hasOwn(games,arg)){pregame(arg);return}
+ if(!s)return;
+ if(verb==='new'){pregame(s.mode);return}
+ if(verb==='begin'){begin();return}
+ if(verb==='errors'){
+  const missed=s.pool.filter(w=>!s.correct.has(w.id));
+  pregame('flash',undefined,missed);return
+ }
+ if(!s.started||s.over)return;
+ if(s.deadline&&Date.now()>=s.deadline){finish(true);return}
+ if(verb==='submit'){finish(false);return}
+ if(s.mode==='cross'){
+  if(verb==='forward')return moveCross(1);
+  if(verb==='hint'||verb==='erase'||verb==='key')return crossKey(arg||verb);
+  if(verb==='clue')setCross(n);
+  if(verb==='cell'){
+   const c=s.board.cells.get(arg);if(!c)return;
+   let j=c.items.includes(s.i)?s.i:c.items[0];
+   if(c.items.length===2&&(s.done.has(s.pool[j].id)||s.board.placed[s.i].loc[s.at]===arg))j=c.items.find(x=>x!==j);
+   setCross(j,arg)
+  }
+  drawGame();return
+ }
+ if(verb==='next'){next();return}
+ if(verb==='paira'||verb==='pairb')return matchPair(verb.slice(-1),n);
+ if(verb==='flip')s.turned=true;
+ if(verb==='reveal')s.reveal=true;
+ if(verb==='knew'||verb==='forgot')return soloAnswer(verb==='knew');
+ if(verb==='answer')return soloAnswer((s.mode==='listen'||s.mode==='context')?s.options[n]===s.w:s.options[n]===s.w.forms[s.missing]);
+ if(verb==='letter'&&!s.picked.includes(n))s.picked.push(n);
+ if(verb==='erase')s.picked.pop();
+ if(verb==='check')return soloAnswer(s.picked.map(i=>s.pieces[i]).join('')===letters(s.w));
+ drawGame()
+}
+$('vocabApp').addEventListener('click',ev=>{
+ const b=ev.target.closest('button');
+ if(!b||b.disabled)return;
+ if(b.dataset.say){speak(b.dataset.say);return}
+ if(b.dataset.do)navigate(b.dataset.do)
+});
+document.addEventListener('keydown',ev=>{
+ const s=state;
+ if(!s||s.over||!s.started||ev.altKey||ev.metaKey||ev.ctrlKey||ev.repeat||document.querySelector('dialog[open]')||ev.target.closest('input,textarea,select,[contenteditable=true]'))return;
+ const ch=ev.key.toUpperCase();
+ let action;
+ if(s.mode==='cross'){
+  if(/^[A-Z]$/.test(ch))action='key:'+ch;
+  else if(ch==='BACKSPACE'||ch==='DELETE')action='erase';
+  else if(ch==='ARROWRIGHT'){ev.preventDefault();return moveCross(1)}
+  else if(ch==='ARROWLEFT'){ev.preventDefault();return moveCross(-1)}
+  else if(ch==='ENTER'&&!ev.target.closest('button'))action='forward'
+ }else if(s.mode==='letters'&&s.ok===null){
+  if(ch==='BACKSPACE'||ch==='DELETE')action='erase';
+  else if(ch==='ENTER'&&s.picked.length===s.pieces.length&&!ev.target.closest('button'))action='check';
+  else if(/^[A-Z]$/.test(ch)){
+   const j=s.pieces.findIndex((c,i)=>!s.picked.includes(i)&&c===ch);
+   if(j>=0)action='letter:'+j;
+   else announce('Выбери букву из набора.')
+  }
+ }
+ if(action){ev.preventDefault();navigate(action)}
+});
+setupGroups();
+const entry=params.get('game');
+if(entry==='menu')gamesPage();
+else if(Object.hasOwn(games,entry))pregame(entry,params.has('seed')&&/^\d{1,10}$/.test(params.get('seed'))?+params.get('seed')>>>0:undefined);
+else wordsPage();
+})();

@@ -1,0 +1,266 @@
+:root{color-scheme:dark;--gold:#ffda8b;--ice:#9cead7;--copy:#c4d8ec;--edge:#95c8ff41;--gap:clamp(12px,1.5vw,21px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 87% 1%,#14537588,transparent 36%),radial-gradient(ellipse at 12% 50%,#143b5e66,transparent 55%),#081a32;background-attachment:fixed;color:#fffaf0;font:500 16px/1.44 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+#vocabApp{width:min(94%,1240px);margin:auto;padding-bottom:38px}
+#vocabApp p,#vocabApp h1,#vocabApp h2,#vocabApp h3{margin:0}
+#vocabApp :is(h1,h2,h3){line-height:1.09;letter-spacing:-.034em;font-weight:840}
+#vocabApp h1{font-size:clamp(31px,3.8vw,48px)}
+#vocabApp h2{font-size:clamp(23px,2.1vw,30px)}
+#vocabApp h3{font-size:clamp(18px,1.7vw,21px)}
+#vocabApp :is(a,button,input,select){color:inherit;text-decoration:none;touch-action:manipulation;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+#vocabApp button{border:none;background:none;padding:0}
+#vocabApp input[type=checkbox]{width:19px;height:19px;flex-shrink:0;margin:0;accent-color:var(--ice)}
+#vocabApp :focus-visible{outline:3px solid white;outline-offset:3px}
+#vocabApp button:disabled{opacity:.5;cursor:default}
+#vocabApp [hidden]{display:none!important}
+.vNav,.vNav nav,.vBrand,.vRow,.vToolbar,.vTitle,.vTop,.vBottom,.vHeads,.vAll,.vPrompt,.vPair,.vOptions{display:flex;align-items:center;gap:12px}
+.vRow,.vTop,.vOptions,.vHeads,.vPrompt,.vBottom{flex-wrap:wrap}
+.vNav,.vTop,.vToolbar,.vHeads,.vAll,.vBottom{justify-content:space-between}
+.vNav{height:clamp(62px,8.5vh,80px)}
+.vNav nav{font-size:15px;gap:20px;font-weight:740;color:var(--copy)}
+#vocabApp .vBrand{font-size:clamp(18px,2.1vw,24px);letter-spacing:-.046em;font-weight:840;gap:9px}
+.vBrand svg{width:37px;height:37px}
+#vocabApp .vBtn,#vocabApp .vSpeak,#vocabApp select,#vocabApp input:not([type=checkbox]){background:#1e466a;border:1px solid #9dc8ec62;padding:10px 15px;min-height:43px;line-height:1.25;font-weight:720;border-radius:13px;font-size:15px}
+#vocabApp .vBtn.prime{background:var(--gold);color:#15243b;border-color:#ffe9b6;font-weight:820}
+#vocabApp .vBtn.asLink{color:var(--ice);background:none;border:none;padding:3px;min-height:34px;font-size:14px}
+#vocabApp .vSpeak{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:40px;padding:8px;flex-shrink:0;color:#ffe4a6;background:#ffc35212;border-color:#ffcc835e}
+#vocabApp .vSpeak svg{width:21px;height:21px}
+.vHero{border:1px solid #8cc9f76b;position:relative;overflow:hidden;isolation:isolate;border-radius:24px;padding:clamp(21px,2.4vw,36px);background:#0b2947;box-shadow:0 12px 30px #030e2433}
+.vHero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#06162ce0,#09203fa3 35%,transparent 73%),url('city.webp') center 53%/cover}
+.vMicro{font-size:13px;letter-spacing:.085em;text-transform:uppercase;font-weight:790;color:var(--ice)}
+#vocabApp .vHero h1,#vocabApp .vTop h1{margin-top:7px}
+#vocabApp .vHero p{max-width:29em;color:#e3f0ff;text-wrap:pretty;margin-top:8px}
+.vPresets{display:flex;gap:8px;margin-top:17px}
+#vocabApp .vPresets .clear{padding:8px 14px;min-height:39px;background:#163858c9;border-color:#dbe4ff75}
+.vToolbar{position:sticky;top:6px;z-index:3;gap:12px;border-radius:17px;padding:13px 17px;border:1px solid #9dc8ec52;margin:18px auto;background:#102e4af5;backdrop-filter:blur(16px);box-shadow:0 6px 21px #030f24a1}
+#vCount{color:var(--gold);font-size:19px}
+#vStatus{display:block;color:var(--copy);font-size:13px}
+.vLayout{display:grid;grid-template-columns:260px 1fr;gap:var(--gap);align-items:start}
+.vSide,.vWord,.vReady,.vPlay,.vGame,.vOptions,.vResult,.vReview article{padding:17px;background:linear-gradient(140deg,#183c60,#112b49);border:1px solid var(--edge);border-radius:20px}
+.vSide{position:sticky;top:99px;max-height:calc(100svh - 110px);overflow-y:auto;scrollbar-width:thin;padding:12px 15px}
+.vSide .vRow{justify-content:space-between;gap:5px}
+.vSide section{border-top:1px solid var(--edge);padding:10px 0}
+.vSide>.vRow{margin-bottom:6px}
+.vOpts{display:flex;gap:7px;flex-wrap:wrap}
+.vSide section:not(:first-child) .vOpts{display:grid;gap:3px}
+.vSide section:first-child .vOpts{margin-top:4px;justify-content:space-between}
+.vCheck{display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:4px 1px;color:#daeafd;line-height:1.33;font-size:15px}
+.vCheck:has(input:checked){color:#fff}
+.vCheck.vIrregular{color:var(--gold);font-weight:680}
+#vocabApp .vFine{font-size:14px;color:var(--copy);margin:12px 0}
+#vocabApp .vSide .vFine{font-size:13px;margin:0 0 6px}
+.vSheet{min-width:0}
+.vSearch{display:flex;gap:14px;align-items:center}
+#vocabApp #vFind,#vocabApp #linkV{width:100%;min-width:0;flex:1;background:#0d2744;cursor:text;font-weight:550;font-size:16px}
+#vFind::placeholder{color:var(--copy)}
+.vAll{margin:12px 0}
+#vShown,.vTitle>span{font-size:14px;color:var(--copy);font-weight:640}
+.vTitle{margin:18px 0 12px}
+.vTitle:after{content:'';height:1px;flex:1;background:var(--edge)}
+.vCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vWord{display:flex;align-items:center;gap:6px;border-radius:15px;padding:0 9px 0 11px;background:#0f2945}
+.vWord:has(input:checked){background:linear-gradient(120deg,#1d4663,#163659);border-color:#6abece7d}
+.vWord label{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;flex:1;align-self:stretch;padding:12px 0}
+.vWord label>span:not(.vPic){min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.vWord label strong,.vReview b{font-size:17px;color:#fff;letter-spacing:-.017em}
+.vWord label .vRu,.vReview span{display:block;font-size:14px;color:#ddeafa;margin-top:3px}
+.vWord label small,.vReview small{display:block;font-size:12px;color:var(--ice);margin-top:4px;font-weight:650}
+.vWord label small+small{color:var(--copy)}
+#vocabApp .vWord .vSpeak{border:0;background:transparent;min-width:34px;padding:6px}
+.vPic{display:block;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1;border-radius:14px;flex-shrink:0}
+.vPic:before{position:absolute;content:'';inset:auto 0 50%;aspect-ratio:1;transform:translateY(50%) scale(1.035);background:var(--sprite) var(--px) var(--py)/400% 400%;transition:transform .35s}
+.vWord .vPic{width:clamp(38px,4vw,53px);border-radius:10px}
+.vEmpty,.vResult{text-align:center;padding:clamp(24px,4vw,55px)}
+#vocabApp .vEmpty p,#vocabApp .vResult p{margin:15px 0;color:var(--copy)}
+.vTop{margin:16px 0 24px}
+.vOptions{margin-bottom:var(--gap);gap:22px}
+.vOptions label{font-size:15px;font-weight:680}
+#vocabApp .vOptions select{margin-left:6px}
+.vOptions>span{flex:1;min-width:210px;color:var(--copy);font-size:14px}
+.vGames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+#vocabApp .vGame{display:flex;align-items:center;gap:16px;border:1px solid var(--edge);padding:12px;text-align:left;background:linear-gradient(140deg,#193c60,#102d4c);overflow:hidden;transition:border-color .22s,transform .22s}
+.vGame .vPic{width:clamp(85px,10.7vw,128px)}
+.vGame strong,.vGame b,.vGame span>span{display:block}
+.vGame strong{font-size:clamp(20px,1.95vw,25px);font-weight:815;letter-spacing:-.028em;line-height:1.16}
+.vGame span>span{font-size:15px;margin:6px 0;color:var(--copy)}
+.vGame b{color:var(--gold);font-size:14px}
+.vReady{display:grid;grid-template-columns:min(39%,395px) 1fr;gap:clamp(20px,3vw,42px);padding:clamp(18px,2.4vw,32px);max-width:1030px;margin:4vh auto;align-items:center}
+.vReady>.vPic{width:100%;border-radius:18px}
+#vocabApp .vReady h1,#vocabApp .vResult h1{margin:11px 0}
+#vocabApp .vReady p:not(.vFine){font-size:18px;margin:14px 0;color:#edf6ff;text-wrap:pretty}
+.vReady .vRow{margin-top:14px}
+.vHeads,.vTrack,.vBottom,.vPlay,.vResult,.vReview{max-width:1090px;margin:0 auto}
+.vHeads{margin-top:8px}
+.vHeads .vMicro{margin-bottom:4px}
+.vHeads>div>b{font-size:20px;letter-spacing:-.02em}
+.vPoints,.vTimer{padding:9px 14px;border:1px solid var(--edge);border-radius:13px;background:#102f4c}
+.vPoints{color:var(--gold);font-size:18px;font-weight:820}
+.vTimer{color:var(--copy);font-size:15px}
+.vTimer b{color:var(--ice);font-size:18px;font-variant-numeric:tabular-nums}
+.vTimer b.low{color:#ffb19b}
+.vTrack{height:7px;overflow:hidden;margin:13px auto 16px;background:#99cff128;border-radius:16px}
+.vTrack span{display:block;height:100%;background:linear-gradient(90deg,#ffc375,#ffe5a7)}
+.vPlay{padding:clamp(18px,2vw,27px);box-shadow:0 11px 31px #030f2438}
+.vBottom{gap:7px;margin:12px auto}
+.vSolo,.vCouples{text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;min-height:min(350px,49vh)}
+.vSolo .vPic{width:min(155px,35vw,22vh)}
+#vocabApp .vSolo h2{font-size:clamp(27px,3.25vw,40px);text-wrap:balance;overflow-wrap:anywhere}
+.vSolo p,.vAnswer{font-size:21px;color:#e3f3ff}
+.vSolo .vRow,.vResult .vRow{justify-content:center}
+#vocabApp .vSolo .vSpeak,#vocabApp .vPuzzle .vSpeak{padding:11px 16px}
+.vMessage{font-weight:790;font-size:19px}
+.vMessage.ok{color:var(--ice)}.vMessage.wrong{color:#ffbb99}
+.vAnswers{display:grid;grid-template-columns:1fr 1fr;width:min(100%,575px);gap:10px}
+#vocabApp .vAnswers button,#vocabApp .vPair .vBtn{font-size:clamp(16px,1.6vw,20px);padding:13px 12px;background:#24537e;overflow-wrap:anywhere}
+.vForms{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,620px)}
+.vForms>div{border:1px solid var(--edge);background:#0e2742;border-radius:15px;padding:13px 6px;display:grid;align-content:space-between;gap:7px}
+.vForms small{font-size:14px;color:var(--copy)}
+.vForms b{font-size:clamp(18px,2.2vw,24px)}
+.vForms .gap{border:2px dashed #ffda8bc4;color:var(--gold)}
+.vPrompt{justify-content:center}
+.vPrompt .vPic{width:clamp(65px,10vw,110px)}
+.vSlots,.vSlots span,.vKeys{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.vSlots{gap:18px}
+.vSlots b{display:grid;place-items:center;width:clamp(26px,4vw,46px);aspect-ratio:.86;background:#0b2138;border-radius:10px;font-size:clamp(18px,2vw,25px);border-bottom:3px solid #7399b5;color:var(--gold)}
+.vKeys{gap:8px}
+#vocabApp .vKeys .vBtn{border-color:#a1bbd1;color:#e6f4ff;background:#234d73;min-width:45px;padding:10px 9px;font-size:20px;font-weight:820;border-radius:11px;box-shadow:0 3px #0a2744}
+#vocabApp .vKeys .vBtn:disabled{opacity:.26}
+.vPairGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(100%,770px)}
+.vPairGrid>div{display:grid;gap:9px;grid-auto-rows:1fr}
+.vPair{gap:7px}
+#vocabApp .vPair .vBtn{flex:1;min-width:0;align-self:stretch}
+#vocabApp button.active,#vocabApp .vPair button.active{background:#ffda8b;color:#15243b}
+#vocabApp button.solved,#vocabApp .vPair button.solved{background:#185854;border-color:#81e7d2a3;color:#b8ffed;opacity:1}
+.vCross{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:center;gap:clamp(18px,2vw,32px)}
+.vBoard{display:grid;place-items:center;border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#23466d,#0b223d);padding:10px;overflow:hidden}
+.vMatrix{--cell:min(calc((45vw - 45px)/var(--max)),calc(52vh/var(--max)),49px);display:grid;grid-template-columns:repeat(var(--cols),var(--cell));grid-template-rows:repeat(var(--rows),var(--cell))}
+#vocabApp .vCell{position:relative;margin:1.15px;color:#112943;border-radius:15%;background:#c9e6f5;display:grid;place-items:center}
+.vCell small{font-size:clamp(8px,calc(var(--cell)*.25),12px);position:absolute;top:3%;left:7%;font-weight:730;line-height:1}
+.vCell b{font-size:calc(var(--cell)*.54);font-weight:815;line-height:1;margin-top:9%}
+#vocabApp .vCell.inLine{background:#ffe5a9}
+#vocabApp .vCell.cursor{background:#ffb83e;box-shadow:inset 0 0 0 2px #fff2c6}
+#vocabApp .vCell.fixed{background:#8adbc9;color:#093f3a}
+.vPuzzle{display:grid;gap:14px;text-align:center;justify-items:center}
+.vPuzzle h2 small{color:var(--copy);font-size:16px;letter-spacing:0}
+.vPuzzle .vRow{justify-content:center;gap:8px}
+.vPuzzle .vKeys{max-width:380px}
+#vocabApp .vPuzzle p{font-size:15px;color:#e5f1fb}
+.vClues{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:159px;overflow-y:auto;scrollbar-width:thin;width:100%;padding:3px}
+#vocabApp .vClues button{font-size:14px;text-align:left;padding:7px 10px;min-height:36px;border-radius:10px;overflow-wrap:anywhere}
+.vResult{margin:18px auto}
+.vResult h2{color:var(--gold)}
+.vReview{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vReview article{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 17px;border-radius:14px}
+#vAlert{position:fixed;z-index:10;bottom:18px;left:50%;transform:translateX(-50%);padding:13px 22px;background:#ffda8b;color:#0f2944;border-radius:14px;font-weight:800;box-shadow:0 5px 25px #0005;text-align:center}
+#shareV{padding:clamp(20px,3vw,30px);width:min(94vw,540px);margin:auto;border-radius:21px;color:#fffaf0;border:1px solid #88c4ef88;background:#123251;box-shadow:0 14px 50px #010924a6}
+#shareV::backdrop{background:#051325c9;backdrop-filter:blur(7px)}
+#vocabApp #shareV p{margin:15px 0;font-size:16px;color:var(--copy)}
+#shareV .vRow{justify-content:flex-end;margin-top:18px}
+#vocabApp #shareV #copyNote{margin-bottom:0;font-size:14px;color:var(--ice)}
+@media(hover:hover){
+ #vocabApp button:not(:disabled):hover,.vWord:hover{border-color:var(--gold);filter:brightness(1.13)}
+ #vocabApp .vNav :is(a,button):hover,#vocabApp button.asLink:hover{color:var(--gold)}
+ #vocabApp .vGame:hover{transform:translateY(-3px)}
+ .vGame:hover .vPic:before{transform:translateY(50%) scale(1.09)}
+}
+@media(max-width:1110px){
+ .vCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vLayout{grid-template-columns:232px 1fr}
+ .vSide{padding:10px 13px}.vSide .vCheck{font-size:14px;gap:5px}
+}
+@media(min-width:781px) and (max-height:800px){
+ .vNav{height:54px}.vPuzzle{gap:10px}
+ .vPlay{padding:16px}.vClues{max-height:119px}
+ .vSolo,.vCouples{gap:13px}
+ .vHeads{margin-top:3px}.vTrack{margin:9px auto 12px}
+ .vBottom{margin-top:7px}.vBoard{padding:7px}
+}
+@media(max-width:850px){
+ .vGame .vPic{width:73px}
+ #vocabApp .vGame{gap:10px}
+ .vGame span>span{font-size:14px}
+ .vLayout{grid-template-columns:1fr}
+ .vSide{position:static;max-height:none;overflow:visible}
+ .vSide section{padding:6px 0}
+ .vSide section:not(:first-child) .vOpts,.vSide section:first-child .vOpts{display:flex;gap:8px 15px;justify-content:flex-start}
+ .vSide .vFine{display:none}
+ .vCross{grid-template-columns:1fr}
+ .vMatrix{--cell:min(calc((94vw - 64px)/var(--max)),calc(45vh/var(--max)),42px)}
+ .vBoard{padding:7px}.vPuzzle{gap:10px}
+ .vPuzzle .vMicro{display:none}
+ .vClues{max-height:140px}
+ .vOptions{gap:12px}.vOptions label{display:grid;gap:6px}
+ #vocabApp .vOptions select{margin:0}
+}
+@media(max-width:670px){
+ .vNav nav{gap:11px;font-size:14px}.vBrand svg{display:none}.vNav{height:56px}
+ #vocabApp .vHero{padding:18px}
+ .vHero:before{background:linear-gradient(90deg,#06162cf7,#09203fc7 44%,#09203f38 100%),url('city.webp') 85% center/cover}
+ #vocabApp .vHero p{width:68%;font-size:14px}
+ .vPresets{gap:5px}#vocabApp .vPresets .clear{padding:7px 10px;font-size:14px}
+ .vToolbar{padding:10px;top:2px;gap:6px;margin:12px auto}
+ .vToolbar b,#vCount{font-size:14px}#vStatus{display:none}
+ .vToolbar .vRow{gap:5px;flex-wrap:nowrap}
+ #vocabApp .vToolbar .vBtn{padding:7px;font-size:13px}
+ .vGames,.vReview{grid-template-columns:1fr}
+ .vTop{margin:10px 0 16px}.vGame .vPic{width:27%;max-width:96px}
+ .vReady{display:block;margin:10px auto;text-align:center}
+ .vReady .vPic{max-width:178px;margin:0 auto 18px}
+ .vReady .vRow{justify-content:center}
+ .vRow{gap:8px}
+ .vSearch{gap:7px;flex-wrap:wrap}
+ .vSearch input{min-width:180px!important}
+ .vSearch .vCheck{font-size:14px}
+ .vAll{margin:5px auto}
+ .vCards{gap:7px}
+ .vWord label{align-items:flex-start;display:grid;grid-template-columns:auto 1fr;gap:7px;padding:9px 0}
+ .vWord{position:relative;gap:2px;padding:0 7px;align-items:flex-start}
+ .vWord .vPic{width:44px}
+ .vWord label>span:not(.vPic){grid-column:1/-1}
+ .vWord label strong{font-size:16px}
+ #vocabApp .vWord .vSpeak{position:absolute;right:4px;top:0;min-height:37px;padding:4px}
+ .vWord label:has(.vPic){grid-template-rows:auto auto}
+ .vHeads{gap:5px}
+ .vHeads>div>b{font-size:16px}
+ .vPoints,.vTimer,.vTimer b{font-size:14px}
+ .vPoints,.vTimer{padding:7px}
+ .vTrack{margin:10px auto}
+ .vPlay{padding:12px}
+ .vSolo,.vCouples{gap:12px}
+ .vMicro{font-size:11px}
+ .vPairGrid{gap:7px;grid-template-columns:1.12fr .88fr}
+ .vPair{gap:3px}
+ #vocabApp .vPair .vSpeak{padding:3px;min-width:31px;height:35px}
+ #vocabApp .vPair .vBtn,#vocabApp .vAnswers button{font-size:15px;padding:10px 6px}
+ .vSlots,.vSlots span,.vKeys{gap:4px}
+ .vSlots b{width:clamp(19px,6.6vw,29px);border-radius:6px}
+ .vSlots{gap:12px}
+ #vocabApp .vKeys button.vBtn{min-width:35px;min-height:40px;padding:6px;font-size:17px}
+ .vForms small{font-size:12px}
+ #vocabApp .vPuzzle .vRow button{font-size:14px;padding:8px;min-height:40px}
+ .vPuzzle .vRow{gap:5px}
+ .vClues{gap:4px}.vCross{gap:10px}
+ .vBoard{padding:5px}
+ .vMatrix{--cell:min(calc((94vw - 42px)/var(--max)),37px)}
+ .vCell small{font-size:8px}.vCell b{margin-top:16%}
+ #vocabApp .vCell{margin:.65px}
+ #vAlert{width:91%}
+}
+@media(max-width:365px){
+ .vNav nav a{display:none}
+ .vToolbar{flex-wrap:wrap;justify-content:center}
+ .vToolbar b{font-size:15px}
+ .vTitle h3{font-size:17px}
+ #vocabApp .vBtn,#vocabApp .vSpeak{font-size:14px;padding:9px 10px}
+ .vGame small{font-size:13px}
+ .vOptions label{font-size:14px}
+ #vocabApp .vOptions select{padding:7px}
+}
+@media(prefers-reduced-motion:reduce){#vocabApp *{animation:none!important;transition:none!important}}
+.vExample,.vTranslate{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:clamp(16px,1.8vw,20px);color:#eaf4fc}
+.vExample{padding:7px 14px;border:1px solid var(--edge);background:#102e48;border-radius:15px}
+.vTranslate b,.vBlank{color:var(--gold)}
+#vocabApp .vSolo .vExample .vSpeak{padding:7px 11px;min-height:37px;font-size:14px}
+#vocabApp .vGame:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:781px) and (max-height:800px){.vSolo:has(.vExample)>.vPic{width:min(100px,16vh)}.vSolo:has(.vExample){gap:9px}}
+@media(max-width:670px){.vExample{gap:6px;max-width:100%}.vSolo:has(.vExample)>.vPic{width:85px}.vSolo:has(.vExample){gap:10px}}
