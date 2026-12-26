@@ -92,3 +92,4 @@ select{max-width:100%;font-size:16px;background:#173d3d;color:#fafcf4;border-rad
 .podium p{font-weight:770}
 .exercise:has(.podium){gap:10px;padding-block:16px}
 @media(max-height:760px){.exercise{min-height:250px;padding-block:16px}.illustrated .photo{max-height:36vh;margin:auto;width:auto}.photos{max-width:670px}.utility{margin:8px 0}.foot{padding:7px 0}}
+.photos.two{grid-template-columns:repeat(2,1fr);max-width:530px}

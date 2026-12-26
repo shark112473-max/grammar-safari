@@ -25,16 +25,17 @@ const topicInfo={
 const groups=[['tenses','Времена и глагол to be',['mixed','be','past','perfect','future']],['words','Предметы и признаки',['articles','number','demonstratives','there','have']],['compare','Степени сравнения',['comparative','superlative','degrees']],['prep','Предлоги',['place','time','motion']],['trails','Фототренировки по урокам',['l1','l2','l3']]];
 const root=document.getElementById('root'),params=new URLSearchParams(location.search);
 const key=params.get('topic'),all=Object.keys(topicInfo),fmt=x=>x.toLocaleString('ru-RU'),url=k=>'?topic='+k;
+const wordCount=n=>fmt(n)+' '+(n%100>=11&&n%100<=14?'заданий':n%10===1?'задание':n%10>=2&&n%10<=4?'задания':'заданий');
 const total=all.filter(k=>!/^l/.test(k)).reduce((acc,k)=>acc+bank[k].length,0);
 const info=topicInfo[key],rows=bank[key];
 const photo=id=>'<span aria-hidden="true" class="photo" style="background-image:url('+ (1+Math.floor(id/16))+'.webp);background-position:'+((id%4)*100/3)+'% '+(Math.floor(id%16/4)*100/3)+'%"></span>';
 const nav=(inside=true)=>'<header><a class="brand" href="../index.html">Grammar <b>Safari</b></a><a href="'+(inside?'index.html':'../index.html')+'">← '+(inside?'Все темы':'Карта игр')+'</a></header>';
 const tile=(k,feature=false)=>{
- const [title,sub,id]=topicInfo[k],count=fmt(bank[k].length);
- return '<a href="'+url(k)+'" class="'+(feature?'show':'tile')+'">'+photo(id)+(feature?'<span class="tag">'+count+' заданий</span><h2>'+title+'</h2><p>'+sub+'</p><span class="btn primary">Выбрать серию →</span>':'<div><h3>'+title+'</h3><p>'+sub+'</p><small>'+count+' заданий →</small></div>')+'</a>';
+ const [title,sub,id]=topicInfo[k],count=wordCount(bank[k].length);
+ return '<a href="'+url(k)+'" class="'+(feature?'show':'tile')+'">'+photo(id)+(feature?'<span class="tag">'+count+'</span><h2>'+title+'</h2><p>'+sub+'</p><span class="btn primary">Выбрать серию →</span>':'<div><h3>'+title+'</h3><p>'+sub+'</p><small>'+count+' →</small></div>')+'</a>';
 };
 function directory(){
- root.innerHTML=nav(false)+'<h1>Банк заданий</h1><p class="sub">'+fmt(total)+' заданий по 18 темам • Отдельно 3 фототренировки</p><div class="feature">'+tile('simple',true)+tile('continuous',true)+'</div><nav class="tabs rowflex">'+groups.map(([id,n])=>'<a href="#'+id+'">'+n+'</a>').join('')+'</nav>'+groups.map(([id,n,keys])=>'<h2 id="'+id+'">'+n+'</h2><div class="grid">'+keys.map(k=>tile(k)).join('')+'</div>').join('');
+ root.innerHTML=nav(false)+'<h1>Банк заданий</h1><p class="sub">'+wordCount(total)+' по 18 темам • Ещё 3 фототренировки по урокам</p><div class="feature">'+tile('simple',true)+tile('continuous',true)+'</div><nav class="tabs rowflex">'+groups.map(([id,n])=>'<a href="#'+id+'">'+n+'</a>').join('')+'</nav>'+groups.map(([id,n,keys])=>'<h2 id="'+id+'">'+n+'</h2><div class="grid">'+keys.map(k=>tile(k)).join('')+'</div>').join('');
  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 function shuffled(xs,r=Math.random){const a=xs.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -55,20 +56,22 @@ const modes={
 };
 let mode=Object.hasOwn(modes,params.get('mode'))?params.get('mode'):'all';
 let size=[8,12,20,40].includes(+params.get('n'))?+params.get('n'):12;
+let easy=params.get('level')==='easy';
 let block=Math.max(0,Number.parseInt(params.get('set'))-1||0),pool=[],queue=[],mistakes=[],current,words,chosen,opts,solved,wrong,counter,usedHint,finished,feedback,correct,full,round;
 function setup(){
  document.title=info[0]+' • Grammar Safari';
- if(!rows.some(modes[mode][1]))mode='all';
+ if(!rows.some(modes[mode][1])||mode==='photo'&&rows.every(modes.photo[1]))mode='all';
  pool=fixed(rows.filter(modes[mode][1]));
  if(size>8&&size>pool.length)size=[40,20,12,8].find(n=>n<=pool.length)||8;const max=Math.ceil(pool.length/size);
  if(block>=max)block=0;
  const choices=Object.entries(modes).filter(([id,[label,f]])=>rows.some(f)&&!(id==='photo'&&rows.every(f))).map(([id,[label,f]])=>'<button data-mode="'+id+'" class="'+(id===mode?'active':'')+'" aria-pressed="'+(mode===id)+'">'+label+' · '+fmt(rows.filter(f).length)+'</button>').join('');
- root.innerHTML=nav()+'<section class="frame">'+photo(info[2])+'<div><div class="tag">'+info[1]+'</div><h1>'+info[0]+'</h1><p lang="en">'+info[3]+'</p><fieldset><legend>Как играть?</legend><div class="tools">'+choices+'</div></fieldset><div class="rowflex"><label>Заданий в серии<select id="size">'+[8,12,20,40].filter(n=>n<=pool.length||n===8).map(n=>'<option '+(size===n?'selected':'')+' value="'+n+'">'+n+'</option>').join('')+'</select></label><label>Номер серии<select id="set">'+Array.from({length:max},(_,i)=>'<option '+(block===i?'selected':'')+' value="'+i+'">'+(i+1)+' из '+max+' · '+(Math.min(pool.length,(i+1)*size)-i*size)+' шт.</option>').join('')+'</select></label></div><div class="act"><button class="primary" data-start>Начать →</button><button data-random>Случайная серия</button></div><div class="small" style="margin-top:15px">Нажимай на ответы. В конце можно повторить трудные задания.</div></div></section>';
+ root.innerHTML=nav()+'<section class="frame">'+photo(info[2])+'<div><div class="tag">'+info[1]+'</div><h1>'+info[0]+'</h1><p lang="en">'+info[3]+'</p><fieldset><legend>Как играть?</legend><div class="tools">'+choices+'</div></fieldset><div class="rowflex"><label>Сложность<select id="level"><option value="easy" '+(easy?'selected':'')+'>С опорой</option><option value="full" '+(!easy?'selected':'')+'>Самостоятельно</option></select></label><label>Заданий в серии<select id="size">'+[8,12,20,40].filter(n=>n<=pool.length||n===8).map(n=>'<option '+(size===n?'selected':'')+' value="'+n+'">'+n+'</option>').join('')+'</select></label><label>Номер серии<select id="set">'+Array.from({length:max},(_,i)=>'<option '+(block===i?'selected':'')+' value="'+i+'">'+(i+1)+' из '+max+' · '+(Math.min(pool.length,(i+1)*size)-i*size)+' шт.</option>').join('')+'</select></label></div><div class="act"><button class="primary" data-start>Начать →</button><button data-random>Случайная серия</button></div><div class="small" style="margin-top:15px">'+(easy?'Два ответа на выбор. В сборке первое слово уже стоит на месте.':'Нажимай на ответы. В конце можно повторить трудные задания.')+'</div></div></section>';
+ root.querySelector('#level').onchange=e=>{easy=e.target.value==='easy';setup()};
  root.querySelector('#size').onchange=e=>{size=+e.target.value;block=0;setup()};
  root.querySelector('#set').onchange=e=>{block=+e.target.value;sync()};
  sync();
 }
-function sync(){try{history.replaceState(null,'','?topic='+key+'&mode='+mode+'&n='+size+'&set='+(block+1))}catch{}}
+function sync(){try{history.replaceState(null,'','?topic='+key+'&mode='+mode+'&n='+size+'&set='+(block+1)+'&level='+(easy?'easy':'full'))}catch{}}
 function begin(list,name){
  queue=list;round=name;mistakes=[];solved=0;counter=0;reset();
 }
@@ -79,7 +82,9 @@ function reset(){
  words=x.type==='order'?shuffled(x.a.split(/\s+/)):[];
  if(words.join(' ')===x.a)words.push(words.shift());
  opts=x.type==='find'?shuffled(x.imgs):x.type==='choice'?shuffled([x.a,...x.d]):[];
+ if(easy&&opts.length>2){const good=x.type==='find'?x.img:x.a;opts=shuffled([good,opts.find(v=>v!==good)]);}
  chosen=[];finished=false;usedHint=false;wrong=false;feedback='';correct=false;
+ if(easy&&words.length>=3)chosen=[words.indexOf(x.a.split(' ')[0])];
  display();
 }
 function speech(text){
@@ -94,7 +99,7 @@ function display(){
  const panels=x.podium?'<div class="podium">'+x.podium.map(([i,name,value])=>'<div>'+photo(i)+'<b>'+name+'</b><p>'+value+'</p></div>').join('')+'</div>':'';
  const prompt=order?'':x.q.replace('___','<em>___</em>');
  const right=find?x.img:x.a,complete=chosen.length===words.length;
- const q=order?'<div class="answer" aria-label="Твой ответ">'+chosen.map((i,j)=>'<button data-undo="'+j+'" '+(finished?'class="ok" disabled':'')+'>'+words[i]+'</button>').join('')+(chosen.length?'':'<p>Нажми на первое слово</p>')+'</div><div class="choices">'+words.map((s,i)=>'<button data-word="'+i+'" '+(finished||chosen.includes(i)?'disabled':'')+'>'+s+'</button>').join('')+'</div>':'<div class="question" lang="en">'+prompt+'</div><div class="choices '+(find?'photos':'')+'">'+opts.map((v,i)=>'<button data-option="'+i+'" '+(finished?'disabled':'')+' class="'+(finished&&v===right?'ok':finished&&v===wrong?'bad':'')+'" '+(find?'aria-label="Кадр '+(i+1)+'"':'')+'>'+(find?photo(v):v)+'</button>').join('')+'</div>';
+ const q=order?'<div class="answer" aria-label="Твой ответ">'+chosen.map((i,j)=>'<button data-undo="'+j+'" '+(finished?'class="ok" disabled':'')+'>'+words[i]+'</button>').join('')+(chosen.length?'':'<p>Нажми на первое слово</p>')+'</div><div class="choices">'+words.map((s,i)=>'<button data-word="'+i+'" '+(finished||chosen.includes(i)?'disabled':'')+'>'+s+'</button>').join('')+'</div>':'<div class="question" lang="en">'+prompt+'</div><div class="choices '+(find?'photos'+(opts.length===2?' two':''):'')+'">'+opts.map((v,i)=>'<button data-option="'+i+'" '+(finished?'disabled':'')+' class="'+(finished&&v===right?'ok':finished&&v===wrong?'bad':'')+'" '+(find?'aria-label="Кадр '+(i+1)+'"':'')+'>'+(find?photo(v):v)+'</button>').join('')+'</div>';
  root.innerHTML=nav()+'<div class="row"><h3>'+info[0]+'</h3><b class="stat">'+(counter+1)+' / '+queue.length+'</b></div><div class="progress"><i style="width:'+100*(counter+(finished?1:0))/queue.length+'%"></i></div><div class="exercise '+(pic&&!x.podium?'illustrated':'')+'">'+(x.podium?panels:pic?photo(x.img):'')+'<div>'+(!pic&&!find&&x.art?'<div class="art">'+x.art+'</div>':'')+'<div class="actline">'+lead+'</div>'+q+'</div></div><div class="utility"><button data-settings>← '+round+'</button>'+(!finished?'<button data-hint>Подсказка</button>':'')+(finished||find?'<button data-speak>▷ Послушать</button>':'')+(order&&!finished?'<button data-clear>Сначала</button>':'')+'</div><div class="foot"><div class="feedback '+(finished?correct?'good':'note':'')+'" role="status">'+feedback+'</div>'+(finished?'<button class="primary" data-next>'+(counter+1===queue.length?'Итоги':'Дальше →')+'</button>':order?'<button class="primary" data-check '+(complete?'':'disabled')+'>Проверить</button>':'')+'</div>';
 }
 function check(v){
