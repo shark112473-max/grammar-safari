@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f2ff">
 <title>Гонка джипов • Grammar Safari</title>
+<link rel="preload" as="image" type="image/webp" href="../bank/5.webp">
 <style>
 :root{--ink:#1c3046;--muted:#586880;--purple:#6a40ce;--deep:#462397;--pale:#f0e9ff;--green:#107659;--line:#e4def5;--sun:#ffca49}
 *{box-sizing:border-box}
@@ -47,17 +48,6 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:19px
 main{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:stretch;gap:18px}
 .land,.card{overflow:hidden;position:relative;border-radius:32px;border:2px solid #dfd7f0;box-shadow:0 6px 0 #e6dff6}
 .land{isolation:isolate;display:flex;flex-direction:column;background:#8fdffb;min-height:405px;border:3px solid white;box-shadow:0 4px 0 #d9cdef,0 12px 30px #4c2b9b0d}
-#scene{position:relative;margin:auto 0 0;flex:1;background:linear-gradient(#85daf4 0%,#fdf1bc 50%,#f4af4c 50%,#ed9133)}
-#scene>svg{position:absolute;bottom:0;width:100%;height:100%;left:0}
-.pilot{position:absolute;top:15px;left:16px;display:flex;align-items:center;gap:7px;color:var(--ink);padding:7px 12px;border-radius:18px;background:#fffc;backdrop-filter:blur(8px);font-size:14px;font-weight:850}
-.pilot .icon{color:#ee9120}
-.lane{position:absolute;bottom:5%;top:38%;width:48%;border-radius:25px;display:flex;justify-content:center;align-items:end;padding-bottom:5px}
-.lane.left{left:1.5%}.lane.right{right:1.5%}
-.lane span{background:#fff;box-shadow:0 4px 0 #b44442;border:2px solid #ee614b;color:#952c30;padding:6px 13px;font-size:clamp(15px,1.5vw,19px);font-weight:900;border-radius:14px}
-.lane.right span{color:#13498b;border-color:#2984ec;box-shadow:0 4px 0 #1b5794}
-.lane:enabled{border:3px dashed #fff8;background:#fff0}
-.lane:enabled:hover,.lane.hit{background:#ffffff24;border-color:white}
-.lane.hit span{background:#dcffe5;color:#136a43;border-color:#25af70;box-shadow:0 4px 0 #127956}
 #caption{display:flex;background:#fffbec;padding:16px 21px;align-items:center;gap:12px;min-height:93px;font-size:16px;line-height:1.4}
 #caption .badge{width:42px;height:42px;flex-shrink:0;color:#9e5319;background:#ffde86;border-radius:16px;display:grid;place-items:center;transform:rotate(-7deg)}
 #caption b{font-weight:900}
@@ -107,23 +97,71 @@ dialog p{margin:12px 0}
 .words button{display:flex;gap:8px;align-items:center;text-align:left;background:#f5f1ff;border-radius:14px;padding:9px 12px;min-height:52px;font-weight:850}
 .words .icon{color:var(--purple);width:19px}
 .words span{font-size:13px;color:var(--muted);display:block}
-@media(hover:hover){.btn:enabled:hover,.opt:enabled:hover,.nav-link:hover,.round:hover,.step:hover,.lane:enabled:hover span,.words button:hover{transform:translateY(-2px);border-color:#a589ec}}
+@media(hover:hover){.btn:enabled:hover,.opt:enabled:hover,.nav-link:hover,.round:hover,.step:hover,.words button:hover{transform:translateY(-2px);border-color:#a589ec}}
 .btn:enabled:active,.nav-link:active,.round:active,.opt:enabled:active,.step:active{transform:translateY(2px);box-shadow:none}
-#scene.scored .rider{animation:bounce .5s ease-in-out}
-#scene.scored .c2{animation-delay:.11s}
-#scene.scored .shine{animation:lights .38s alternate 2}
+
+
+
 #confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #confetti i{display:block;width:10px;height:15px;position:absolute;top:-20px;animation:confetti 1.35s ease-in forwards}
 .medal{width:100px;margin:auto auto 0}
 .finish{text-align:center}
 .finish h2{font-size:31px;color:var(--deep)}
 .finish p{margin:9px auto;max-width:360px}
-@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}75%{transform:translateY(3px)}}
-@keyframes lights{to{fill:#fff;stroke:#ffcf56;stroke-width:6px}}
 @keyframes confetti{to{top:105%;transform:translateX(33px) rotate(400deg)}}
-@media(max-width:970px){.wrap{width:calc(100% - 28px)}.card{padding:18px}.step{padding:10px 9px 14px;gap:7px;font-size:15px}main{grid-template-columns:.9fr 1.1fr;gap:13px}.brand{font-size:16px}.brand svg{width:34px}.controls{gap:6px}.nav-link{margin-right:0}#caption{padding:12px;font-size:15px}.actions .btn{padding:10px 11px}.actions .skip{padding:4px}.lane span{font-size:14px}}
-@media(max-width:800px){.wrap{max-width:600px;width:calc(100% - 24px)}header{display:grid;grid-template-columns:1fr auto;height:auto;padding:12px 0;row-gap:11px;column-gap:4px}.brand{font-size:15px;gap:4px}.brand svg{width:31px}.nav-link,.round{border-radius:13px;min-height:40px;padding:8px}.round{width:40px}.sound{height:40px;padding:0 9px}.sound .label-txt{display:none}header h1{grid-area:2/1/3/3;text-align:center;font-size:23px}.row{gap:7px}main{display:flex;flex-direction:column;gap:10px}.step{flex-direction:column;align-items:center;padding:6px 2px 10px;gap:4px;font-size:13px;border-radius:14px}.step .num{font-size:14px;width:25px;height:24px;border-radius:8px}.mini{display:none}nav{gap:6px;margin-bottom:11px}.card{min-height:0;border-radius:23px;padding:14px 15px;gap:10px}.land{border-radius:22px;min-height:0}.pilot{font-size:12px;left:8px;top:8px;padding:4px 8px;gap:4px}.pilot .icon{width:17px;height:17px}#scene{height:clamp(160px,51vw,290px);flex:none}.g2 .pilot{display:none}.g2 .lane{top:31%}.lane{bottom:2%;top:22%;border-radius:15px}.lane span{padding:4px 9px;font-size:13px}#caption{display:none}.land.g2 #caption{display:flex;min-height:0;padding:7px 13px;gap:6px;font-size:14px}.land.g2 #caption .badge{width:29px;height:29px;border-radius:10px}.land.g2 #caption .icon{width:17px}.prompt{min-height:59px;padding:8px 12px}.opt.pic{min-height:90px;padding:8px 3px}.opt>svg{max-height:45px}.panel{padding:10px 13px;font-size:14px}.stats{font-size:13px}.crew{font-size:16px;padding:8px}.road{font-size:13px;margin-top:12px}.opt{font-size:18px}.chips .opt{padding-inline:7px}.pairs .opt{padding:8px 3px}.subtitle{font-size:14px}.actions .btn{font-size:15px}.actions{gap:6px}}
-@media(max-width:390px){.brand svg{display:none}.step{font-size:12px}.wrap{width:calc(100% - 16px)}.card{padding:13px 11px}.words{grid-template-columns:1fr}.actions .btn{padding:9px}.actions .skip{font-size:13px}.actions .btn .icon{width:17px}.lane span{font-size:12px}.grid,.chips{gap:6px}}
+@media(max-width:970px){.wrap{width:calc(100% - 28px)}.card{padding:18px}.step{padding:10px 9px 14px;gap:7px;font-size:15px}main{grid-template-columns:.9fr 1.1fr;gap:13px}.brand{font-size:16px}.brand svg{width:34px}.controls{gap:6px}.nav-link{margin-right:0}#caption{padding:12px;font-size:15px}.actions .btn{padding:10px 11px}.actions .skip{padding:4px}}
+@media(max-width:800px){.wrap{max-width:600px;width:calc(100% - 24px)}header{display:grid;grid-template-columns:1fr auto;height:auto;padding:12px 0;row-gap:11px;column-gap:4px}.brand{font-size:15px;gap:4px}.brand svg{width:31px}.nav-link,.round{border-radius:13px;min-height:40px;padding:8px}.round{width:40px}.sound{height:40px;padding:0 9px}.sound .label-txt{display:none}header h1{grid-area:2/1/3/3;text-align:center;font-size:23px}.row{gap:7px}main{display:flex;flex-direction:column;gap:10px}.step{flex-direction:column;align-items:center;padding:6px 2px 10px;gap:4px;font-size:13px;border-radius:14px}.step .num{font-size:14px;width:25px;height:24px;border-radius:8px}.mini{display:none}nav{gap:6px;margin-bottom:11px}.card{min-height:0;border-radius:23px;padding:14px 15px;gap:10px}.land{border-radius:22px;min-height:0}.pilot{font-size:12px;left:8px;top:8px;padding:4px 8px;gap:4px}.pilot .icon{width:17px;height:17px}#scene{height:clamp(160px,51vw,290px);flex:none}.g2 .pilot{display:none}#caption{display:none}.land.g2 #caption{display:flex;min-height:0;padding:7px 13px;gap:6px;font-size:14px}.land.g2 #caption .badge{width:29px;height:29px;border-radius:10px}.land.g2 #caption .icon{width:17px}.prompt{min-height:59px;padding:8px 12px}.opt.pic{min-height:90px;padding:8px 3px}.opt>svg{max-height:45px}.panel{padding:10px 13px;font-size:14px}.stats{font-size:13px}.crew{font-size:16px;padding:8px}.road{font-size:13px;margin-top:12px}.opt{font-size:18px}.chips .opt{padding-inline:7px}.pairs .opt{padding:8px 3px}.subtitle{font-size:14px}.actions .btn{font-size:15px}.actions{gap:6px}}
+@media(max-width:390px){.brand svg{display:none}.step{font-size:12px}.wrap{width:calc(100% - 16px)}.card{padding:13px 11px}.words{grid-template-columns:1fr}.actions .btn{padding:9px}.actions .skip{font-size:13px}.actions .btn .icon{width:17px}.grid,.chips{gap:6px}}
+.still{display:block;position:relative;overflow:hidden;aspect-ratio:1/1;isolation:isolate;width:100%}
+.still:before{content:"";position:absolute;inset:0;background-image:var(--sheet);background-position:calc(var(--col) * 100% / 3) calc(var(--row) * 100% / 3);background-repeat:no-repeat;background-size:400% 400%;transform:scale(1.075)}
+.fillShot{position:relative;container-type:size;overflow:hidden}
+.fillShot>.still{position:absolute;width:100%;width:max(100cqw,100cqh);top:50%;left:50%;transform:translate(-50%,-50%)}
+#scene{position:relative;flex:1;background:radial-gradient(ellipse at 70% 8%,#224d59,transparent 65%),#0d2b37;isolation:isolate}
+#scene:before{content:'';position:absolute;inset:0;background:repeating-conic-gradient(#fff1 0% 25%,transparent 25% 50%) 0 0/24px 24px;mask-image:linear-gradient(135deg,black,transparent 50%,#0007);z-index:-1}
+.pilot,.shout,.who{display:flex;align-items:center;justify-content:center;position:absolute;font-weight:840;gap:6px;line-height:1.15;z-index:1}
+.pilot{top:14px;left:16px;color:#fff4d8;background:#04181fc9;padding:7px 12px;border-radius:20px;font-size:14px;backdrop-filter:blur(6px)}
+.pilot.opposite{left:auto;right:16px}
+.matchup{display:flex;align-items:center;justify-content:center;gap:14px;position:absolute;inset:58px 14px 15px;container-type:size}
+.lane{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;border:2px solid var(--accent);border-radius:20px;background:var(--car);box-shadow:0 6px 12px #020e1a33;transition:box-shadow .16s,transform .15s}
+.lane.red{--accent:#fa8872;--car:#b73236}
+.lane.blue{--accent:#71bcff;--car:#175ba3}
+.lane:focus-visible{outline:3px solid white}
+.lane:enabled:hover{box-shadow:0 0 0 3px #fff9;transform:translateY(-2px)}
+.lane.hit{background:#087753;border-color:#76edc5;box-shadow:0 0 0 3px #76edc5}
+.squad{width:100%;aspect-ratio:1/1;border-radius:17px 17px 0 0;max-height:calc(100cqh - 53px);background:#143641}
+.crewName{display:flex;align-items:center;justify-content:center;gap:9px;color:white;font-size:clamp(16px,1.55vw,19px);font-weight:860;min-height:49px;line-height:1}
+.crewName .still{width:37px;border-radius:10px;box-shadow:0 0 0 1px #fff7}
+.shout{left:50%;bottom:calc(100% + 11px);transform:translateX(-50%);white-space:nowrap;min-height:36px;padding:7px 13px;border-radius:14px;color:#292449;background:#ffdd85;font-size:16px}
+.shout:after{content:'';position:absolute;bottom:-6px;left:50%;width:13px;height:13px;transform:translateX(-50%) rotate(45deg);background:inherit}
+.feature{position:absolute;inset:0}
+.feature>.still{top:54%}
+.who{left:50%;bottom:12px;transform:translateX(-50%);padding:9px 16px;font-size:18px;border:1px solid #fff4;border-radius:16px;background:#0a252be6;color:#fffbef;white-space:nowrap}
+.slowMark{position:absolute;width:27%;bottom:6%;right:6%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #ffcf6a,0 6px 16px #21180255}
+.feature .slowMark{width:18%}
+.opt.pic>.still,.tinyTeam{width:100%;max-width:76px;border-radius:12px}
+.tinyTeam{display:block;position:relative}
+.tinyTeam .still{border-radius:12px}
+.pointer{position:absolute;bottom:-3px;left:-4px;display:grid;place-items:center;background:#12675e;color:white;border:2px solid white;border-radius:10px;min-width:25px;height:25px;font-size:15px;font-weight:900}
+.pointer .icon{width:18px;height:18px}
+#scene.scored .squad .still:before,#scene.scored .feature>.still:before{animation:zoom .48s ease-out}
+@keyframes zoom{40%{transform:scale(1.13)}}
+@media(max-width:800px){
+ .matchup{inset:8px;gap:9px}
+ .g2 .matchup{top:39px}
+ .lane{border-radius:14px}
+ .squad{border-radius:11px 11px 0 0;max-height:calc(100cqh - 34px)}
+ .crewName{font-size:clamp(13px,3.8vw,16px);min-height:30px;gap:6px}
+ .crewName .still{width:23px;border-radius:6px}
+ .shout{font-size:13px;padding:5px 10px;min-height:25px;bottom:calc(100% + 9px);border-radius:9px}
+ .who{bottom:7px;font-size:14px;padding:6px 13px;border-radius:11px}
+ .opt.pic>.still,.tinyTeam{max-width:50px;border-radius:9px}
+ .pointer{min-width:21px;height:21px;font-size:13px;bottom:-2px;left:-3px;border-radius:9px}
+ .pointer .icon{width:15px;height:15px}
+ #scene{flex:none;container-type:size;height:clamp(184px,59vw,300px)}
+ .pilot{font-size:12px;left:8px;top:8px;padding:4px 8px;gap:4px}
+ .feature{width:min(100%,128cqh);margin:auto}
+
+}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -157,51 +195,40 @@ dialog p{margin:12px 0}
 'use strict';
 const $=id=>document.getElementById(id);
 const icon=(name)=>'<svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><use href="#'+name+'"/></svg>';
-const c=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>';
-const eye=(x,y)=>c(x,y,4.6,'#28233b')+c(x-1.1,y-1.5,1.5,'white');
-function face(id){
-const lion=id===2,monkey=id===3,girl=id===0,skin=['#ffc191','#b86d45','#ffc74d','#ffe0ac'][id],hair=['#682d2d','#30243a','#c3661f','#763820'][id],shirt=['#fdb731','#22bea8','#45c596','#ff7757'][id];
-let cap='';
-if(girl)cap='<path fill="#72362b" d="M-36 11Q-51-26-26-39Q5-55 30-34Q49-21 36 17L0 33Z"/>'+c(-38,-6,16,hair)+c(38,-6,16,hair);
-if(lion)cap=Array.from({length:11},(_,n)=>c(Math.sin(2*Math.PI*n/11)*34,Math.cos(2*Math.PI*n/11)*34,16,'#c9611a')).join('');
-if(monkey)cap=c(0,-6,39,hair)+c(-37,-6,17,hair)+c(37,-6,17,hair);
-return cap+'<path d="M-32 58Q-30 20 0 20T32 58Z" fill="'+shirt+'"/>'+c(-31,-5,monkey?10:9,skin)+c(31,-5,monkey?10:9,skin)+(lion?c(-23,-28,12,skin)+c(23,-28,12,skin):'')+
-(monkey?c(-13,-9,17,skin)+c(13,-9,17,skin)+'<ellipse cy="9" rx="33" ry="22" fill="'+skin+'"/>':c(0,-2,32,skin))+
-(girl?'<path d="M-34-4Q-42-42 0-40Q36-40 34-4Q19-9 12-27Q-7-12-34-4Z" fill="'+hair+'"/><path d="M-28-28Q0-49 28-28" fill="none" stroke="#ffa841" stroke-width="6" stroke-linecap="round"/>':'')+
-(id===1?[-25,-15,-4,8,19,27].map((x,i)=>c(x,[-19,-29,-32,-32,-26,-18][i],12,hair)).join(''):'')+
-(lion?'<ellipse cy="11" rx="21" ry="14" fill="#fff1c8"/><path d="M-9 3Q0-1 9 3Q0 17-9 3" fill="#653429"/>':'')+eye(-13,-4)+eye(13,-4)+
-'<path d="M-8 12Q0 20 8 12" fill="none" stroke="#49283a" stroke-width="3.1" stroke-linecap="round"/>'+c(-22,7,3.4,'#f28a63')+c(22,7,3.4,'#f28a63');
+function still(sheet,cell){
+ return '<span class="still" aria-hidden="true" style="--sheet:url(../bank/'+sheet+'.webp);--col:'+(cell%4)+';--row:'+Math.floor(cell/4)+'"></span>'
 }
-function jeep(n){
-const a=n?'#267ee3':'#ec4545',b=n?'#124a94':'#b42535',light=n?'#64bfff':'#ff8773',ink='#21364b';
-let wheels='';
-for(let x of [-89,89])wheels+='<g transform="translate('+x+' 0)"><rect x="-24" y="52" width="48" height="82" rx="14" fill="#202c43"/>'+[67,81,95,109,123].map(y=>'<path d="M-19 '+y+'l14 5m10 0 14-5" stroke="#425063" stroke-linecap="round" stroke-width="5"/>').join('')+'</g>';
-return '<ellipse cy="134" rx="132" ry="15" fill="#8b4e23" opacity=".29"/>'+wheels+'<g class="rider c'+(n+1)+'">'+
-'<path d="M-88 33l8-96q0-12 13-12H67q13 0 13 12l8 96Z" stroke="'+ink+'" stroke-width="11" fill="#c6f6f3" fill-opacity=".72"/><rect x="-99" y="-90" width="198" height="23" rx="10" fill="'+b+'"/><rect x="-98" y="-92" width="196" height="17" rx="8" fill="'+a+'"/><rect x="-90" y="-89" width="180" height="4" rx="2" fill="'+light+'"/>'+
-'<rect x="-52" y="-104" width="104" height="22" rx="9" fill="'+ink+'"/>'+[-37,-12,12,37].map(x=>c(x,-93,8,'#ffec92')+c(x-2,-95,3,'#fff')).join('')+
-'<g transform="translate(-39 -16) scale(.78)">'+face(n*2)+'</g><g transform="translate(39 -16) scale(.78)">'+face(n*2+1)+'</g><circle cx="39" cy="27" r="21" fill="none" stroke="'+ink+'" stroke-width="6"/>'+
-[-1,1].map(s=>'<g transform="scale('+s+' 1)"><path d="M85 2h20v-12" fill="none" stroke="'+ink+'" stroke-width="7"/><rect x="95" y="-27" width="26" height="26" rx="7" fill="'+ink+'"/><rect x="97" y="-25" width="22" height="19" rx="5" fill="#49647b"/></g>').join('')+
-'<path d="M-95 95V39l12-24h166l12 24v56Z" fill="'+a+'" stroke="'+b+'" stroke-width="5" stroke-linejoin="round"/><path d="M-91 37l10-20H81l10 20Z" fill="'+light+'"/><path d="M-73 29h146" stroke="white" opacity=".5" stroke-width="4" stroke-linecap="round"/>'+
-[-1,1].map(s=>'<g transform="scale('+s+' 1)"><rect x="76" y="52" width="42" height="33" rx="10" fill="'+b+'"/><path d="M79 55H114" stroke="'+a+'" stroke-width="13" stroke-linecap="round"/>'+c(66,62,20,ink)+'<circle class="shine" cx="66" cy="62" r="15" fill="#ffe575"/>'+c(62,58,8,'#fff8cd')+'</g>').join('')+
-'<rect x="-42" y="44" width="84" height="36" rx="11" fill="'+b+'"/>'+[-30,-20,-10,0,10,20,30].map(x=>'<rect x="'+(x-3)+'" y="48" width="6" height="28" rx="3" fill="'+ink+'"/>').join('')+'<rect x="-103" y="86" width="206" height="28" rx="10" fill="'+ink+'"/><rect x="-98" y="88" width="196" height="10" rx="5" fill="#49637a"/><rect x="-32" y="86" width="64" height="25" rx="6" fill="#fff7d9"/><text x="0" y="104" fill="'+ink+'" font-family="system-ui" text-anchor="middle" font-weight="950" font-size="16">'+(n?'BLUE':'RED')+'</text></g>';
+const crewNames=['Мия и Бен','Лёва и Пип'];
+const vehicles=['Красный джип','Синий джип'];
+const byMood={ready:0,happy:0,slow:0,fast:1,tired:2,sad:3};
+function teamFrame(n,condition){return still(5,8+4*n+byMood[condition])}
+function slowMark(){return '<span class="slowMark" aria-label="Медленно">'+still(1,10)+'</span>'}
+function matchup(active){
+ const speaker=active?item[0]:-1,team=speaker<2?0:1;
+ const target=active&&ok?team^item[1]:-1;
+ const lanes=[0,1].map(n=>{
+  const talking=active&&team===n,correct=target===n;
+  const condition=correct?item[2]:active?'ready':'fast';
+  const car=vehicles[n]+', '+crewNames[n],say=talking?'Говорит '+heroes[speaker]:'';
+  return '<button data-ride="'+n+'" class="lane '+(n?'blue':'red')+'" '+(active&&!ok?'':'disabled')+' aria-label="'+car+(say?'. '+say:'')+'">'+
+   (say?'<span class="shout">'+say+'</span>':'')+
+   '<span class="squad fillShot">'+teamFrame(n,condition)+(condition==='slow'?slowMark():'')+'</span>'+
+   '<span class="crewName">'+still(1,8+n)+(n?'Leo + Pip':'Mia + Ben')+'</span></button>'
+ }).join('');
+ return '<div class="matchup">'+lanes+'</div>'
 }
-function tree(x,y,s){
-return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M-7 0L-4-47-39-69-27-70-2-57 18-88 27-85 5-47 8 0Z" fill="#855035"/><path d="M-62-65Q-79-81-46-89Q-28-110 1-97Q24-120 47-91Q75-91 70-68Q43-53 16-67Q-10-60-62-65" fill="#529e62"/><path d="M-67-78Q-63-93-45-92Q-20-116 1-100Q25-119 48-93Q68-93 70-80Q36-85 19-75Q-11-83-24-77Z" fill="#94c557"/></g>';
-}
-function landscape(speaker){
-let flags='';
-for(let z=0;z<2;z++){
-let squares='';
-for(let i=0;i<6;i++)for(let j=0;j<4;j++)squares+='<rect x="'+(i*9)+'" y="'+(j*9)+'" width="9.4" height="9.4" fill="'+((i+j)%2?'#fff':'#293453')+'"/>';
-flags+='<g transform="translate('+(z?578:62)+' 178) scale('+(z?-1:1)+' 1)"><path d="M0 94V-3" stroke="#573758" stroke-width="6" stroke-linecap="round"/>'+squares+'</g>';
-}
-const box=window.matchMedia?.('(max-width:800px)').matches?'0 58 640 395':'0 0 640 480';
-return '<svg viewBox="'+box+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="air" x2="0" y2="1"><stop stop-color="#83dafa"/><stop offset="1" stop-color="#fff5c2"/></linearGradient><linearGradient id="dirt" x2="0" y2="1"><stop stop-color="#f6bf66"/><stop offset="1" stop-color="#e48b35"/></linearGradient></defs><rect width="640" height="277" fill="url(#air)"/>'+c(515,82,60,'#fffae5')+c(515,82,49,'#ffce53')+
-'<path d="M135 93q-10-19 20-20c4-26 48-30 54-3q32-3 26 23ZM340 46q-2-10 15-12q12-23 32-1q17 0 18 13Z" fill="white" opacity=".8"/><path d="M0 176Q50 94 102 139L145 155 206 105 273 182 357 118Q411 99 434 160L531 139 640 184V253H0Z" fill="#c59889"/><path d="M0 154L65 120 102 139 145 155 208 106 237 152 184 142 122 187 35 158 0 184Z" fill="#f1bc8a"/><path d="M0 196Q95 144 247 195Q398 226 529 166Q584 145 640 182V267H0" fill="#aac958"/><path d="M0 218Q132 192 245 217T640 199V480H0Z" fill="#f9cd56"/>'+tree(26,212,1.3)+tree(426,212,.65)+tree(609,208,1.3)+tree(288,222,.53)+
-'<path d="M256 213Q160 245 0 292v188h640V290Q465 245 370 213Z" fill="url(#dirt)" stroke="#ffdfa1" stroke-width="7"/><path d="M317 228L321 480" stroke="#ffdfa0" stroke-width="8" stroke-dasharray="17 27" stroke-linecap="round"/>'+flags+
-'<g stroke="#c57f36" stroke-linecap="round" stroke-width="5" opacity=".55"><path d="M20 437h32m184-25h31m85 31h30m175-39h32M27 362h11m238-74h20m55 7h15m249 148h11"/></g>'+
-'<g transform="translate(163 280) scale(1.09)">'+jeep(0)+'</g><g transform="translate(477 280) scale(1.09)">'+jeep(1)+'</g>'+
-(speaker!=null?'<g transform="translate('+(speaker<2?163:477)+' 132)"><path d="M-114-31h228q12 0 12 12v35q0 12-12 12H'+(speaker%2?54:-30)+'l-12 21-12-21H-114q-12 0-12-12v-35q0-12 12-12" fill="white" stroke="#5938bb" stroke-width="4"/><text text-anchor="middle" y="8" font-family="system-ui" font-size="24" font-weight="850" fill="#432188">Говорит '+heroes[speaker]+'</text></g>':'')+'</svg>';
+
+const workshop=[
+ [5,4,'Бен'],[5,8,'Бен и Мия'],[1,1,'Лёва'],[5,12,'Лёва и Пип','slow'],
+ [5,7,'Бен'],[5,2,'Мия'],[1,5,'Слон'],[5,9,'Бен и Мия'],[5,12,'Лёва и Пип'],[1,6,'Мышка']
+];
+const pairScenes=[
+ [5,8,'Бен и Мия'],[5,12,'Лёва и Пип'],[1,4,'Бен'],[1,0,'Лёва'],
+ [5,6,'Бен'],[5,2,'Мия'],[5,10,'Бен и Мия'],[5,14,'Лёва и Пип'],
+ [5,13,'Лёва и Пип'],[5,8,'Бен и Мия','slow'],[5,5,'Бен'],[5,8,'Бен и Мия']
+];
+function closeUp([sheet,cell,name,modifier]){
+ return '<div class="feature fillShot" role="img" aria-label="'+name+'">'+still(sheet,cell)+(modifier==='slow'?slowMark():'')+'<span class="who">'+name+'</span></div>'
 }
 const heroes=['Мия','Бен','Лёва','Пип'];
 const lexicon=[['we','мы'],['they','они'],['ready','готовы'],['slow','медленные'],['red','красный'],['blue','синий'],['happy','радостный'],['sad','грустный'],['tired','уставший'],['big','большой'],['small','маленький'],['fast','быстрый']];
@@ -213,8 +240,8 @@ const calls=[
 [0,0,'ready','готовы'],[0,1,'slow','медленные'],[3,1,'ready','готовы'],[2,0,'fast','быстрые'],[1,1,'happy','рады'],[3,0,'tired','устали'],[1,0,'slow','медленные'],[2,1,'sad','грустят']
 ];
 const parts=[
-['Я рад.','I am happy','🙋😊'],['Мы готовы.','We are ready','🙋👧🏁'],['Ты грустишь.','You are sad','👉😢'],['Они медленные.','They are slow','👥🐢'],
-['Он быстрый.','He is fast','👦⚡','are'],['Она устала.','She is tired','👧🥱','am'],['Оно большое.','It is big','🐘','are'],['Мы быстрые.','We are fast','🙋👦⚡','is'],['Они рады.','They are happy','👥😊','is'],['Оно маленькое.','It is small','🐭','am']];
+['Я рад.','I am happy'],['Мы готовы.','We are ready'],['Ты грустишь.','You are sad'],['Они медленные.','They are slow'],
+['Он быстрый.','He is fast','are'],['Она устала.','She is tired','am'],['Оно большое.','It is big','are'],['Мы быстрые.','We are fast','is'],['Они рады.','They are happy','is'],['Оно маленькое.','It is small','am']];
 const duos=[
 ['Мы готовы.','We are ready.'],['Они готовы.','They are ready.'],['Я готов.','I am ready.'],['Ты готов.','You are ready.'],
 ['Он устал.','He is tired.'],['Она устала.','She is tired.'],['Мы устали.','We are tired.'],['Они устали.','They are tired.'],
@@ -243,12 +270,12 @@ speechSynthesis.speak(u)
 }catch{}
 }
 function picture(i){
-let p='';
-if(i<2)p='<g transform="translate(25 35) scale(.36)">'+face(0)+'</g><g transform="translate(61 35) scale(.36)">'+face(1)+'</g>'+(i?'<path d="M10 12h49m-9-8 9 8-9 8" stroke="#683bc3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>':'<path d="M5 38V21Q5 9 18 9H68Q81 9 81 21v17Q81 55 69 55H18Q5 55 5 38Z" stroke="#168f68" fill="none" stroke-width="4" stroke-dasharray="7 4"/>');
-else if(i===2)p=c(43,31,27,'#46bc87')+'<path d="M29 32l10 10 18-21" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
-else if(i===4||i===5)p='<g transform="translate(43 27) scale(.24)">'+jeep(i-4)+'</g>';
-else p='<text text-anchor="middle" x="43" y="47" font-size="45">'+['','','','🐢','','','😊','😢','🥱','🐘','🐭','⚡'][i]+'</text>';
-return '<svg viewBox="0 0 86 63" aria-hidden="true">'+p+'</svg>';
+ if(i===2)return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#14855c"/><path d="M18 32l10 10 19-21" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ if(i<2){
+  const n=Number(id%2)^i;
+  return '<span class="tinyTeam" aria-hidden="true">'+teamFrame(n,'ready')+'<span class="pointer">'+(i?icon('next'):'Я')+'</span></span>'
+ }
+ return still(1,[10,8,9,0,1,2,5,6,7][i-3]);
 }
 function menu(){
 $('tabs').innerHTML=names.map((n,k)=>{
@@ -258,10 +285,12 @@ $('sum').textContent='Пройдено '+solved()+' из '+total;
 $('vol').innerHTML=icon(S.sound?'sound':'mute');$('vol').title=S.sound?'Выключить звук':'Включить звук';$('vol').setAttribute('aria-pressed',String(S.sound));
 }
 function landscapeUI(){
-let active=g===1&&id!=null;
-$('land').className='land'+(active?' g2':'');
-$('scene').innerHTML=landscape(active?item[0]:null)+'<span class="pilot">'+icon('star')+solved()+' / '+total+'</span>'+[0,1].map(n=>'<button data-ride="'+n+'" class="lane '+(n?'right':'left')+'" '+(active?'':'disabled')+' aria-label="'+(n?'Синий джип, Лёва и Пип':'Красный джип, Мия и Бен')+'"><span>'+(n?'Leo + Pip':'Mia + Ben')+'</span></button>').join('')+'<div id="confetti"></div>';
-$('caption').innerHTML='<span class="badge">'+icon('idea')+'</span><span>'+(active?'Мия и Бен едут в красном джипе. Лёва и Пип едут в синем.':id==null?'Расскажи о своей команде. Покажи на друзей и скажи, какие они.':tips[g])+'</span>';
+ const active=g===1&&id!=null;
+ const view=id==null?null:g===2?workshop[id]:g===3?pairScenes[left??matched.at(-1)]:null;
+ $('land').className='land'+(active?' g2':'');
+ $('land').setAttribute('aria-label',view?view[2]:'Красный джип Мии и Бена, синий джип Лёвы и Пипа');
+ $('scene').innerHTML=(view?closeUp(view):matchup(active))+'<span class="pilot '+(active&&item[0]<2?'opposite':'')+'">'+icon('star')+solved()+' / '+total+'</span><div id="confetti"></div>';
+ $('caption').innerHTML='<span class="badge">'+icon('idea')+'</span><span>'+(active?'У Мии и Бена красный джип. У Лёвы и Пипа синий.':id==null?'Расскажи о своей команде. Покажи на друзей и скажи, какие они.':tips[g])+'</span>';
 }
 function available(){
 return S.steps.flatMap((s,i)=>s.queue.length||s.retry.length?[i]:[]);
@@ -274,7 +303,7 @@ id=t[0];item=bank[g][id];
 if(id!=null){
 if(g===0)pieces=shuffle(item);
 if(g===2){
-let a=item[1].split(' ');if(item[3])a.push(item[3]);pieces=shuffle(a);if(pieces.slice(0,3).join(' ')===item[1])pieces.reverse();
+let a=item[1].split(' ');if(item[2])a.push(item[2]);pieces=shuffle(a);if(pieces.slice(0,3).join(' ')===item[1])pieces.reverse();
 }
 if(g===3){
 let base=Math.floor(id/4)*4;
@@ -284,7 +313,7 @@ if(!roundReview)matched=matches.filter(u=>q.solved.includes(u));
 else {matched=[];left=id;}
 }
 }
-save();menu();landscapeUI();render();
+save();menu();render();
 }
 function audio(str){
 return '<button class="prompt" data-say="'+esc(str)+'" aria-label="Послушать '+esc(str)+'">'+(S.sound?icon('sound'):'')+esc(str)+'</button>';
@@ -295,10 +324,10 @@ return '<h2>'+(rev?'Как это сказать?':'Что передали по
 }
 if(g===1){
 let [a,they,x,ru]=item;
-return '<h2>О ком говорит '+heroes[a]+'?</h2><p class="subtitle">Коснись фразы, послушай и нажми на джип.</p>'+audio((they?'They':'We')+' are '+x+'.')+'<div class="crew '+(a<2?'r':'')+'"><b>'+heroes[a]+'</b> '+(a<2?'в красном':'в синем')+' джипе</div>';
+return '<h2>О ком говорит '+heroes[a]+'?</h2><p class="subtitle">Послушай фразу и выбери экипаж.</p>'+audio((they?'They':'We')+' are '+x+'.')+'<div class="crew '+(a<2?'r':'')+'"><b>'+heroes[a]+'</b> '+(a<2?'в красном':'в синем')+' джипе</div>';
 }
 if(g===2){
-return '<h2>Собери фразу</h2><p class="subtitle">Нажимай по порядку. Чтобы снять слово, коснись его ещё раз.</p><div class="prompt ru">'+item[2]+' '+item[0]+'</div><div class="slots">'+[0,1,2].map(n=>'<button class="opt '+(chosen[n]!=null?'full':'')+'" data-slot="'+n+'" '+(ok||chosen[n]==null?'disabled':'')+'>'+(chosen[n]!=null?pieces[chosen[n]]:n+1)+'</button>').join('')+'</div><div class="chips">'+pieces.map((word,j)=>'<button class="opt '+(chosen.includes(j)?'pick':'')+'" data-tile="'+j+'" '+(ok||chosen.includes(j)?'disabled':'')+'>'+word+'</button>').join('')+'</div>';
+return '<h2>Собери фразу</h2><p class="subtitle">Нажимай по порядку. Чтобы снять слово, коснись его ещё раз.</p><div class="prompt ru">'+item[0]+'</div><div class="slots">'+[0,1,2].map(n=>'<button class="opt '+(chosen[n]!=null?'full':'')+'" data-slot="'+n+'" '+(ok||chosen[n]==null?'disabled':'')+'>'+(chosen[n]!=null?pieces[chosen[n]]:n+1)+'</button>').join('')+'</div><div class="chips">'+pieces.map((word,j)=>'<button class="opt '+(chosen.includes(j)?'pick':'')+'" data-tile="'+j+'" '+(ok||chosen.includes(j)?'disabled':'')+'>'+word+'</button>').join('')+'</div>';
 }
 const cell=(idx,r)=>{
 let match=matched.includes(idx),sel=idx===(r?right:left);
@@ -307,6 +336,7 @@ return '<button class="opt '+(match?'good':sel?'chosen':'')+'" data-'+(r?'en':'r
 return '<h2>Найди пару</h2><p class="subtitle">'+(roundReview?'К выделенной фразе выбери пару справа.':'Выбери фразу слева и найди её справа.')+'</p><div class="pairs">'+matches.map((n,i)=>cell(n,0)+cell(links[i],1)).join('')+'</div>';
 }
 function render(){
+landscapeUI();
 if(id==null){finish();return}
 let note=feedback|| (g===0?'Сначала попробуй сам. Подсказку можно открыть в любой момент.':g===1?'Смотри, над кем появилась реплика. Сначала послушай первое слово.':g===2?'Скажи фразу до того, как соберёшь её из слов.':'Сможешь сначала сказать по-английски без подсказки?');
 let can=g===3&&right!=null&&left!=null||g===2&&chosen.length===3;
@@ -314,7 +344,7 @@ let progress=roundReview?'Повтор • осталось '+t.length:g===3?'Н
 $('card').innerHTML='<div class="stats"><span class="label">'+(g+1)+' • '+names[g]+'</span><span>'+progress+'</span></div>'+prompt()+
 '<div id="notice" role="status" aria-live="polite" class="panel '+tone+'">'+note+'</div><div class="actions">'+
 (!ok?'<button class="btn soft" data-act="tip">'+icon('idea')+'Подсказка</button>':'<button class="btn soft" data-act="listen">'+(S.sound?icon('sound'):'')+'Повторить</button>')+
-(ok?'<button class="btn main" data-act="next">Дальше '+icon('next')+'</button>':g===2?'<button class="btn main" data-act="check" '+(can?'':'disabled')+'>Проверить</button>':g===1?'<span class="skip">↑ Нажми на джип</span>':g===3?'<span class="skip">'+matched.length+' / '+(roundReview?1:4)+(roundReview?' пара':' пары')+'</span>':'')+'</div>';
+(ok?'<button class="btn main" data-act="next">Дальше '+icon('next')+'</button>':g===2?'<button class="btn main" data-act="check" '+(can?'':'disabled')+'>Проверить</button>':g===1?'<span class="skip">Выбери экипаж</span>':g===3?'<span class="skip">'+matched.length+' / '+(roundReview?1:4)+(roundReview?' пара':' пары')+'</span>':'')+'</div>';
 if(ok&&g===1){const side=(item[0]<2?0:1)^item[1];document.querySelector('[data-ride="'+side+'"]').classList.add('hit')}
 for(let el of document.querySelectorAll('[data-ride]'))el.disabled=g!==1||ok;
 }
@@ -347,7 +377,6 @@ feedback='<b>'+praiseText+'</b>'+reason;
 if(g===3){matched.push(n);left=right=null;ok=roundReview||matched.length===4;shown=false;firstTry=true}
 else ok=true;
 S.last=utterance;save();menu();render();speak(utterance);
-$('scene').querySelector('.pilot').innerHTML=icon('star')+solved()+' / '+total;
 celebrate();
 }
 function celebrate(){

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff6e3">
 <title>Лагерь Лёвы • Grammar Safari</title>
+<link rel="preload" as="image" type="image/webp" href="../bank/1.webp">
 <style>
 :root{--ink:#1c3046;--coral:#ff7246;--orange:#ffab27;--line:#ead9ba;--mint:#b6f0d7;--green:#006954;--paper:#fff8e9;--cream:#fff2cf;--soft:#66553c}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -40,22 +41,7 @@ header{height:74px;border-bottom:1px solid #efdcb6;gap:10px}
 .station.on{background:#ffcb54;box-shadow:0 4px #d88213;border-color:#ef9c15}
 .station.done:not(.on){background:#d7f7e4;border-color:#80cdb8;box-shadow:0 4px #80cdb8}
 .play{background:white;border-radius:32px;display:grid;grid-template-columns:45% 55%;box-shadow:0 6px 0 #e8d4a9,0 13px 42px #754f190f;border:2px solid #ebd8b5;padding:9px;position:relative}
-.art{border-radius:24px;min-height:446px;position:relative;overflow:hidden;background:#7edff1;isolation:isolate}
-.land{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.clouds{animation:drift 18s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translateX(40px)}}
-.hero{position:absolute;inset:auto 0 0;width:100%;height:69%;filter:drop-shadow(0 6px 2px #4e39112a);transform-origin:50% 95%;animation:breathe 4s ease-in-out infinite}
-@keyframes breathe{50%{transform:scale(1.016) translateY(-2px)}}
-.hero.cheer{animation:cheer .52s cubic-bezier(.15,.55,.42,1)}
-@keyframes cheer{45%{transform:translateY(-24px) rotate(4deg)}75%{transform:rotate(-3deg)}}
-.bubble{display:flex;flex-direction:column;align-items:center;position:absolute;top:7%;left:50%;transform:translateX(-50%);background:#fffef7;color:var(--ink);max-width:90%;min-width:62%;width:max-content;padding:14px 22px 15px;border-radius:25px;box-shadow:0 5px 0 #13578822;text-align:center;z-index:2}
-.bubble:after{content:'';position:absolute;bottom:-14px;left:42%;border:10px solid transparent;border-top:16px solid #fffef7;border-left:15px solid #fffef7;transform:rotate(15deg);z-index:-1}
-.bubble small{color:#884c24;font-size:14px;font-weight:800}
-.bubble strong{font-size:clamp(22px,2.5vw,32px);line-height:1.14;letter-spacing:-.03em;font-weight:900;margin-top:2px}
-.bubble button{font-weight:900;font-size:25px;line-height:1.28;margin-top:3px}
-.bubble button svg{color:#af4f00}
-.label{display:flex;gap:16px;position:absolute;bottom:10px;justify-content:space-around;left:7%;right:7%;pointer-events:none}
-.label span{padding:5px 15px;background:#fff5da;border:2px solid #e7b45b;box-shadow:0 3px #ac681e;border-radius:999px;font-weight:900;font-size:15px}
+.art{position:relative;min-height:446px;background:#102e33;border-radius:24px;isolation:isolate;overflow:hidden}
 .task{padding:18px clamp(16px,2.6vw,35px) 16px;display:flex;flex-direction:column;min-width:0}
 .bar{gap:12px;justify-content:space-between;margin-bottom:16px;font-size:13px;font-weight:850;letter-spacing:.02em;color:#78573e}
 .line{flex:1;background:#f4ead9;height:12px;border-radius:9px}
@@ -94,7 +80,7 @@ header{height:74px;border-bottom:1px solid #efdcb6;gap:10px}
 .signals.two{grid-template-columns:1fr 1fr}
 .signals .key{min-height:69px;font-size:20px}
 .signals small{display:block;font-size:13px;color:#596473}
-.signals strong{font-size:32px}
+
 .sub{text-align:center;font-size:15px;color:#6c5a45}
 .medals{display:flex;gap:8px;justify-content:center}
 .medals svg{width:56px;height:56px}
@@ -111,10 +97,54 @@ dialog p{margin:12px 0 20px}
 dialog div{display:flex;gap:12px;justify-content:flex-end}
 .flake{z-index:100;position:fixed;top:40vh;left:50%;width:11px;height:18px;border-radius:5px;pointer-events:none;animation:fire .91s ease-out forwards}
 @keyframes fire{0%{transform:translate(0,0)}45%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
-@media(max-width:980px){.shell{padding:0 14px 20px}.task{padding:16px}.station{padding:8px 10px;min-height:57px}.station svg{width:31px;height:31px}.station strong{font-size:14px}.steps{gap:7px}.row{margin:16px 0}.play{grid-template-columns:42% 58%}.footer .mini{padding:7px 8px}.pairgrid{gap:10px}.art .hero{width:114%;left:-7%}.smallcaps{letter-spacing:.07em}}
-@media(max-width:840px){.row{display:block}.row>div:first-child{display:flex;align-items:baseline;gap:10px}.row h1{order:-1}.smallcaps{font-size:11px}.steps{margin-top:11px;justify-content:stretch}.station{flex:1;justify-content:center;min-height:47px;padding:6px}.station small{display:none}.play{grid-template-columns:40% 60%}.art .hero{width:126%;left:-13%}.hero.duo{width:104%;left:-2%}.footer .mini{font-size:14px}.bubble{max-width:94%;padding:12px}.next{padding:9px 14px}}
-@media(max-width:670px){.shell{padding:0 9px 16px}header{height:57px;gap:7px}.brand{gap:5px;font-size:16px;letter-spacing:-.5px}.brand svg{width:32px;height:32px}.brand b{display:block}.map,.iconButton,.mini,.counter{border-radius:12px;min-width:36px;min-height:36px;padding:6px 8px;font-size:14px;gap:4px}.counter{font-size:15px}.counter svg{width:21px;height:21px}.map span{display:none}.row{margin:11px 0 13px}.row h1{font-size:26px}.row .smallcaps{display:none}.steps{gap:6px;margin-top:9px}.station{gap:4px;padding:5px 2px;min-width:0;border-radius:14px;min-height:43px}.station strong{font-size:12px}.station svg{width:25px;height:25px}.play{display:block;padding:5px;border-radius:23px}.art{border-radius:17px;min-height:0;height:clamp(148px,27vh,210px)}.art .hero{width:56%;left:-2%;height:95%}.hero.duo{width:59%;left:-2%}.bubble{left:auto;right:4%;top:48%;transform:translateY(-50%);width:45%;max-width:none;min-width:0;border-radius:19px;padding:12px 7px}.bubble:after{bottom:28%;left:-13px;transform:rotate(-42deg)}.bubble strong,.bubble button{font-size:21px;line-height:1.13}.bubble small{font-size:13px}.label{left:1%;right:45%;bottom:4px;gap:6px}.label span{font-size:12px;padding:3px 8px}.task{padding:13px 8px 10px}.bar{font-size:12px;margin-bottom:9px}.line{height:9px}.task>p{font-size:14px;margin-top:3px}.zone{margin:11px 0 13px;gap:10px}.key,.slot{border-radius:14px;font-size:19px;min-height:54px}.choices .key{min-height:67px;padding-top:16px}.choices,.rack{gap:7px}.info{font-size:14px;padding:8px;min-height:48px;line-height:1.27}.footer{margin-top:10px;gap:6px}.footer .mini{font-size:13px;min-height:41px;padding:5px 8px}.footer .icon{width:18px;height:18px}.next{font-size:16px;min-height:42px;padding:8px 11px}.guide{padding:13px 7px 0;font-size:12px}.guide p{max-width:70%}.guide button{font-size:12px}.pairgrid .key{min-height:42px;font-size:18px}.pairgrid div:last-child .key{font-size:16px}.signals .key{font-size:17px;min-height:62px}.signals strong{font-size:25px}.sub{font-size:14px}.rack .key{min-height:51px}}
+@media(max-width:980px){.shell{padding:0 14px 20px}.task{padding:16px}.station{padding:8px 10px;min-height:57px}.station svg{width:31px;height:31px}.station strong{font-size:14px}.steps{gap:7px}.row{margin:16px 0}.play{grid-template-columns:42% 58%}.footer .mini{padding:7px 8px}.pairgrid{gap:10px}.smallcaps{letter-spacing:.07em}}
+@media(max-width:840px){.row{display:block}.row>div:first-child{display:flex;align-items:baseline;gap:10px}.row h1{order:-1}.smallcaps{font-size:11px}.steps{margin-top:11px;justify-content:stretch}.station{flex:1;justify-content:center;min-height:47px;padding:6px}.station small{display:none}.play{grid-template-columns:40% 60%}.footer .mini{font-size:14px}.next{padding:9px 14px}}
+@media(max-width:670px){.shell{padding:0 9px 16px}header{height:57px;gap:7px}.brand{gap:5px;font-size:16px;letter-spacing:-.5px}.brand svg{width:32px;height:32px}.brand b{display:block}.map,.iconButton,.mini,.counter{border-radius:12px;min-width:36px;min-height:36px;padding:6px 8px;font-size:14px;gap:4px}.counter{font-size:15px}.counter svg{width:21px;height:21px}.map span{display:none}.row{margin:11px 0 13px}.row h1{font-size:26px}.row .smallcaps{display:none}.steps{gap:6px;margin-top:9px}.station{gap:4px;padding:5px 2px;min-width:0;border-radius:14px;min-height:43px}.station strong{font-size:12px}.station svg{width:25px;height:25px}.play{display:block;padding:5px;border-radius:23px}.art{border-radius:17px;min-height:0;height:clamp(148px,27vh,210px)}.task{padding:13px 8px 10px}.bar{font-size:12px;margin-bottom:9px}.line{height:9px}.task>p{font-size:14px;margin-top:3px}.zone{margin:11px 0 13px;gap:10px}.key,.slot{border-radius:14px;font-size:19px;min-height:54px}.choices .key{min-height:67px;padding-top:16px}.choices,.rack{gap:7px}.info{font-size:14px;padding:8px;min-height:48px;line-height:1.27}.footer{margin-top:10px;gap:6px}.footer .mini{font-size:13px;min-height:41px;padding:5px 8px}.footer .icon{width:18px;height:18px}.next{font-size:16px;min-height:42px;padding:8px 11px}.guide{padding:13px 7px 0;font-size:12px}.guide p{max-width:70%}.guide button{font-size:12px}.pairgrid .key{min-height:42px;font-size:18px}.pairgrid div:last-child .key{font-size:16px}.signals .key{font-size:17px;min-height:62px}.sub{font-size:14px}.rack .key{min-height:51px}}
 @media(max-width:380px){.station{flex-direction:column}.station svg{width:23px;height:23px}.row h1{font-size:23px}.task h2{font-size:19px}.footer .mini{font-size:12px;padding:5px}.key,.slot{font-size:17px}.next{font-size:15px;padding:7px}.guide p{max-width:65%}.signals .key{flex-direction:column;font-size:16px}}
+.still{display:block;position:relative;overflow:hidden;aspect-ratio:1/1;isolation:isolate;width:100%}
+.still:before{content:"";position:absolute;inset:0;background-image:var(--sheet);background-position:calc(var(--col) * 100% / 3) calc(var(--row) * 100% / 3);background-repeat:no-repeat;background-size:400% 400%;transform:scale(1.075)}
+.fillShot{position:relative;container-type:size;overflow:hidden}
+.fillShot>.still{position:absolute;width:100%;width:max(100cqw,100cqh);top:50%;left:50%;transform:translate(-50%,-50%)}
+.hero{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 20% 30%,#2b6261,transparent 70%),#102e33}
+.hero .fillShot{flex:1}
+.hero .quote{display:flex;align-items:center;justify-content:center;flex-direction:column;padding:17px 10px 22px;text-align:center;line-height:1.15;background:#102e33;color:#fff8e9;gap:6px;position:relative}
+.quote small{font-size:15px;letter-spacing:.015em;color:#ffcd74;font-weight:750}
+.quote strong,.quote button{font-size:clamp(23px,2.4vw,32px);font-weight:850;letter-spacing:-.03em}
+.quote button{max-width:100%;gap:4px}
+.quote button svg{color:#8fe8cd}
+.shell:has(#volume[aria-pressed=false]) .quote button svg{display:none}
+.crew{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;flex:1;min-width:0}
+.profile{flex:1;min-width:0;text-align:center;background:#0f272c;overflow:hidden;border-radius:15px;box-shadow:0 6px 20px #0002,inset 0 0 0 1px #fff3}
+.profile.current{box-shadow:0 0 0 3px #ffcb68,0 6px 20px #0002;background:#ffcb68}
+.profile .name{display:flex;align-items:center;gap:5px;justify-content:center;min-height:42px;font-size:17px;color:#fff7eb;font-weight:850}
+.profile.current .name{color:#11282d}
+.profile.muted .still{filter:saturate(.6)}
+.hero.cheer .still:before{animation:upbeat .52s ease-out}
+@keyframes upbeat{40%{transform:scale(1.13)}}
+.signals .key[data-emotion]{padding:4px;overflow:hidden}
+.signals .key[data-emotion] .still{border-radius:13px;width:min(100%,112px)}
+.key[data-person] .still{width:44px;flex-shrink:0;border-radius:100%}
+@media(min-width:671px) and (max-width:845px){
+ .crew{flex-direction:column;gap:8px;align-items:center;padding:11px}
+ .profile{flex:0 1 auto;width:min(132px,100%)}
+ .profile .name{min-height:32px;font-size:15px}
+ .hero .quote{padding:10px 9px}
+}
+@media(max-width:670px){
+ .hero{flex-direction:row}
+ .hero .quote{width:44%;padding:8px 7px;gap:6px}
+ .quote strong,.quote button{font-size:clamp(18px,5.5vw,23px)}
+ .quote small{font-size:13px}
+ .hero.together .quote{order:1}
+ .crew{padding:8px;gap:6px}
+ .profile{max-width:clamp(94px,calc(27vh - 48px),162px)}
+ .profile .name{font-size:14px;min-height:32px}
+ .profile .name .icon{width:16px;height:16px}
+ .profile.current{box-shadow:0 0 0 2px #ffcb68}
+ .signals .key[data-emotion] .still{width:min(100%,85px)}
+ .key[data-person] .still{width:36px}
+}
+@media(max-width:380px){.hero .quote{width:42%}.profile .name{font-size:13px}.key[data-person] .still{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -129,25 +159,6 @@ dialog div{display:flex;gap:12px;justify-content:flex-end}
 <div class="row"><div><div class="smallcaps">Урок 1 • I am / You are</div><h1>Лагерь Лёвы</h1></div><nav class="steps" aria-label="Игры" id="games"></nav></div>
 <main class="play">
 <div class="art">
-<svg class="land" viewBox="0 0 510 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#75d9ef"/><stop offset=".68" stop-color="#f8efbb"/></linearGradient>
-<linearGradient id="ground" x2="0" y2="1"><stop stop-color="#ffdc72"/><stop offset="1" stop-color="#f79944"/></linearGradient>
-<g id="tree"><path d="M0 0Q15-56 7-114M9-56L-35-96M8-76L42-103" fill="none" stroke="#97532b" stroke-width="10" stroke-linecap="round"/><path d="M-91-87Q-97-112-62-117Q-52-145-15-137Q12-163 46-137Q90-137 88-111Q120-106 106-85Q40-73-91-87" fill="#147a63"/><path d="M-90-98Q-86-115-62-117Q-52-145-15-137Q12-163 46-137Q90-137 88-111Q53-104 27-117Q0-101-28-109Q-51-94-90-98" fill="#47af69"/></g>
-<g id="leaves"><path d="M0 0Q-43-69-24-87Q-7-90 0-19Q6-113 26-119Q50-95 13-27Q61-97 81-75Q93-55 22-12Q77-35 87-15Q86 4 0 0" fill="#117c65"/><path d="M0 0Q1-80 20-84Q39-80 9-16Q53-73 63-49Q65-30 20-7Q66-30 71-9Q60 8 0 0" fill="#65b34f"/></g>
-</defs>
-<path fill="url(#sky)" d="M0 0H510V500H0Z"/>
-<circle cx="414" cy="96" r="63" fill="#fff6a2" opacity=".34"/><circle cx="414" cy="96" r="45" fill="#fff5a2"/>
-<g class="clouds" fill="#fffcf0"><path d="M-30 104Q-35 87-5 85Q16 45 45 73Q76 59 82 92Q123 88 122 104Z"/><path d="M299 171Q296 152 329 155Q345 124 369 146Q392 134 408 157Q433 155 431 171Z"/></g>
-<path d="M0 225L109 135L190 218L270 122L353 209L410 170L510 230V340H0" fill="#89c29c"/><path d="M0 239Q109 171 216 242Q402 176 510 250V368H0" fill="#5caf76"/>
-<path d="M0 273Q216 231 510 281V500H0" fill="url(#ground)"/>
-<use href="#tree" transform="translate(48 286) scale(1.1)"/><use href="#tree" transform="translate(334 262) scale(.5)"/><use href="#tree" transform="translate(494 269) scale(.74)"/>
-<path d="M175 354Q379 294 510 350M0 401Q65 361 195 373" stroke="#f1a448" stroke-width="12" fill="none" stroke-linecap="round"/>
-<g transform="translate(320 207)"><path d="M-19 118L52-3L130 6L209 130Z" fill="#f07733"/><path d="M-22 118L52-3L124 125Z" fill="#fff1ba"/><path d="M3 117L52 22L92 123Z" fill="#84512e"/><path d="M0 118L52 22L34 97Z" fill="#fdbd50"/><path d="M34-19L63 19M75-22L50 9" stroke="#6b492d" stroke-width="7" stroke-linecap="round"/><path d="M66-7L85-51L121-27L76-27" fill="#ef4942"/><path d="M65-7L85-51" stroke="#6b492d" stroke-width="4"/><path d="M76 25L144 28L179 87L118 82" fill="#ff9940"/></g>
-<path d="M-20 1Q260 99 530 0" fill="none" stroke="#624e30" stroke-width="3"/><g fill="#ff7054"><path d="M22 15L54 24L28 50ZM184 46L218 49L197 79ZM362 42L397 36L385 69Z"/></g><path d="M75 29L106 36L85 64ZM238 50H270L253 81ZM418 29L449 21L441 58Z" fill="#ffca39"/><path d="M129 40L161 45L140 73ZM298 48L332 45L317 77ZM467 16L497 6L492 41Z" fill="#148775"/>
-<use href="#leaves" transform="translate(3 380) scale(.8)"/><use href="#leaves" transform="translate(501 444) scale(-1.3 1.2)"/><use href="#leaves" transform="translate(0 532) scale(1.4)"/>
-<g fill="#c67932"><ellipse cx="94" cy="421" rx="18" ry="4"/><ellipse cx="146" cy="378" rx="11" ry="3"/><ellipse cx="443" cy="472" rx="23" ry="5"/></g>
-</svg>
 <div id="puppets"></div>
 </div>
 <section class="task" id="task" aria-label="Игровая площадка"></section>
@@ -164,41 +175,29 @@ const paths={map:'M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21ZM9 3V19M15 5V21',on:'M3 
 const ic=k=>svg('<path d="'+paths[k]+'" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>',22,'0 0 24 24','icon');
 const badges=['<path d="M5 10Q5 3 12 3H28Q35 3 35 10V21Q35 28 28 28H20L11 36V28Q5 28 5 21Z" fill="#ec6440"/><path d="M12 14H12.1M20 14H20.1M28 14H28.1M15 20Q20 25 25 20" fill="none" stroke="#fff9de" stroke-width="3.5"/>','<rect x="2" y="9" width="20" height="28" rx="5" transform="rotate(-12 12 23)" fill="#289f90"/><rect x="16" y="3" width="21" height="30" rx="5" transform="rotate(10 27 18)" fill="#ff8864"/><path d="M26 11L31 17L25 24L21 16Z" fill="#fff8d3"/>','<path d="M9 35V9H31V35M14 9V4H26V9" fill="#ff8661"/><rect x="4" y="9" width="32" height="28" rx="8" fill="#399fea"/><rect x="10" y="21" width="20" height="11" rx="3" fill="#a3e6fb"/><path d="M12 14H28" stroke="#ffe88d"/>','<path d="M11 15V2" /><rect x="6" y="10" width="27" height="28" rx="5" fill="#7c71d9"/><rect x="11" y="15" width="17" height="8" rx="2" fill="#c4f6df"/><path d="M12 29H18M12 33H18"/><circle cx="26" cy="30" r="3" fill="#ffbf3a"/>'];
 function badge(i){return svg('<g stroke="#203749" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">'+badges[i]+'</g>',40,'0 0 40 40')}
-function expression(m){
-const t=m==='tired',s=m==='sad';
-return [-1,1].map(f=>'<g transform="translate('+(f*39)+' 117) scale('+f+' 1)"><ellipse cy="23" cx="16" rx="14" ry="7" fill="#ff8961" opacity=".8"/>'+
-(t?'<path d="M-14 3Q0 15 14 2" stroke="#432e2b" stroke-width="6" fill="none" stroke-linecap="round"/>':
-'<ellipse rx="11" ry="15" fill="#352a2a"/><circle cx="-3" cy="-6" r="4" fill="white"/><circle cx="4" cy="6" r="2" fill="#ffddaa"/>')+
-'<path d="'+(s?'M-10-28Q-4-19 10-18':t?'M-12-12Q0-17 10-12':'M-12-21Q0-30 11-22')+'" stroke="#8c4621" stroke-width="5.6" fill="none" stroke-linecap="round"/>'+
-(s&&f===1?'<path d="M9 10Q-4 30 9 31Q25 30 9 10" fill="#42baff" stroke="#fff9de" stroke-width="2"/>':'')+'</g>').join('');
+function still(sheet,cell){
+ return '<span class="still" aria-hidden="true" style="--sheet:url(../bank/'+sheet+'.webp);--col:'+(cell%4)+';--row:'+Math.floor(cell/4)+'"></span>'
 }
-function mouth(m){return m==='listen'?'<ellipse cy="166" rx="8" ry="8" fill="#6c3423"/>':m==='sad'?'<path d="M-15 169Q0 151 15 169" fill="none" stroke="#582719" stroke-width="6" stroke-linecap="round"/>':m==='tired'?'<ellipse cy="165" rx="11" ry="13" fill="#793324"/><ellipse cy="172" rx="7" ry="4" fill="#ff8674"/>':'<path d="M-23 156Q0 166 23 156Q21 181 0 181Q-19 181-23 156Z" fill="#582719"/><path d="M-15 173Q0 163 15 173Q0 186-15 173" fill="#ff8067"/>'}
-function leo(m,wave){
-const petals=Array.from({length:16},(_,i)=>'<ellipse cx="0" cy="-95" rx="38" ry="41" transform="rotate('+(i*22.5)+')" fill="'+(i>4&&i<12?'#c95421':'#e97522')+'"/>').join('');
-return '<g transform="translate(0 3)"><path d="M-88 330Q-100 204 0 191Q100 206 88 330" fill="#ec9126"/><ellipse cy="306" rx="55" ry="67" fill="#ffe3a2"/>'+
-'<g transform="translate(0 124) scale(.96 .9)">'+petals+'<circle r="110" fill="#d8611f"/><path d="M-122-63Q-104-123-34-122Q-73-102-76-65" fill="#fa982c"/></g>'+
-[-1,1].map(x=>'<g transform="translate('+(x*78)+' 57)"><circle r="30" fill="#ffbd37"/><circle r="18" fill="#b94d25"/><circle cy="4" r="13" fill="#ff986b"/></g>').join('')+
-'<path d="M-85 100Q-89 38-18 37L-30 19Q-7 18 2 32Q18 14 39 22L24 40Q90 50 85 105C112 168 48 216 0 206C-68 218-110 142-85 100Z" fill="#ffbd38"/>'+
-'<path d="M-80 95Q-71 53-18 48L-28 37Q-48 38-65 52Q-82 68-80 95" fill="#ffdc71"/>'+
-'<path d="M-52 144Q-53 121-25 128Q0 136 25 128Q53 121 52 144Q59 193 0 192Q-59 193-52 144" fill="#ffedbc"/>'+
-expression(m)+mouth(m)+'<path d="M-15 132C-18 124 18 124 15 132Q6 146 0 145Q-7 146-15 132Z" fill="#59321e"/><ellipse cy="129" cx="-5" rx="5" ry="2" fill="#b46741"/>'+
-'<g fill="#b27432"><circle cx="-34" cy="144" r="2.1"/><circle cx="-28" cy="149" r="2"/><circle cx="-32" cy="153" r="2"/><circle cx="34" cy="144" r="2.1"/><circle cx="28" cy="149" r="2"/><circle cx="32" cy="153" r="2"/></g>'+
-'<path d="M-68 212Q0 243 68 212L53 250L-1 276L-52 248Z" fill="#117d76"/><path d="M-62 219Q0 247 62 219L-3 259Z" fill="#19b69e"/><circle cy="245" r="14" fill="#ffec91" stroke="#9e6124" stroke-width="3"/><path d="M0 235L7 248L-7 248Z" fill="#c15f29"/>'+
-(wave?'<g transform="rotate(-15 -95 245)"><path d="M-58 293Q-122 302-126 199" fill="none" stroke="#ffae30" stroke-width="38" stroke-linecap="round"/><g transform="translate(-125 194)"><circle r="30" fill="#ffbf40"/><circle cx="-23" cy="-8" r="13" fill="#ffbf40"/><circle cx="-10" cy="-26" r="14" fill="#ffbf40"/><circle cx="12" cy="-26" r="14" fill="#ffbf40"/><circle cx="27" cy="-9" r="13" fill="#ffbf40"/><g fill="#b35432"><ellipse cy="4" rx="13" ry="11"/><circle cx="-22" cy="-8" r="6"/><circle cx="-9" cy="-23" r="6"/><circle cx="11" cy="-23" r="6"/><circle cx="25" cy="-8" r="6"/></g></g><path d="M-146 132L-158 119M-114 128L-106 108" stroke="#fff4c4" stroke-width="8" stroke-linecap="round"/></g>':
-'<ellipse cx="-72" cy="293" rx="34" ry="24" fill="#ffbe3c"/>')+'<ellipse cx="72" cy="293" rx="34" ry="24" fill="#ffbe3c"/>'+
-(m==='tired'?'<text x="77" y="46" font-size="31" font-weight="900" fill="#245580" stroke="#fff8d7" stroke-width="1" transform="rotate(-10)">Z z</text>':'')+'</g>';
+const moodNames=['happy','sad','tired'];
+function portrait(person,mood=''){
+ if(!moodNames.includes(mood))return still(1,person==='Leo'?0:3);
+ return still(person==='Leo'?1:5,moodNames.indexOf(mood))
 }
-function mia(m){
-return '<path d="M-83 326Q-102 210 0 205Q102 210 83 326" fill="#ef6947"/><path d="M-62 317L-74 248L-42 224L-30 317M62 317L74 248L42 224L30 317" fill="#168979"/><circle cy="56" cx="-73" r="46" fill="#583126"/><circle cy="56" cx="73" r="46" fill="#583126"/><circle cy="117" r="103" fill="#6a3826"/><g fill="#dc8952"><circle cx="-90" cy="130" r="17"/><circle cx="90" cy="130" r="17"/></g><ellipse cy="124" rx="89" ry="90" fill="#eda569"/><path d="M-91 128Q-70 113-62 71Q-30 104 17 89L1 70Q41 98 68 86Q69 112 90 125Q109 8 0 21Q-104 13-91 128" fill="#643325"/>'+expression(m)+mouth(m)+'<path d="M-8 140Q-6 148 6 143" stroke="#b3613c" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M-94 70L-80 15Q-8-28 80 14L94 70" fill="#ffcb56"/><ellipse cy="67" rx="114" ry="19" fill="#ffdf84"/><path d="M-87 46Q0 20 87 46L90 55Q0 39-90 55Z" fill="#e67641"/><path d="M-55 217L0 240L55 217L0 284Z" fill="#ffca41"/>';
+function art(top,word,emotion='happy',mode='leo',speaker='',audio=''){
+ const quote='<div class="quote"><small>'+top+'</small>'+(audio?'<button data-voice="'+audio+'">'+word+ic('on')+'</button>':'<strong>'+word+'</strong>')+'</div>';
+ if(mode==='leo'){
+  $('puppets').innerHTML='<div class="hero"><div class="fillShot" role="img" aria-label="'+top+'">'+portrait('Leo',emotion)+'</div>'+quote+'</div>';
+  return
+ }
+ const profiles=['Leo','Mia'].map(person=>{
+  const active=mode===person&&emotion!=='listen',talks=speaker===person;
+  return '<div class="profile '+(active?'current':emotion==='listen'?'muted':'')+'">'+portrait(person,active?emotion:'')+'<span class="name">'+(talks?ic('talk'):'')+(person==='Leo'?'Лёва':'Мия')+'</span></div>'
+ }).join('');
+ $('puppets').innerHTML='<div class="hero together">'+quote+'<div class="crew">'+profiles+'</div></div>';
 }
-function art(top,word,emotion='happy',mode='leo',wave=false,audio=''){
-const duo=mode==='duo'||mode==='Mia'||mode==='Leo', f=mode==='Mia';
-let sprite=duo?'<g transform="translate(123 65) scale(.79)">'+leo(f?emotion==='listen'?'listen':'happy':emotion,!f&&wave)+'</g><g transform="translate(353 76) scale(.75)">'+mia(f?emotion:emotion==='listen'?'listen':'happy')+'</g>':'<g transform="translate(235 0)">'+leo(emotion,wave)+'</g>';
-$('puppets').innerHTML='<div class="bubble"><small>'+top+'</small>'+(audio?'<button data-voice="'+audio+'">'+word+(sound?ic('on'):'')+'</button>':'<strong>'+word+'</strong>')+'</div><svg aria-hidden="true" class="hero '+(duo?'duo':'')+'" viewBox="0 0 470 303" preserveAspectRatio="xMidYMax meet">'+sprite+'</svg>'+(duo?'<div class="label"><span>Лёва</span><span>Мия</span></div>':'');
-}
-const vocab=['Hello','I','you','happy','sad','tired'], ru=['Привет!','я','ты','радостный','грустный','уставший'], faces=['😊','😢','🥱'];
+const vocab=['Hello','I','you','happy','sad','tired'], ru=['Привет!','я','ты','радостный','грустный','уставший'];
 const prompts=[
-[0,'Лёва машет лапой','Привет!'],[3,'Лёва улыбается','Я рад!'],[4,'У Лёвы слезинка','Мне грустно'],[5,'Лёва зевает','Я устал'],[1,'Лёва говорит о себе','Я'],[2,'Лёва обращается к Мие','Ты'],[4,'Не нашёл свой мяч','Грустный'],[5,'Весь день в пути','Уставший'],[3,'Нашёл мяч в рюкзаке','Радостный']
+[0,'Лёва здоровается','Привет!'],[3,'Лёва улыбается','Я рад!'],[4,'У Лёвы слезинка','Мне грустно'],[5,'Лёва зевает','Я устал'],[1,'Лёва говорит о себе','Я'],[2,'Лёва обращается к Мие','Ты'],[4,'Не нашёл свой мяч','Грустный'],[5,'Весь день в пути','Уставший'],[3,'Нашёл мяч в рюкзаке','Радостный']
 ];
 const pairs=[
 ['Hello','Привет!'],['I','Я'],['you','Ты'],
@@ -206,7 +205,7 @@ const pairs=[
 ['I am happy','Я рад'],['You are sad','Ты грустишь'],['I am tired','Я устал']
 ];
 const build=[
-['Я рад.','I am happy'],['Ты устал.','You are tired'],['Я грущу.','I am sad'],['Ты Мия.','You are Mia'],['Ты рад.','You are happy'],['Я устал.','I am tired'],['Я Лёва.','I am Leo'],['Ты грустишь.','You are sad']
+['Я рад.','I am happy'],['Ты устала.','You are tired'],['Я грущу.','I am sad'],['Ты Мия.','You are Mia'],['Ты рада.','You are happy'],['Я устал.','I am tired'],['Я Лёва.','I am Leo'],['Ты грустишь.','You are sad']
 ];
 const radio=[['Leo',0,0],['Mia',0,2],['Leo',1,1],['Mia',1,0],['Mia',0,1],['Leo',1,2],['Leo',0,2],['Mia',1,1]];
 const names=['Эхо','Пары','Рюкзак','Рация'],lists=[prompts,pairs,build,radio];
@@ -245,7 +244,7 @@ feedback(guide);
 }
 function playEcho(){
 let [v,label,word]=prompts[q],choices=shuffle(v<3?vocab.slice(0,3):vocab.slice(3));
-art(label,word,v>2?vocab[v]:'happy',v===2?'Leo':'leo',v===0);
+art(label,word,v>2?vocab[v]:'happy',v===2?'duo':'leo',v===2?'Leo':'');
 frame('Поймай слово','Посмотри на Лёву. Как это по-английски?',buttons(choices),'Выбери одно слово и повтори его за Лёвой.',vocab[v],['Так здороваются. Слово начинается на H.','Про себя говорим I.','Собеседнику говорим you.','Улыбнись! Слово начинается на h.','Грустное слово начинается на s.','Зевни. Это слово начинается на t.'][v]);
 }
 function buttons(a){return '<div class="choices">'+a.map((w,i)=>'<button class="key" data-answer="'+w+'" data-key="'+(i+1)+'">'+w+'</button>').join('')+'</div>'}
@@ -267,7 +266,7 @@ if(st.s[k].won.length%3===2){success('Все три пары на месте.',p
 score();q=nextIndex(k);currentVoice=pairs[q][0];$('meter').textContent=(st.s[k].won.length+1)+' из 9';feedback('Пара найдена! Выбери ещё одну.','won');speak(pairs[j][0]);
 }
 function gamePack(){
-const [r,a]=build[q],parts=a.split(' ');let shuffled=shuffle(parts);if(shuffled.join(' ')===a)shuffled.push(shuffled.shift());art('Лёва говорит',r,parts[0]==='I'&&vocab.includes(parts[2])?parts[2]:'happy',parts[0]==='You'?'Leo':'leo');
+const [r,a]=build[q],parts=a.split(' ');let shuffled=shuffle(parts);if(shuffled.join(' ')===a)shuffled.push(shuffled.shift());art('Лёва говорит',r,moodNames.includes(parts[2])?parts[2]:'',parts[0]==='You'?'Mia':'leo','Leo');
 frame('Собери пароль','Нажимай слова по порядку. Сверху получится фраза.','<div class="rack" id="slots"></div><div class="rack">'+shuffled.map(w=>'<button class="key blue" data-card="'+w+'">'+w+'</button>').join('')+'</div>','Сначала реши, Лёва говорит о себе или обращается к другу.',a,'Начни с '+parts.slice(0,2).join(' ')+'. Затем назови имя или настроение.');slots();
 }
 function slots(){
@@ -283,23 +282,23 @@ const bad=holding.findIndex((w,i)=>w!==right.split(' ')[i]);holding=holding.slic
 }
 function radioGame(){
 let [who,other,m]=radio[q],word=vocab[3+m],talk=(other?'You are ':'I am ')+word+'.';
-art('Говорит '+(who==='Leo'?'Лёва':'Мия'),talk,'listen',who,false,talk);
-frame('Прими сообщение','В лагере двое. Кто сейчас так себя чувствует?','<div class="signals two"><button data-person="Leo" class="key">🦁 Лёва</button><button data-person="Mia" class="key">👧 Мия</button></div><div id="feel" class="sub">Сначала выбери героя. Потом покажи его настроение.</div>','I говорит о себе, а You обращается к собеседнику.',talk,'Говорит '+(who==='Leo'?'Лёва':'Мия')+'. '+(other?'You означает ты. Выбери другого героя.':'I означает я. Выбери того, кто говорит.'));
+art('Говорит '+(who==='Leo'?'Лёва':'Мия'),talk,'listen',who,who,talk);
+frame('Прими сообщение','В лагере двое. Кто сейчас так себя чувствует?','<div class="signals two"><button data-person="Leo" class="key">'+portrait('Leo')+'Лёва</button><button data-person="Mia" class="key">'+portrait('Mia')+'Мия</button></div><div id="feel" class="sub">Сначала выбери героя. Потом покажи его настроение.</div>','I говорит о себе, а You обращается к собеседнику.',talk,'Говорит '+(who==='Leo'?'Лёва':'Мия')+'. '+(other?'You означает ты. Выбери другого героя.':'I означает я. Выбери того, кто говорит.'));
 }
 function radioClick(b){
 const [who,other,m]=radio[q],person=other?(who==='Leo'?'Mia':'Leo'):who;
 if(b.dataset.person){
 if(b.dataset.person!==person){wrong(tip,b);return}
 partial=person;document.querySelectorAll('[data-person]').forEach(v=>{v.disabled=true;v.classList.remove('bad')});b.classList.add('good');
-$('feel').innerHTML='<div class="signals">'+shuffle([0,1,2]).map(i=>'<button class="key" data-emotion="'+i+'" aria-label="'+ru[i+3]+'"><strong>'+faces[i]+'</strong></button>').join('')+'</div>';
-tip=vocab[3+m]+' = '+ru[3+m]+'.';feedback('Герой найден. Какое у него настроение?');return}
+$('feel').innerHTML='<div class="signals">'+shuffle([0,1,2]).map(i=>'<button class="key" data-emotion="'+i+'" aria-label="'+(person==='Leo'?ru[i+3]:['радостная','грустная','уставшая'][i])+'">'+portrait(person,moodNames[i])+'</button>').join('')+'</div>';
+tip=vocab[3+m]+' = '+(person==='Leo'?ru[3+m]:['радостная','грустная','уставшая'][m])+'.';feedback('Герой найден. Какое у него настроение?');return}
 if(!partial)return;
 if(+b.dataset.emotion!==m){wrong(tip,b);return}
-b.classList.add('good');art('Говорит '+(who==='Leo'?'Лёва':'Мия'),currentVoice,vocab[m+3],person,false,currentVoice);success('Повтори сообщение. '+currentVoice,currentVoice);
+b.classList.add('good');art('Говорит '+(who==='Leo'?'Лёва':'Мия'),currentVoice,vocab[m+3],person,who,currentVoice);success('Повтори сообщение. '+currentVoice,currentVoice);
 }
 function end(){
 done=true;const all=lists.every((_,i)=>finished(i)),next=lists.findIndex((_,i)=>!finished(i));
-art('Лагерь Лёвы',all?'Ты следопыт!':'Значок твой!','happy','duo',true);
+art('Лагерь Лёвы',all?'Ты следопыт!':'Значок твой!','happy','duo');
 $('task').innerHTML='<div class="zone donebox"><div class="medals">'+names.map((_,i)=>finished(i)?badge(i):'').join('')+'</div><h2>'+(all?'Все '+sum+' звезды твои!':names[k]+' • '+totals[k]+' из '+totals[k])+'</h2><p>'+['Покажи эмоцию. Пусть напарник назовёт её по-английски.','Покажи на себя и скажи, как ты себя чувствуешь.','Скажи, что ты рад, а друг устал. Потом поменяйтесь ролями.','Поздоровайся с Лёвой и представься. Скажи, как вы оба себя чувствуете.'][k]+'</p>'+(all?'<button class="go" data-action="reset">Новая экспедиция '+ic('undo')+'</button>':'<button class="go" data-game="'+next+'">Дальше • '+names[next]+ic('next')+'</button>')+'<button class="mini" data-action="replay">Повторить эту игру</button><a class="map" href="../index.html">'+ic('map')+' К карте</a></div>';
 flurry(30)
 }
@@ -312,7 +311,7 @@ function route(e){
 const b=e.target.closest('button');if(!b||b.disabled)return;
 const d=b.dataset;
 if(d.game!==undefined){k=+d.game;render();return}
-if(b.id==='volume'){sound=!sound;if(!sound&&window.speechSynthesis)window.speechSynthesis.cancel();update();persist();if($('listen'))$('listen').hidden=!sound;document.querySelectorAll('.bubble button svg').forEach(el=>el.style.display=sound?'':'none');return}
+if(b.id==='volume'){sound=!sound;if(!sound&&window.speechSynthesis)window.speechSynthesis.cancel();update();persist();if($('listen'))$('listen').hidden=!sound;return}
 if(b.id==='restart'||d.action==='reset'){$('resetDialog').showModal();return}
 if(b.id==='cancel'){$('resetDialog').close();return}
 if(b.id==='confirm'){$('resetDialog').close();st=empty();k=0;render();return}
