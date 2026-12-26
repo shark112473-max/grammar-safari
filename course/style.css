@@ -161,3 +161,69 @@ dialog h2{padding:0 0 14px}dialog .lexicon{grid-template-columns:1fr 1fr}
 }
 @media(max-width:365px){.brand{font-size:15px}.navlinks{font-size:12px}.sectionBar button{font-size:12px}.memory button{padding:6px 4px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Illustrated lesson covers */
+#gallery,#route{scroll-margin:88px}
+.book{display:grid;grid-template-columns:46% 54%;align-items:center;position:relative;overflow:hidden;border:1px solid var(--border);border-radius:26px;background:linear-gradient(112deg,#20534d,#10373a 49%,#10373a);isolation:isolate}
+.bookCopy{padding:clamp(23px,3vw,40px);padding-right:0;align-self:center;z-index:1}
+.bookCopy h1{font-size:clamp(29px,4vw,51px);max-width:18ch;line-height:1.04;margin:12px 0 16px;letter-spacing:-.043em;overflow-wrap:anywhere;text-wrap:balance}
+.bookCopy p{font-size:clamp(16px,1.42vw,19px);max-width:39ch;color:#ddf0e9;text-wrap:pretty}
+.bookCopy .row{margin-top:22px;gap:12px}
+.book .scene{display:block;width:100%;height:100%;min-height:0;max-height:380px;object-fit:cover;mask-image:linear-gradient(90deg,transparent 0,#000 22%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%)}
+.lessonBook .scene{max-height:350px}
+.lessonBook h1{font-size:clamp(28px,3.8vw,48px)}
+.safariGrid a{display:block;padding:0;position:relative;overflow:hidden}
+.sceneFrame{position:relative;width:100%;overflow:hidden;aspect-ratio:1.68}
+.sceneFrame .scene{display:block;width:100%;height:100%;object-fit:cover}
+.safariGrid small{position:absolute;top:12px;left:12px;color:#ffdf8b;font-size:12px;line-height:1;padding:8px 11px;background:#071e21ed;border-radius:20px;box-shadow:0 2px 6px #0002}
+.sceneCaption{padding:14px 50px 16px 18px;position:relative}
+.sceneCaption h2{margin:0 0 5px}
+.sceneCaption b,.morePractice b{position:absolute;color:var(--gold);right:17px;top:50%;transform:translateY(-50%);font-size:24px}
+.lessonRule .rule{margin-top:var(--gap);display:grid;grid-template-columns:1fr minmax(200px,40%);align-items:center;gap:6px 24px}
+.lessonRule .rule h3{margin:0;color:var(--mint);font-size:18px}
+.lessonRule .rule .sample{grid-row:1/3;grid-column:2/3;border-left:1px solid var(--border);padding-left:22px;justify-content:space-between;margin-top:0}
+.morePractice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin:var(--gap) 0}
+.morePractice a{position:relative;border:1px solid #96e5c751;background:linear-gradient(140deg,#16413b,#143d48);padding:17px 52px 17px 19px;border-radius:18px}
+.morePractice a:last-child{background:linear-gradient(140deg,#323550,#173851);border-color:#afa5fe52}
+.morePractice a:last-child .over{color:#d0ccff}
+.morePractice h3{margin:5px 0 6px;font-size:clamp(18px,1.65vw,22px)}
+.morePractice a>span:not(.over){font-size:15px;color:var(--light)}
+.morePractice a:hover{filter:brightness(1.13)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .sceneFrame .scene{transition:transform .28s ease}.safariGrid a:hover .scene{transform:scale(1.04)}
+}
+@media(min-width:731px) and (max-width:980px){
+ .book{grid-template-columns:48% 52%}.bookCopy .row a{font-size:14px;padding:8px 10px}.bookCopy h1{font-size:clamp(27px,3.8vw,39px)}
+}
+@media(max-width:730px){
+ .book{grid-template-columns:minmax(0,1fr);background:linear-gradient(160deg,#1b4e47,#12373b);border-radius:21px}
+ .book .scene{grid-row:1;mask-image:none;-webkit-mask-image:none;aspect-ratio:2/1;height:auto;max-height:295px}
+ .bookCopy{padding:18px 19px 21px}.bookCopy h1,.lessonBook h1{font-size:clamp(24px,6.8vw,34px);line-height:1.11;margin:7px 0 10px;overflow-wrap:normal}
+ .bookCopy .row{margin-top:16px;gap:8px}.bookCopy .row a{font-size:14px;padding:9px 10px}
+ .bookCopy .over,.morePractice .over{font-size:12px}
+ .morePractice{grid-template-columns:1fr}
+ .lessonRule .rule{display:block}.lessonRule .rule h3{margin-bottom:8px}.lessonRule .rule .sample{padding:0;border:none;margin-top:13px;font-size:16px}
+}
+@media(min-width:530px) and (max-width:730px){
+ .catalog.safariGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sceneCaption{padding:12px 16px}.sceneCaption b{display:none}
+}
+
+.plusWork{display:grid;grid-template-columns:minmax(180px,30%) minmax(0,1fr);align-items:center;gap:clamp(16px,2.4vw,36px);padding:24px 0}
+.plusWork .scene{display:block;width:100%;border-radius:17px}
+.plusWork form,.plusPhrase{text-align:center}
+.plusPhrase{font-size:clamp(20px,2.35vw,30px);line-height:1.55;font-weight:720;letter-spacing:-.02em;margin:0 auto 20px;max-width:38ch;text-wrap:pretty}
+#plusFill,#plusDrop,.plusPhrase mark{display:inline-block;vertical-align:baseline;padding:4px 10px;text-align:center;border-radius:12px;color:#ffdd97;line-height:1.24;letter-spacing:normal}
+#plusDrop{min-width:106px;min-height:44px;background:#08282d;border:2px dashed #ffce71}
+#plusFill{width:clamp(8ch,40%,14ch);font-size:clamp(19px,2vw,25px);background:#102e36;border-color:#94edd5}
+.plusPhrase mark{background:#1b5649;color:var(--mint)}
+.plusRack{gap:9px}
+.plusRack button{font-size:clamp(17px,1.66vw,22px);font-weight:730;background:#255354;cursor:grab}
+.plusRack button:active{cursor:grabbing}
+.plusStory{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
+.plusStory p{margin-top:6px;max-width:74ch;line-height:1.6}
+.plusCreative p{font-size:clamp(18px,2vw,26px);font-weight:600;line-height:1.46;color:var(--cream)}
+@media(max-width:680px){
+ .plusWork{grid-template-columns:minmax(0,1fr);padding:16px 0}
+ .plusWork .scene{width:min(195px,56%);margin:auto}
+ .plusRack button{padding:9px 12px}.plusPhrase{margin-bottom:14px}
+}
