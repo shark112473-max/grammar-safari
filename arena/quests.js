@@ -39,10 +39,11 @@ function computer(s,c){
 }
 function shipView(s,c){
  const p=c.me,enemy=s.fleets[1-p],mine=s.fleets[p],hits=s.shots[p],their=s.shots[1-p],active=s.turn===p;
- const b=s.pick===null?null:words[s.names[s.pick]];
+ const boardWords=p?s.rival:s.names;
+ const b=s.pick===null?null:words[boardWords[s.pick]];
  const button=(i)=>{
    const fired=hits.includes(i),boat=enemy.some(x=>x.includes(i)),hit=fired&&boat;
-   return '<button data-a="aim'+i+'" class="'+(hit?'bull':fired?'wash':i===s.pick?'aimed':'')+'" '+(fired||b||s.done?'disabled':'')+'><small>'+pos(i)+'</small>'+(fired?(hit?'✹':'·'):s.done&&boat?'⚓':words[s.names[i]][0])+'</button>';
+   return '<button data-a="aim'+i+'" class="'+(hit?'bull':fired?'wash':i===s.pick?'aimed':'')+'" '+(fired||b||s.done?'disabled':'')+'><small>'+pos(i)+'</small>'+(fired?(hit?'✹':'·'):s.done&&boat?'⚓':words[boardWords[i]][0])+'</button>';
  };
  const map=all.map(i=>{const fired=their.includes(i),boat=mine.some(b=>b.includes(i)),show=boat&&(!c.shared||s.done);return '<i class="'+(fired&&boat?'bull':fired?'wash':show?'vessel':'')+'">'+(fired?(boat?'✹':'·'):show?'▰':'')+'</i>'}).join('');
  return '<div class="fleet"><div class="seaSide"><div class="seahead"><b>Поле соперника</b><span>Целей осталось • '+(8-s.score[p])+'</span></div><div class="sea">'+all.map(button).join('')+'</div></div><aside class="radar">'+
@@ -51,16 +52,17 @@ function shipView(s,c){
  '<div class="qNote" role="status">'+(s.note||'✹ попадание &nbsp; · промах')+'</div></aside></div>';
 }
 game({id:'fleet',name:'Морской бой',desc:'Выбери цель и переведи слово, чтобы открыть огонь.',art:8,group:'special',make(c){
-return {turn:0,score:[0,0],done:false,fleets:[fleet(c),fleet(c)],shots:[[],[]],pick:null,names:c.shuffle(words.map((_,i)=>i)).slice(0,25),options:[],note:''};
+const fleets=[fleet(c),fleet(c)],deck=c.shuffle(words.map((_,i)=>i));
+ return {turn:0,score:[0,0],done:false,fleets,shots:[[],[]],pick:null,names:deck.slice(0,25),rival:deck.slice(25,50),options:[],note:''};
 },view:shipView,act(s,a,c){
  if(s.done)return;
  if(/^aim\d{1,2}$/.test(a)&&s.pick===null){
  const i=+a.slice(3);if(i>24||s.shots[s.turn].includes(i))return;
- const idx=s.names[i],group=k=>k<32?0:k<43||k>57?1:2;
+ const idx=(s.turn?s.rival:s.names)[i],group=k=>k<32?0:k<43||k>57?1:2;
  s.pick=i;s.options=c.shuffle([idx,...c.shuffle(words.map((_,i)=>i).filter(k=>k!==idx&&group(k)===group(idx))).slice(0,c.difficulty==="easy"?1:c.difficulty==="hard"?3:2)]);s.note='';return
  }
  if(!/^fire[0123]$/.test(a)||s.pick===null||+a[4]>=s.options.length)return;
- const i=s.pick,p=s.turn,idx=s.names[i];
+ const i=s.pick,p=s.turn,idx=(s.turn?s.rival:s.names)[i];
  s.note=(c.duo?(p?'Учитель • ':'Ученик • '):'')+words[idx][0]+' = '+words[idx][1]+'. '+(s.options[+a[4]]===idx?strike(s,p,i):'Выстрел пропущен.');
  s.pick=null;s.options=[];
  if(!c.duo&&!won(s,0))s.note+=computer(s,c);
@@ -87,7 +89,7 @@ const cases=[
  ['Следы','Mia stands between Ben and Leo. Who is in the middle?','Мия стоит между Беном и Лёвой. Кто в середине?','Mia','Ben','Leo','Between означает между.',3],
  ['Следы','The duck is under the chair. Where is the chair?','Утка под стулом. Где стул?','above the duck','under the duck','behind the duck','Стул выше утки. Above означает над.',36],
  ['Следы','The race starts at ten. It lasts two hours. When does it end?','Гонка начинается в десять и идёт два часа. Когда финиш?','at twelve','at eleven','at eight','Ten plus two is twelve.',-1],
- ['Слова','I am a fruit and also a colour.','Я фрукт. Моё имя ещё и цвет.','orange','banana','lemon','Orange означает апельсин и оранжевый цвет.',42],
+ ['Слова','I am a round fruit. My name is also the colour of a carrot.','Я круглый фрукт. Моё название совпадает с цветом моркови.','orange','banana','lemon','Orange означает апельсин и оранжевый цвет.',42],
  ['Слова','Which word sounds like the number two?','Какое слово звучит так же, как число два?','too','ten','tree','Two и too произносятся одинаково.',-1],
  ['Слова','Which word is hiding inside teacher?','Найди слово внутри слова teacher. Буквы идут подряд.','tea','ear','tree','Первые три буквы в teacher складываются в tea.',-1],
  ['Слова','Change the first letter of cat. What can you wear on your head?','Замени первую букву в cat. Что можно надеть на голову?','hat','mat','bat','Cat превращается в hat.',-1],

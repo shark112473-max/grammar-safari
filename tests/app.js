@@ -48,7 +48,8 @@ function directory(){
   if(location.hash)$(location.hash.slice(1))?.scrollIntoView();
 }
 const rows=topic?series(topic)[version-1]:[];
-const storageKey='grammar-safari.tests.v1.'+topic+'.'+version;
+const draftKey=()=>['grammar-safari.tests.v2',topic,version,encodeURIComponent(globalThis.SafariPlayer?.profileKey?.()||'guest')].join('.');
+let storageKey=draftKey();
 const signature=rows.map(x=>[x.q,x.a,x.img]);
 const correct=x=>x.type==='find'?x.img:x.a;
 const itemOptions=x=>x.type==='order'?x.a.split(/\s+/):x.type==='find'?x.imgs:[x.a,...x.d];
@@ -66,22 +67,28 @@ const makeItem=id=>{
   return {id,options,marks:[]};
 };
 let initial=[],items=[],index=0,repeat=false,submitted=false,toastTimer,printMode='',printing=false;
-const gameTitle=()=>title+' · Тест '+version+(repeat?' · Повтор':'');
+const gameTitle=()=>title+' · Тест '+version+(repeat?' · Повтор · '+items.length:'');
 function readQuestion(){
   const item=items[index],row=rows[item.id];
   if(submitted)return fill(row);
-  return isOrder(item)?item.options.join(', '):row.q.replace('___',' blank ');
+  return isOrder(item)?(item.marks.length?answer(item):item.options.join(', ')):row.q.replace('___',' blank ');
 }
+const adjacent=step=>(version-1+step+5)%5+1;
 function turnPage(direction){
+  if(modal.open)return;
   if(submitted){
-    location.assign('?topic='+topic+'&v='+((version-1+direction+5)%5+1));
+    if(repeat&&direction<0)return original();
+    const target=adjacent(direction);
+    if(window.confirm('Открыть вариант '+target+'? Разбор этой попытки закроется.'))location.assign('?topic='+topic+'&v='+target);
   }else if(direction>0&&index===items.length-1)confirmSubmit();
-  else go((index+items.length+direction)%items.length);
+  else if(direction<0&&index===0)globalThis.SafariPlayer?.hint?.('Первое задание. Выбери номер, чтобы перейти к нему.');
+  else go(index+direction);
 }
 function startPlayer(){
-  globalThis.SafariPlayer?.start(gameTitle(),{
+  globalThis.SafariPlayer?.start(gameTitle(),{canSwitchProfile:true,
     prev:()=>turnPage(-1),next:()=>turnPage(1),read:readQuestion,
-    prevLabel:'Назад',nextLabel:'Дальше'
+    prevLabel:'Назад',nextLabel:'Дальше',
+    viewOnly:submitted?{score:score(items),max:items.length}:null
   });
 }
 function begin(){
@@ -89,7 +96,7 @@ function begin(){
   startPlayer();
 }
 function save(){
-  // Store only unfinished choices in this tab, never names or submitted results.
+  // Isolate unfinished attempts within this tab by the current game alias.
   if(repeat||submitted)return;
   try{sessionStorage.setItem(storageKey,JSON.stringify({signature,items,index}))}catch{}
 }
@@ -117,7 +124,7 @@ function retry(){
   display();toTop();
 }
 function original(){
-  items=initial;index=0;repeat=false;submitted=true;results();toTop();
+  items=initial;index=0;repeat=false;submitted=true;startPlayer();results();toTop();
 }
 function toTop(){window.scrollTo(0,0)}
 function toast(text){
@@ -175,6 +182,7 @@ const printBtn=(mode,text)=>btn(mode,icon('print')+text,'quiet');
 function display(focus=''){
   const item=items[index],x=rows[item.id],order=isOrder(item),find=x.type==='find';
   const last=index===items.length-1,done=count(items);
+  globalThis.SafariPlayer?.setNav?.({prevLabel:index===0?'Первое задание':'Назад',nextLabel:last?(repeat?'Завершить повтор':'Сдать тест'):'Дальше'});
   const label=order?'Собери фразу':find?'Найди картинку':x.podium?'Сравни карточки':x.q.includes('___')?'Заполни пропуск':'Выбери ответ';
   app.innerHTML=header()+`<div class="pagehead">
     <div><div class="eyebrow">Вариант ${version}${repeat?' · Повтор ошибок':''}</div><h1>${title}</h1></div>
@@ -224,11 +232,12 @@ function detail(item,forPrint=false){
     </div></div></article>`;
 }
 function results(){
+  globalThis.SafariPlayer?.setNav?.({prevLabel:repeat?'К результату':'Вариант '+adjacent(-1),nextLabel:'Вариант '+adjacent(1)});
   const points=score(items),total=items.length,percent=Math.round(100*points/total),errors=total-points;
   const unfilled=total-count(items);
   const mood=errors===0?'Все ответы верны!':repeat?'Повтор завершён':'Тест завершён';
   const retryBtn=errors?btn('retry',icon('again')+'Повторить ошибки','primary'):'';
-  const more=`<a class="button ${errors?'':'primary'}" href="${href(topic,version%5+1)}">Вариант ${version%5+1} ${icon('next')}</a>`;
+  const more=btn('nextVersion','Вариант '+adjacent(1)+' '+icon('next'),errors?'':'primary');
   app.innerHTML=header()+`<section class="summary">
     <div class="ring" style="--pct:${percent}%"><div><strong>${points}<small> / ${total}</small></strong><span>${percent}%</span></div></div>
     <div><div class="eyebrow">${title} · Вариант ${version}</div><h1>${mood}</h1>
@@ -313,6 +322,7 @@ function handle(action,i){
   }
   if(action==='original'&&repeat)return original();
   if(submitted){
+    if(action==='nextVersion')return turnPage(1);
     if(action==='report')return copyText(report(),'Результат');
     if(action==='reviewPrint')return printPage('reviewPrint');
     if(action==='reviewVoice')return speak(fill(rows[i]));
@@ -350,6 +360,15 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('button[data-act]');
   if(!button||button.disabled)return;
   handle(button.dataset.act,Number(button.dataset.i));
+});
+app.addEventListener('click',e=>{
+  if(submitted&&e.target.closest('a[href]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!window.confirm('Закрыть текущий разбор и перейти в другой раздел?'))e.preventDefault()
+});
+window.addEventListener('safari-profile-change',()=>{
+  if(!topic||draftKey()===storageKey)return;
+  storageKey=draftKey();
+  if(modal.open)modal.close();
+  paper.innerHTML='';resume();display();toTop()
 });
 if(topic){
   document.title=title+' • Вариант '+version+' • Grammar Safari';

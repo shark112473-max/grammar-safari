@@ -160,3 +160,10 @@
  @keyframes wx-message{from{transform:translateY(4px);opacity:.6}to{transform:none;opacity:1}}
 }
 @media(prefers-reduced-motion:reduce){.wx-root .wx-btn,.wx-root .wx-say{transition:none}}
+
+.wx-root .wx-spoken-clue{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:4px;align-items:stretch}
+.wx-root .wx-spoken-clue .wx-btn{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.wx-root .wx-spoken-clue .wx-say{justify-content:center;min-height:42px;width:42px;padding:4px;border-radius:12px}
+.wx-root .wx-spoken-clue:focus-within .wx-say,.wx-root .wx-spoken-clue .wx-focus+.wx-say{color:#093e38;background:#8eead3}
+@media(max-width:470px){.wx-root .wx-spoken-clue{grid-template-columns:minmax(0,1fr) 38px}.wx-root .wx-spoken-clue .wx-say{width:38px;min-height:40px}}
+@media(max-width:360px){.wx-duo .wx-list{grid-template-columns:1fr}}

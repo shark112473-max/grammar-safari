@@ -14,7 +14,7 @@ const words={},groups=[];
 const all=Object.keys(words),short=all.filter(w=>w.length<=5),abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const seq=n=>Array.from({length:n},(_,i)=>i),chars=s=>Array.from(s),unique=s=>[...new Set(s)];
 const take=(c,list,n)=>c.shuffle(list).slice(0,n),ru=w=>words[w].ru,pic=(c,w)=>c.pic(words[w].img);
-const play=(word,label='Слушать')=>'<button type="button" class="wx-say" data-say="'+word.toLowerCase()+'" aria-label="Послушать '+word+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>'+label+'</button>';
+const play=(word,label='Слушать',index=null)=>'<button type="button" class="wx-say" data-say="'+word.toLowerCase()+'" '+(index===null?'':'data-cross-voice="'+index+'" ')+'aria-label="Послушать '+(index===null?word:'слово '+(index+1)+' · '+ru(word))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>'+label+'</button>';
 const btn=(a,html,cl='',off=false,label='')=>'<button type="button" data-a="'+a+'" class="wx-btn '+cl+'"'+(off?' disabled':'')+(label?' aria-label="'+label+'"':'')+'>'+html+'</button>';
 const field=(n,body,cl='')=>'<div class="wx-grid '+cl+'" style="--wx-n:'+n+'">'+body+'</div>';
 const page=(s,help,body)=>'<div class="wx-root"><p class="wx-help">'+help+'</p>'+body+'<div class="wx-msg '+(s.bad?'wx-err':'')+'" role="status">'+(s.msg||'')+'</div></div>';
@@ -45,11 +45,13 @@ function tray(c,w){
 function crossword(c){
  const centres=c.shuffle(short.filter(w=>w.length===5)),pool=short.filter(w=>w.length>=3);
  for(const w of centres){
+  const target=c.practiceWord;
+  if(target&&![0,2,4].some(x=>target.includes(w[x])))continue;
   const used=[w],paths=[];
   for(const x of [0,2,4]){
    const choices=pool.filter(t=>!used.includes(t)&&t.includes(w[x]));
    if(!choices.length)break;
-   const t=take(c,choices,1)[0],y=-t.indexOf(w[x]);
+   const t=target&&choices.includes(target)?target:take(c,choices,1)[0],y=-t.indexOf(w[x]);
    paths.push({x,y,w:t});used.push(t)
   }
   if(paths.length!==3)continue;
@@ -63,7 +65,7 @@ function crossword(c){
    });
    p.bank=tray(c,p.w)
   });
-  return model({paths,cells,len:5*(1+Math.floor(Math.max(...Object.keys(cells).map(Number))/5)),fill:{},selected:0})
+  return model({paths,cells,len:5*(1+Math.floor(Math.max(...Object.keys(cells).map(Number))/5)),fill:{},selected:target?paths.findIndex(p=>p.w===target):0})
  }
 }
 const missing=(s,p)=>p.cells.find(n=>!s.fill[n]);
@@ -74,27 +76,36 @@ mode('crossword','Кроссворд','Открой общие буквы сло
   const labels=s.paths.flatMap((t,j)=>t.cells[0]===n?[j+1]:[]);
   return btn('z'+n,(labels.length?'<sup>'+labels.join('/')+'</sup>':'')+(s.fill[n]||''),'wx-cell '+(next===n?'wx-focus':s.fill[n]?'wx-have':p.cells.includes(n)?'wx-active':''),s.done,'Клетка '+(n+1)+(s.fill[n]?' '+s.fill[n]:''))
  }).join(''),'wx-cross');
- const clues='<div class="wx-list">'+s.paths.map((t,i)=>btn('w'+i,(i+1)+(i?' ↓ ':' → ')+ru(t.w)+(missing(s,t)==null?' ✓':''),i===s.selected?'wx-focus':'',missing(s,t)==null)).join('')+'</div>';
- const side=clues+card(c,p.w,tag('Слово '+(s.selected+1)))+(s.done?'':keys(p.bank)+btn('tip','Открыть подсказку','wx-link'));
- return page(s,'Выбери подсказку. Вставь букву в золотую клетку. На пересечении она подходит сразу двум словам.',duo(board,side))
+ const clues='<div class="wx-list">'+s.paths.map((t,i)=>'<div class="wx-spoken-clue">'+btn('w'+i,(i+1)+(i?' ↓ ':' → ')+ru(t.w)+(missing(s,t)==null?' ✓':''),i===s.selected?'wx-focus':'',missing(s,t)==null)+play(t.w,'',i)+'</div>').join('')+'</div>';
+ const side=clues+card(c,p.w,tag('Слово '+(s.selected+1)+(p.helped?' · с подсказкой':'')))+(s.done?'':keys(p.bank)+btn('tip','Открыть букву · без балла за слово','wx-link'));
+ return page(s,'Нажми на перевод или клетку, чтобы услышать слово. Введи букву в золотую клетку. На пересечении нажми ещё раз для смены слова.',duo(board,side))
 },(s,a,c)=>{
  const z=choose(a,'z',{length:s.len}),w=choose(a,'w',s.paths);
  if(z>=0||w>=0){
   const group=s.paths.map((p,i)=>i).filter(i=>missing(s,s.paths[i])!=null&&(w===i||s.paths[i].cells.includes(z)));
   if(!group.length)return;
-  s.selected=group[(group.indexOf(s.selected)+1)%group.length];note(s,'');return
+  // The first tap on a crossing keeps the selected direction. A second tap switches.
+  s.selected=group.includes(s.selected)&&z>=0&&s.crossTap!==z?s.selected:group[(group.indexOf(s.selected)+1)%group.length];
+  s.crossTap=z>=0?z:null;note(s,'');return
  }
+ s.crossTap=null;
  const p=s.paths[s.selected],pos=missing(s,p);
- if(a==='tip'){note(s,'Нужна буква '+s.cells[pos]+'. Нажми её внизу.');return}
+ if(a==='tip'){
+  p.helped=true;
+  // No bonus if the revealed letter also supplies the last empty cell of another entry.
+  const second=s.paths.find(t=>t!==p&&missing(s,t)===pos&&t.cells.every(k=>k===pos||s.fill[k]));
+  if(second)second.helped=true;
+  note(s,'Нужна буква '+s.cells[pos]+'. '+(second?'За оба слова':'За это слово')+' без балла.');return
+ }
  if(!/^k[A-Z]$/.test(a)||!p.bank.includes(a[1]))return;
  if(a[1]!==s.cells[pos]){fail(s,c,'В этой клетке другая буква. Послушай слово.');return}
  const open=s.paths.filter(t=>missing(s,t)!=null);
  s.fill[pos]=a[1];
  const completed=open.filter(t=>missing(s,t)==null);
  if(!completed.length){note(s,'Верно. Ищи следующую букву.');return}
- win(s,c,completed.map(t=>t.w+' · '+ru(t.w)).join(' / '),completed.length);
+ win(s,c,completed.map(t=>t.w+' · '+ru(t.w)+(t.helped?' · с подсказкой':'')).join(' / '),completed.filter(t=>!t.helped).length);
  const fresh=s.paths.findIndex(t=>missing(s,t)!=null);
- if(fresh<0)finish(s,'Все пересечения совпали! '+s.paths.map(t=>t.w).join(' · '));
+ if(fresh<0)finish(s,'Все пересечения совпали! '+s.paths.map(t=>t.w).join(' · ')+(s.paths.some(t=>t.helped)?'. Без подсказки · '+s.paths.filter(t=>!t.helped).length+' из '+s.paths.length:''));
  else if(missing(s,p)==null)s.selected=fresh
 });
 function balloon(misses){

@@ -68,30 +68,143 @@ function context(seed){
 const number=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 
 let buzzer,endsAt=0;
-function roundTitle(){return config.name+(seriesLength>1?' · '+seriesLength+' раундов':'')+(difficulty==='normal'?'':difficulty==='easy'?' · Разминка':' · Турнир')+(config.topics?.length?' · '+topics[topic]:'')+(endsAt?' · '+((+params.get('seconds')||180)/60)+' мин':'')}
-function shiftGame(n){
- if(online&&!host){toast('Игру переключает учитель.');return}
- if((partNo>1||!state.done&&record.log.length)&&!confirm('Перейти к другой игре? Этот раунд закончится без записи нового результата.'))return;
- const id=ids[(ids.indexOf(gameId)+n+ids.length)%ids.length],t=usable(deck(id),topic);
- if(online){gameId=id;topic=t;restart();history.replaceState(null,'',page(gameId,topic)+room)}
- else navigate(page(id,t,mode)+settings());
+function roundTitle(){return config.name+(mode==='shared'?' · Вдвоём':online?' · Комната':'')+(seriesLength>1?' · Серия '+seriesLength:'')+(difficulty==='normal'?'':difficulty==='easy'?' · Разминка':' · Турнир')+(config.topics?.length?' · '+topics[topic]:'')+(endsAt?' · '+((+params.get('seconds')||180)/60)+' мин':'')}
+const drafts=new Map();
+let activeKey='',savedLocally=true,shownFor=null,storedTime=0,beganAt=0;
+function profileKey(){
+ return 'gs.rounds.v4.'+JSON.stringify([globalThis.SafariPlayer?.profileKey?.()||'guest',gameId,topic,mode,settings()]);
 }
+function duration(){
+ return storedTime+Math.max(0,Date.now()-beganAt)
+}
+function checkpoint(){
+ if(online||!activeKey||!record||!state)return;
+ const remove=state.done&&partNo===seriesLength;
+ if(remove)drafts.delete(activeKey);
+ else drafts.set(activeKey,JSON.stringify({record,partNo,previousPoints,endsAt,timeout:!!state.timeout,elapsed:duration()}));
+ try{
+  if(remove)sessionStorage.removeItem(activeKey);
+  else sessionStorage.setItem(activeKey,drafts.get(activeKey));
+  savedLocally=true;
+ }catch{savedLocally=false}
+}
+const runPractice=!online&&mode==='solo'&&gameId==='crossword'&&params.get('practice')==='run';
+function restore(){
+ // A direct practice link opens fresh without overwriting an unfinished regular crossword.
+ if(runPractice){start();render();return}
+ topic=usable(config,topic);activeKey=profileKey();
+ let raw=drafts.get(activeKey);
+ if(!raw)try{raw=sessionStorage.getItem(activeKey)}catch{}
+ if(raw)try{
+  const d=JSON.parse(raw),r=d.record;
+  const ok=n=>Number.isSafeInteger(n)&&n>=0;
+  if(r.id!==gameId||r.topic!==topic||!ok(r.seed)||!Array.isArray(r.log)||r.log.length>6000||
+   !ok(d.partNo)||!d.partNo||d.partNo>seriesLength||!Array.isArray(d.previousPoints)||d.previousPoints.length!==2||
+   !d.previousPoints.every(ok)||!ok(d.elapsed)||!ok(d.endsAt))throw Error();
+  start(r.seed);partNo=d.partNo;previousPoints=d.previousPoints;endsAt=d.endsAt;storedTime=d.elapsed;
+  for(const a of r.log)if(!act(a))throw Error();
+  if(d.timeout)expired();
+  if(state.done&&partNo===seriesLength)throw Error();
+  render();toast('Продолжаем серию · Раунд '+partNo+' из '+seriesLength);return
+ }catch{toast('Не удалось восстановить партию. Начинаем новую.')}
+ start();render()
+}
+function canLeave(){
+ if(!state||online||state.done&&partNo===seriesLength||partNo===1&&!record.log.length&&!state.done)return true;
+ if(runPractice)return confirm('Выйти из тренировки? По этой ссылке откроется новый кроссворд.');
+ return confirm(savedLocally?'Выйти из серии? В этой вкладке можно вернуться с теми же настройками. Таймер не остановится.':'Выйти из серии? Вкладка не может сохранить результат. Прогресс потеряется.')
+}
+function previous(){
+ if(online){if(host)switchGame();else toast('Игру выбирает учитель.');return}
+ if(canLeave())navigate(page(gameId,topic)+settings())
+}
+function labelAgain(){return online?'Новая партия':seriesLength>1?'Новая серия из '+seriesLength:'Сыграть ещё'}
+function advance(){
+ if(!state?.done||online||partNo>=seriesLength)return;
+ previousPoints=withTotals();partNo++;start(number(),true);render();window.scrollTo?.(0,0)
+}
+function forward(){
+ if(!state)return;
+ if(state.done){
+  if(online&&!host){toast('Новую партию запускает учитель.');return}
+  if(partNo<seriesLength)return advance();
+  restart();window.scrollTo?.(0,0);return
+ }
+ const next=main.querySelector('.stage button[data-a="next"]:not(:disabled)');
+ if(next){next.click();return}
+ if(online&&(waiting||!ready||state.turn!==me)){toast(!ready?'Подключаемся…':'Ждём ход второго игрока.');return}
+ const el=main.querySelector('.stage');
+ el?.scrollIntoView?.({block:'start'});
+ toast(config.desc)
+}
+function expired(){state.timeout=true;state.done=true;state.result='Время вышло.'}
+function resultLine(){
+ const sums=withTotals(),who=ctx.duo?['Ученик','Учитель']:['Ты'];
+ return who.map((label,i)=>{
+  const raw=state.score[i]||0,part=raw*factor;
+  return label+' · за раунд '+(factor!==1?raw+' × '+factor+' = ':'')+part+(seriesLength>1?' · за серию '+sums[i]:'')
+ }).join('<br>')+(ctx.duo?'<br>В личный рейтинг идёт результат ученика.':'')
+}
+window.addEventListener('safari-profile-change',()=>{
+ if(!online&&state)restore()
+});
+document.addEventListener('click',e=>{
+ if(e.defaultPrevented||!state||online||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button>0)return;
+ const a=e.target.closest('a[href]');
+ if(a&&!a.target&&!a.getAttribute('href').startsWith('#')&&!canLeave())e.preventDefault()
+});
 function timeLeft(){
  if(!endsAt||state.done)return;
  const left=Math.max(0,Math.ceil((endsAt-Date.now())/1000)),node=$('seconds');
  if(node)node.textContent='⏱ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
- if(left===0){state.done=true;state.result='Время вышло. Твой результат • '+state.score[0];render()}
+ if(left===0){expired();render()}
 }
 function start(seed=number(),continuing=false){
+ storedTime=continuing?duration():0;beganAt=Date.now();
  if(!continuing){previousPoints=[0,0];partNo=1}
- config=deck(gameId);topic=usable(config,topic);record={id:gameId,topic,seed,log:[]};ctx=context(seed);state=config.make(ctx);title(config.name);
+ config=deck(gameId);topic=usable(config,topic);record={id:gameId,topic,seed,log:[]};ctx=context(seed);
+ if(runPractice&&!continuing)ctx.practiceWord='RUN';
+ state=config.make(ctx);title(config.name);
  if(buzzer)clearInterval(buzzer);endsAt=0;
  const selected=+params.get('seconds'),limit=difficulty==='hard'&&![60,120,180,300,600].includes(selected)?180:selected;
  if(!online&&[60,120,180,300,600].includes(limit)){endsAt=Date.now()+limit*1000;buzzer=setInterval(timeLeft,300)}
  if(!continuing)globalThis.SafariPlayer?.start(roundTitle(),{
- prev:()=>shiftGame(-1),next:()=>shiftGame(1),nextLabel:'Следующая игра',prevLabel:'Предыдущая игра',
- read:()=>main.querySelector('.stage [data-say]')?.dataset.say||main.querySelector('.stage h2,.stage h3,.stage .task')?.innerText||config.desc
+ canSwitchProfile:!online,prev:previous,next:forward,nextLabel:'Как играть',prevLabel:online?'Режим':'К режимам',
+ read:readArena
  });
+}
+// The common speaker reads what the learner sees, never the first button from an old correction.
+let crossReplay=null;
+function readArena(){
+ if(!state)return '';
+ if(gameId==='crossword'){
+  const i=crossReplay?.round===state?crossReplay.i:state.selected;
+  return state.paths[i].w.toLowerCase()
+ }
+ const local=()=>main.querySelector('.stage [data-say]')?.dataset.say;
+ if(state.done)return state.note?.[1]||'Round complete.';
+ if(['penalty','gravity','constellations','lagoon'].includes(gameId)){
+  const r=ctx.bank[ctx.topic][gameId==='lagoon'?state.id:state.deck[state.q]];
+  return state.unlocked?r.q.replace('___',r.a==='∅'?'':r.a):r.q
+ }
+ if(gameId==='express')return state.picked.length?state.picked.map(i=>state.tiles[i]).join(' '):state.tiles.join(', ');
+ if(gameId==='editor')return state.words.join(' ').replace(/ ([.?!,])/g,'$1');
+ if(gameId==='icebridge'&&!state.feedback)return state.rounds[state.n].q[1];
+ if(gameId==='workshop'){
+  const action=main.querySelector('.stage .gg-label span')?.textContent?.match(/[a-z]+(?: [a-z]+)*/i)?.[0];
+  return (action?action+'. ':'')+(state.now[state.i]?'Right now.':'Every day.')
+ }
+ if(gameId==='sort')return (state.list[state.pick]||state.list.filter(w=>!state.loaded.flat().includes(w)).join(', ')).toLowerCase()||'Good job.';
+ if(gameId==='memory')return state.voice?.toLowerCase()||(state.face.length?'Find the matching card.':'Turn over a card.');
+ if(gameId==='sack'&&state.hidden&&!state.feedback)return 'Which gift is missing?';
+ if(gameId==='ladder')return state.path[state.i][0].toLowerCase();
+ if(gameId==='wordsearch')return state.set.filter(w=>!state.found.includes(w)).join(', ').toLowerCase();
+ if(gameId==='podium')return state.clues.join(' ');
+ if(gameId==='streams'){
+  const phrases=Array.from(main.querySelectorAll('.stage .gg-lane [data-say]'),b=>b.dataset.say);
+  return phrases.join(' ')||'Choose a lane.'
+ }
+ return local()||({fleet:'Choose a square.',club:'Spin the wheel.'})[gameId]||'Choose a card.'
 }
 function sufficient(a){
  if(typeof a!=='string'||a.length>95||state.done)return false;
@@ -112,7 +225,7 @@ function importRound(r,force=false){
  return true
 }
 function remember(){
- if(host&&net&&record)try{sessionStorage.setItem('gs.v3.'+net.tag,JSON.stringify(record))}catch{}
+ if(host&&net&&record)try{sessionStorage.setItem('gs.v4.'+net.tag,JSON.stringify(record))}catch{}
 }
 function push(){remember();if(net&&ready)net.send({kind:'round',r:record})}
 function receive(msg){
@@ -163,18 +276,28 @@ function header(){
 function render(){
  if(!state)return;
  if(ctx.shared)ctx.me=state.turn;
- if(state.done){if(buzzer)clearInterval(buzzer);if(!host&&partNo===seriesLength)globalThis.SafariPlayer?.finish(roundTitle(),withTotals()[0],0)}
+ const firstFinish=state.done&&shownFor!==state;
+ if(firstFinish){
+  shownFor=state;if(buzzer)clearInterval(buzzer);
+  if(!host&&partNo===seriesLength)globalThis.SafariPlayer?.finish(roundTitle(),withTotals()[0],0,Math.round(duration()/1000))
+ }
+ checkpoint();
  const frozen=state.done||online&&(!ready||waiting||me!==state.turn);
  const more=state.done&&partNo<seriesLength;
- const controls=more?'<button data-advance class="primary">Раунд '+(partNo+1)+' →</button>':(!online||host)?'<button data-again class="'+(state.done?'primary':'')+'">'+(state.done?'Ещё раунд':'Начать заново')+'</button>':'';
- const result=state.done?'<div class="finish" role="status"><strong>'+esc(state.result||'Раунд завершён!')+'</strong> '+controls+'</div>':'';
- main.innerHTML=header()+roundBar()+(endsAt&&!state.done?'<b id="seconds" style="font-size:1.28rem;color:#ffd782"></b>':'')+result+'<section class="stage" data-game="'+gameId+'">'+config.view(state,ctx)+'</section><footer>'+(!state.done?controls:'')+'<a href="'+page(gameId,topic)+'">Режимы игры</a><a href="./">Выбрать игру</a></footer>';
+ const again=labelAgain();
+ const prompt=more?'Раунд '+(partNo+1)+' из '+seriesLength:online&&!host?'Ждём учителя':again;
+ const controls=more?'<button data-advance class="primary">'+prompt+' →</button>':(!online||host)?'<button data-again class="'+(state.done?'primary':'')+'">'+(state.done?again:'Начать заново')+'</button>':state.done?'<b>Новую партию запускает учитель.</b>':'';
+ const result=state.done?'<div class="finish" role="status" tabindex="-1"><div><strong>'+esc(state.result||'Раунд завершён!')+'</strong><p class="roundTotals">'+resultLine()+'</p></div> '+controls+'</div>':'';
+ main.innerHTML=header()+roundBar()+(endsAt&&!state.done?'<b id="seconds" style="font-size:1.28rem;color:#ffd782"></b>':'')+result+'<section class="stage" data-game="'+gameId+'">'+config.view(state,ctx)+'</section><footer>'+controls+'<a href="'+page(gameId,topic)+settings()+'">Режимы игры</a><a href="./index.html">Выбрать игру</a></footer>';
+ if(firstFinish){const target=main.querySelector('.finish');target?.focus?.({preventScroll:true});target?.scrollIntoView?.({block:'nearest'})}
  if(endsAt&&!state.done)timeLeft();if(gameId==='club'&&state.sector!==lastSector){lastSector=state.sector;main.querySelector('.wheel')?.classList.add('spinning')}
  if(difficulty==='hard')main.querySelectorAll('.stage button[data-a]').forEach(b=>{if((['tip','clue','ru','hint'].includes(b.dataset.a)||gameId==='wordsearch'&&/^h[0-9]+$/.test(b.dataset.a)))b.hidden=true});
  if(frozen)main.querySelectorAll('.stage button[data-a]').forEach(b=>b.disabled=true);
+ const hasNext=main.querySelector('.stage button[data-a="next"]:not(:disabled)');
+ globalThis.SafariPlayer?.setNav?.({nextLabel:state.done?prompt:hasNext?'Дальше':frozen?'Ждём ход':'Как играть'});
 }
 function toast(text){$('toast').hidden=false;$('toast').textContent=text;setTimeout(()=>$('toast').hidden=true,2400)}
-function say(t){if(globalThis.SafariPlayer)return globalThis.SafariPlayer.say(t);if(!window.speechSynthesis){toast('Устройство не поддерживает озвучку.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.81;speechSynthesis.speak(u)}
+function say(t){if(globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(t);if(!window.speechSynthesis){toast('Устройство не поддерживает озвучку.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.81;speechSynthesis.speak(u)}
 function navigate(path){location.assign(path)}
 window.addEventListener('hashchange',()=>{if(location.hash!==room)location.reload()});
 document.addEventListener('click',async e=>{
@@ -182,7 +305,18 @@ document.addEventListener('click',async e=>{
  const d=b.dataset;
  if(d.genre){document.querySelectorAll('[data-genre]').forEach(x=>x.classList.toggle('active',x===b));catalog(d.genre)}
  else if(d.start){const t=usable(config,$('chooseTopic')?.value);navigate(page(gameId,t,d.start==='teacher'?'':d.start)+(d.start==='teacher'?Net.invite():'&difficulty='+$('diff').value+'&rounds='+$('series').value+(+$('timerChoice').value?'&seconds='+$('timerChoice').value:'')))}
- else if('say'in d)say(d.say);
+ else if('crossVoice'in d&&gameId==='crossword'&&state){
+  const i=Number(d.crossVoice),p=state.paths[i];if(!p)return;
+  // Replaying a solved clue must not replace the entry currently being filled.
+  if(!online&&!state.done&&i!==state.selected&&p.cells.some(k=>!state.fill[k])){
+   if(act('w'+i))render()
+  }
+  crossReplay={round:state,i};say(p.w.toLowerCase())
+ }
+ else if('say'in d){
+  if(gameId==='crossword')crossReplay=null;
+  say(d.say)
+ }
  else if('copy'in d){
  const el=$(d.copy);el.select();
  try{await navigator.clipboard.writeText(el.value);$('ack').textContent=(d.copy==='pupil'?'Ссылка ученика':'Ссылка учителя')+' скопирована'}catch{$('ack').textContent='Ссылка выделена. Скопируй её вручную.'}
@@ -191,10 +325,10 @@ document.addEventListener('click',async e=>{
  else if('switch'in d&&host)switchGame();
  else if('connect'in d)net?.reconnect();
  else if('change'in d&&host){gameId=$('roundGame').value;topic=usable(deck(gameId),$('chooseTopic')?.value);$('share').close();restart();history.replaceState(null,'',page(gameId,topic)+room)}
- else if('advance'in d&&state.done&&!online&&partNo<seriesLength){previousPoints=withTotals();partNo++;start(number(),true);render();window.scrollTo?.(0,0)}
+ else if('advance'in d)advance();
  else if('again'in d){
- if(!state.done&&(partNo>1||record.log.length)){$('invite').innerHTML='<h2>Начать заново?</h2><p>Счёт всей серии обнулится.</p><button class="primary" data-reset>Новый раунд</button>';$('share').showModal()}
- else restart()
+ if(!state.done&&(partNo>1||record.log.length)){$('invite').innerHTML='<h2>Начать заново?</h2><p>Счёт всей серии обнулится.</p><button class="primary" data-reset>Сбросить серию</button>';$('share').showModal()}
+ else{restart();window.scrollTo?.(0,0)}
  }
  else if('reset'in d){$('share').close();restart()}
  else if('a'in d&&state&&!state.done){
@@ -202,7 +336,20 @@ document.addEventListener('click',async e=>{
  if(online&&!host){
  if(!net.send({kind:'act',seed:record.seed,i:record.log.length,a:d.a})){net.reconnect();return}
  waiting=true;clearTimeout(pending);pending=setTimeout(()=>{if(waiting)net.send({kind:'sync'})},2400);
- }else if(act(d.a))push();
+ }else if(act(d.a)){
+  if(gameId==='crossword'){
+   crossReplay=null;
+   if(/^[wz]\d+$/.test(d.a)&&!globalThis.SafariPlayer?.isMuted?.()){
+    const z=d.a[0]==='z'?Number(d.a.slice(1)):null;
+    if(z!==null&&!state.paths[state.selected].cells.includes(z)){
+     const i=state.paths.findIndex(p=>p.cells.includes(z));
+     if(i>=0)crossReplay={round:state,i}
+    }
+    say(readArena())
+   }
+  }
+  push()
+ }
  render()
  }
 });
@@ -213,13 +360,13 @@ async function boot(){
  try{
  net=await Net.start(room,receive,status);
  if(host){
- let restored=false;try{const cached=sessionStorage.getItem('gs.v3.'+net.tag);if(cached)restored=importRound(JSON.parse(cached),true)}catch{}
+ let restored=false;try{const cached=sessionStorage.getItem('gs.v4.'+net.tag);if(cached)restored=importRound(JSON.parse(cached),true)}catch{}
  if(!restored)start();remember();render();share()
  }else lobby()
  }catch{main.innerHTML='<h2>Не удалось открыть комнату</h2><p>Проверь, что ссылка скопирована полностью.</p><a class="btn" href="'+page(gameId)+'">Вернуться к игре</a>'}
- }else if(mode==='solo'||mode==='shared'){start();render()}else setup()
+ }else if(mode==='solo'||mode==='shared'){restore()}else setup()
 }
 window.addEventListener('pagehide',()=>net?.close());
-window.addEventListener('pageshow',e=>{if(e.persisted&&online)location.reload()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&state)location.reload()});
 boot();
 })();

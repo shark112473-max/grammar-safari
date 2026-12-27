@@ -164,8 +164,8 @@ dialog p{margin:12px 0}
 }
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="../ux/ui.css?v=392"><script src="../ux/ui.js?v=392"></script></head>
+<body data-zone="legacy" data-screen="index">
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
 <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
@@ -191,7 +191,7 @@ dialog p{margin:12px 0}
 <footer class="road"><span id="sum"></span> • <button id="guide">Как играть?</button></footer>
 </div>
 <dialog id="modal"></dialog>
-<script type="text/javascript" src="../player.js"></script>
+<script src="../ux/voices-core0.js?v=392"></script><script type="text/javascript" src="../player.js?v=392"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -255,6 +255,16 @@ const total=bank.reduce((s,x)=>s+x.length,0);
 const storage='grammarSafari.jeeps.1';
 function clean(){return {v:1,game:0,sound:true,steps:bank.map(b=>({queue:b.map((_,i)=>i),retry:[],solved:[]}))}}
 let S=clean();
+if(globalThis.SafariPlayer?.isMuted){
+ S.sound=!globalThis.SafariPlayer.isMuted();
+ window.addEventListener('safari-sound-change',()=>{
+  const enabled=!globalThis.SafariPlayer.isMuted();
+  if(S.sound===enabled)return;
+  S.sound=enabled;
+  save();menu();if(id!=null)render()
+ })
+}
+
 try{let v=JSON.parse(localStorage.getItem(storage));if(v&&v.v===1&&v.steps.length===4)S=v}catch{}
 function save(){try{localStorage.setItem(storage,JSON.stringify(S))}catch{}}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -442,7 +452,7 @@ document.addEventListener('click',e=>{
 let el=e.target.closest('button');if(!el||el.disabled)return;
 let d=el.dataset;
 if(el.id==='reset'||el.id==='lex'||el.id==='guide')return openDialog(el.id);
-if(el.id==='vol'){S.sound=!S.sound;if(!S.sound)window.speechSynthesis?.cancel();save();menu();if(id!=null)render();return}
+if(el.id==='vol'){S.sound=!S.sound;globalThis.SafariPlayer?.setMuted?.(!S.sound);if(!S.sound)window.speechSynthesis?.cancel();save();menu();if(id!=null)render();return}
 if(d.say!=null){if(S.sound)return speak(d.say);if(!$('modal').open)$('notice').textContent='Звук выключен. Нажми на динамик наверху или прочитай слово вместе с учителем.';return}
 if(d.g!=null)return start(+d.g);
 if(d.act==='close')return $('modal').close();

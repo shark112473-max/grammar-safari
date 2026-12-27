@@ -129,7 +129,12 @@ function build(mode,words,n,initial){
   const cards=k=>mix([w,...others.slice(0,k-1)]);
   if(mode==='thimble'){
    q.cards=cards(2+d);q.phase='study';q.order=range(q.cards.length);
-   q.moves=range(d+1).map(()=>mix(range(q.cards.length)).slice(0,2));
+   q.moves=[];
+   for(let j=0;j<=d;j++){
+    const prev=q.moves[j-1],pair=mix(range(q.cards.length));
+    if(prev&&pair.length>2&&prev.includes(pair[0])&&prev.includes(pair[1]))[pair[1],pair[2]]=[pair[2],pair[1]];
+    q.moves.push(pair.slice(0,2))
+   }
   }
   if(mode==='ice'){q.cards=cards([3,4,6][d]);q.revealed=[];q.cover=mix(range(9))}
   if(mode==='radar'){
@@ -185,7 +190,10 @@ const read=()=>{
  if(!run||run.finished)return '';
  const q=item();
  if(q.done)return q.w.sample||q.w.en;
- if(game==='chain')return q.track.map(pronounce).join('. ');
+ if(game==='chain'){
+  if(q.phase==='study'||q.tip)return q.track.map(pronounce).join('. ');
+  return q.sel.length?q.sel.map(i=>pronounce(q.cards[i])).join('. '):''
+ }
  if(game==='train')return q.cards.map(pronounce).join('. ');
  return pronounce(task()||q.w)
 };
@@ -208,11 +216,11 @@ function gameBoard(q){
   html='<div class="cups" style="--n:'+q.cards.length+'">'+q.cards.map((x,j)=>button('pick:'+j,
    '<span class="cap" style="--tint:'+['#e0525d','#4375db','#138b8d','#975bc6'][j]+'"><i></i></span><b>'+(study?word(x):'?')+'</b>',
    'cup'+(q.tip&&x===w?' guide':q.bad===j?' wrong':''),moving||study,'id="cup'+j+'" style="--shift:'+q.order.indexOf(j)+'" aria-label="'+(study?esc(x.en):'Шапка № '+(q.order.indexOf(j)+1))+'"')).join('')+'</div>'+
-   (study?button('shuffle','Спрятать и перемешать','primary'):moving?'<p role="status">Шапки меняются местами…</p>':button('repeat','Повторить перестановку','subtle small'))
+   (study?button('shuffle','Спрятать и перемешать','primary'):moving?'<p role="status">Шапки меняются местами…</p>':button('repeat','Повторить · максимум '+Math.floor(points/2)+' очк.','subtle small'))
  }
  if(game==='ice'){
   prompt='Что подо льдом?';
-  instruction='Открывай льдинки и читай подсказку. Затем выбери слово.';
+  instruction='Открывай льдинки и читай подсказку. Затем выбери слово.'+(d?' Без снижения баллов можно открыть '+[9,6,3][d]+' из 9.':'');
   const mask=[...w.ru].map((c,i)=>!c.trim()||q.tip||q.revealed.includes(q.cover[i%9])?c:'•').join('');
   html='<div class="split"><div class="stack"><div class="icebox">'+art(w)+pad(3,range(9).map(i=>button('ice:'+i,q.revealed.includes(i)?'':'❄',q.revealed.includes(i)?'clear':'',q.revealed.includes(i),'aria-label="Льдинка '+(i+1)+'"')),'frost')+'</div><b class="secret">'+esc(mask)+'</b></div>'+buttons(q,'en')+'</div>'
  }
@@ -268,7 +276,7 @@ function gameBoard(q){
   const target=task();prompt=esc(target.ru);instruction='Найди слово. Собери полный ряд, столбец или диагональ.';
   html=pad(n,q.cards.map((x,i)=>button('cell:'+i,(q.sel.includes(i)?'✓ ':'')+word(x),q.sel.includes(i)?'lit':q.tip&&x===target?'guide':q.bad===i?'wrong':'',q.sel.includes(i))),'bingo')
  }
- return '<div class="ask"><h2>'+prompt+'</h2>'+say()+'</div><p>'+instruction+'</p><div class="board '+game+'">'+html+'</div>'
+ return '<div class="ask"><h2>'+prompt+'</h2>'+(read()?say():'')+'</div><p>'+instruction+'</p><div class="board '+game+'">'+html+'</div>'
 }
 
 function roundWords(q){
@@ -284,6 +292,7 @@ function solved(q){
 }
 function draw(){
  const q=item(),n=run.questions.length,current=run.at+1;
+ P?.setNav?.({prevLabel:current===1?'Настройки':'Назад',nextLabel:current===n?'Итоги':'Дальше'});
  const footer='<div class="foot">'+button('prev','← Назад','subtle',current===1)+
  (!q.done?button('tip','Подсказка','subtle',q.phase==='move'||q.tip):'')+
  button('next',current===n?'Итоги →':'Дальше →','primary',!q.done)+'</div>';
@@ -321,6 +330,7 @@ function tick(){
 function end(timeup=false){
  if(!run||run.finished)return;
  clearInterval(clock);clearTimeout(wait);stop();run.finished=true;
+ P?.setNav?.({prevLabel:'Настройки',nextLabel:'Следующая игра'});
  if(popup.open)popup.close();
  const n=run.questions.length,missed=run.questions.filter(q=>!q.done||q.error),total=score(),maximum=n*points;
  if(!run.review)P?.finish?.(run.title,total,maximum);
@@ -380,11 +390,14 @@ function play(q,a,i){
  }
  if(game==='thimble'){
   if(a==='shuffle'&&q.phase==='study')swap(q);
-  if(a==='repeat'){q.phase='study';q.order=range(q.cards.length)}
+  if(a==='repeat'){q.phase='study';q.order=range(q.cards.length);q.error=true}
   if(a==='pick'&&q.phase==='guess')q.cards[i]===q.w?success(q):wrong(q,'Под этой шапкой '+q.cards[i].en+'. Попробуй другую.',i)
  }
  if(game==='ice'){
-  if(a==='ice'&&!q.revealed.includes(i))q.revealed.push(i);
+  if(a==='ice'&&!q.revealed.includes(i)){
+   q.revealed.push(i);
+   if(q.revealed.length>[9,6,3][d]){q.error=true;q.feedback='Открыта дополнительная подсказка. Максимум за раунд · '+Math.floor(points/2)+'.'}
+  }
   if(a==='pick')q.cards[i]===q.w?success(q):wrong(q,q.cards[i].en+' значит '+q.cards[i].ru+'. Разбей ещё льдинку.',i)
  }
  if(game==='radar'&&a==='letter'){
@@ -400,23 +413,28 @@ function play(q,a,i){
   if(a==='hide')q.phase='echo';
   if(a==='pick'&&q.phase==='echo'){
    if(q.cards[i]!==q.track[q.sel.length])return wrong(q,'Послушай сигнал ещё раз. Продолжи с того же места.',i);
-   q.sel.push(i);sound(pronounce(q.cards[i]));if(q.sel.length===q.track.length)success(q)
+   q.sel.push(i);q.tip=false;sound(pronounce(q.cards[i]));if(q.sel.length===q.track.length)success(q)
   }
  }
  if(game==='train'){
-  if(a==='wagon'&&!q.sel.includes(i)){q.sel.push(i);sound(pronounce(q.cards[i]))}
+  if(a==='wagon'&&!q.sel.includes(i)){q.sel.push(i);q.tip=false;sound(pronounce(q.cards[i]))}
   if(a==='undo')q.sel.splice(i,1);
   if(a==='check'&&q.sel.length===q.cards.length){
    const bad=q.sel.findIndex((v,j)=>q.cards[v]!==q.sorted[j]);
    if(bad===-1)success(q);
-   else{q.sel=q.sel.slice(0,bad);wrong(q,'Проверь вагон № '+(bad+1)+'. Нужна буква '+q.sorted[bad].en[0].toUpperCase()+'.')}
+   else{
+    const goal=q.sorted[bad].en.toLowerCase(),got=q.cards[q.sel[bad]].en.toLowerCase();
+    let n=0;while(n<goal.length&&goal[n]===got[n])n++;
+    q.sel=q.sel.slice(0,bad);
+    wrong(q,'Проверь вагон № '+(bad+1)+'. '+(n===goal.length?'Короткое слово ставится перед тем, которое начинается с него.':'Сравни слова с позиции '+(n+1)+'. Нужна буква '+goal[n].toUpperCase()+'.'))
+   }
   }
  }
  if(game==='auction'&&a==='stamp'||game==='fuse'&&a==='plug'){
   const w=task(),correct=game==='auction'?i===Number(q.tags[q.step]===w):categories[i]===w.pos;
   if(!correct)return wrong(q,game==='auction'?w.en+' значит '+w.ru+'. Проверь бирку.':w.en+' · '+w.ru+'. '+categoryHint(w.pos),i);
   if(q.step===q.cards.length-1)success(q);
-  else{q.step++;q.feedback='Верно! '+w.en+' · '+w.ru;sound(pronounce(w))}
+  else{q.step++;q.tip=false;q.feedback='Верно! '+w.en+' · '+w.ru;sound(pronounce(w))}
  }
  if(game==='trail'){
   if(a==='walk')travel(q,i);
@@ -435,7 +453,7 @@ function play(q,a,i){
  }
  if(game==='signal'&&a==='cell'&&!q.sel.includes(i)){
   if(i!==q.order[q.step])return wrong(q,q.cards[i].en+' значит '+q.cards[i].ru+'. Ищи другое слово.',i);
-  q.sel.push(i);if(bingo(q))success(q);else{q.step++;sound(pronounce(q.cards[i]))}
+  q.sel.push(i);q.tip=false;if(bingo(q))success(q);else{q.step++;sound(pronounce(q.cards[i]))}
  }
 }
 function categoryHint(pos){return {verb:'Слово обозначает действие.',noun:'Слово называет предмет или явление.',adj:'Слово описывает признак.'}[pos]}
@@ -460,9 +478,8 @@ function act(a,i){
  }
  if(a==='next'){
   if(!q.done){
-   if(game==='train'&&q.sel.length===q.cards.length||game==='code')return act('check');
-   if(game==='trail'&&q.flags.includes(q.pos))return act('land');
-   if(q.phase==='study')return act(game==='thimble'?'shuffle':'hide');
+   if(game==='trail'&&q.flags.includes(q.pos))return announce('Можно идти дальше. Чтобы выбрать этот флаг, нажми Забрать флаг.');
+   if(game==='train'&&q.sel.length===q.cards.length||game==='code')return announce('Проверь свой ответ кнопкой под заданием.');
    return announce('Сначала выполни задание.')
   }
   if(run.at===run.questions.length-1)return end();
@@ -498,4 +515,5 @@ window.addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 configure()
 })();
+
 

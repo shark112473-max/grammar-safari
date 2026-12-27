@@ -147,8 +147,8 @@ dialog div{display:flex;gap:12px;justify-content:flex-end}
 @media(max-width:380px){.hero .quote{width:42%}.profile .name{font-size:13px}.key[data-person] .still{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="../ux/ui.css?v=392"><script src="../ux/ui.js?v=392"></script></head>
+<body data-zone="legacy" data-screen="index">
 <div class="shell">
 <header>
 <div class="brand"><svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="15" fill="#ffb535"/><g fill="#1c3046" transform="rotate(-14 24 24)"><ellipse cx="9.5" cy="21" rx="4" ry="5.3"/><ellipse cx="18" cy="13" rx="4.3" ry="6"/><ellipse cx="29" cy="13" rx="4.3" ry="6"/><ellipse cx="38" cy="21" rx="4" ry="5.3"/><path d="M12 32Q24 10 36 32Q41 43 26 38Q24 37 22 38Q7 42 12 32"/></g></svg><span>Grammar <b>Safari</b></span></div>
@@ -166,7 +166,7 @@ dialog div{display:flex;gap:12px;justify-content:flex-end}
 <div class="guide"><p id="guide"></p><button id="restart"></button></div>
 </div>
 <dialog id="resetDialog"><h2>Начать сначала?</h2><p>Звёзды и ответы в четырёх играх этого лагеря обнулятся.</p><div><button class="mini" id="cancel">Отмена</button><button class="go" id="confirm">Начать</button></div></dialog>
-<script type="text/javascript" src="../player.js"></script>
+<script src="../ux/voices-core0.js?v=392"></script><script type="text/javascript" src="../player.js?v=392"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -215,6 +215,16 @@ const totals=lists.map(l=>l.length), sum=totals.reduce((a,b)=>a+b,0), storageKey
 const empty=()=>({k:0,s:lists.map(()=>({won:[],again:[],retried:[]})),sound:true});
 let st=empty();try{const read=JSON.parse(localStorage.getItem(storageKey));if(read&&read.s.length===4&&lists[read.k]&&read.s.every(u=>['won','again','retried'].every(key=>Array.isArray(u[key]))))st=read}catch(e){}
 let sound=st.sound, k=st.k, q=0, review=false, chosen=null, holding=[], complete=false, tip='', currentVoice='', message='', partial=null, mode='', answered='', done=false;
+if(globalThis.SafariPlayer?.isMuted){
+ sound=!globalThis.SafariPlayer.isMuted();
+ window.addEventListener('safari-sound-change',()=>{
+  const enabled=!globalThis.SafariPlayer.isMuted();
+  if(sound===enabled)return;
+  sound=enabled;
+  update();persist();if($('listen'))$('listen').hidden=!sound||!(answered||currentVoice)
+ })
+}
+
 function persist(){st.k=k;st.sound=sound;try{localStorage.setItem(storageKey,JSON.stringify(st))}catch(e){}}
 function shuffle(a){let b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function speak(str){
@@ -328,7 +338,7 @@ function route(e){
 const b=e.target.closest('button');if(!b||b.disabled)return;
 const d=b.dataset;
 if(d.game!==undefined){k=+d.game;render();return}
-if(b.id==='volume'){sound=!sound;if(!sound&&window.speechSynthesis)window.speechSynthesis.cancel();update();persist();if($('listen'))$('listen').hidden=!sound;return}
+if(b.id==='volume'){sound=!sound;globalThis.SafariPlayer?.setMuted?.(!sound);if(!sound&&window.speechSynthesis)window.speechSynthesis.cancel();update();persist();if($('listen'))$('listen').hidden=!sound||!(answered||currentVoice);return}
 if(b.id==='restart'||d.action==='reset'){$('resetDialog').showModal();return}
 if(b.id==='cancel'){$('resetDialog').close();return}
 if(b.id==='confirm'){$('resetDialog').close();st=empty();k=0;render();return}

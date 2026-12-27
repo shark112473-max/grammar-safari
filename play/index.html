@@ -156,8 +156,8 @@ main{grid-template-columns:1fr;gap:0;padding:6px;border-radius:22px}.scenery{hei
  .top .photo{--edge:46px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head>
-<body>
+</style><link rel="stylesheet" href="../ux/ui.css?v=392"><script src="../ux/ui.js?v=392"></script></head>
+<body data-zone="legacy" data-screen="index">
 <div class="page">
 <header>
 <div class="brand"><svg viewBox="0 0 48 48" width="43" height="43" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="16" fill="#087971" transform="rotate(-6 24 24)"/><g fill="#ffdd70" transform="rotate(-12 24 24)"><ellipse cx="11" cy="21" rx="3.6" ry="5"/><ellipse cx="19" cy="14" rx="4" ry="5"/><ellipse cx="29" cy="14" rx="4" ry="5"/><ellipse cx="37" cy="21" rx="3.6" ry="5"/><path d="M24 20C18 20 9 31 13 36Q15 40 24 37Q33 40 35 36C39 31 30 20 24 20"/></g></svg><span>Grammar <b>Safari</b></span></div>
@@ -175,7 +175,7 @@ main{grid-template-columns:1fr;gap:0;padding:6px;border-radius:22px}.scenery{hei
 <footer><button id="info"></button><div class="hint" id="tip"></div><button id="reset"></button></footer>
 </div>
 <dialog id="dialog"></dialog>
-<script type="text/javascript" src="../player.js"></script>
+<script src="../ux/voices-core0.js?v=392"></script><script type="text/javascript" src="../player.js?v=392"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -311,6 +311,16 @@ function restore(){
  return fresh()
 }
 let data=restore();
+if(globalThis.SafariPlayer?.isMuted){
+ data.sound=!globalThis.SafariPlayer.isMuted();
+ window.addEventListener('safari-sound-change',()=>{
+  const enabled=!globalThis.SafariPlayer.isMuted();
+  if(data.sound===enabled)return;
+  data.sound=enabled;
+  save();soundControl();if(!data.sound&&k===1)showCue()
+ })
+}
+
 function save(){try{localStorage.setItem(routeKey+l,JSON.stringify(data))}catch{}}
 function silence(){try{window.speechSynthesis?.cancel()}catch{}}
 let said='',voiceID=0,unavailable=!('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window);
@@ -364,7 +374,7 @@ function showSuccess(i,str,msg){
  nextButton(finished(k)?'Финиш':'Дальше')
 }
 function goTo(m,n){
- silence();l=m;k=n;data=restore();try{const u=new URL(location.href);u.searchParams.set('lesson',l+1);u.searchParams.set('game',k+1);history.replaceState(null,'',u.href)}catch{}
+ silence();l=m;k=n;data=restore();if(globalThis.SafariPlayer?.isMuted)data.sound=!globalThis.SafariPlayer.isMuted();try{const u=new URL(location.href);u.searchParams.set('lesson',l+1);u.searchParams.set('game',k+1);history.replaceState(null,'',u.href)}catch{}
  begin()
 }
 let playerStage;
@@ -524,7 +534,7 @@ function modal(title,content){
 function lessonMenu(){modal('Выбери урок','<div class="stack">'+labels.map((v,i)=>'<button class="mini" aria-current="'+(l===i)+'" data-lesson="'+i+'">'+frame(postcards[i][0],badge(i))+'<span><b>'+(i+1)+'. '+v+'</b><small>'+grammar[i]+'</small></span></button>').join('')+'</div>')}
 function resetDialog(){modal('Начать этот маршрут заново?','<p>Обнулятся только четыре игры экспресса для урока '+(l+1)+'.</p><div class="flex"><button class="mini" data-close>Отмена</button><button class="action" id="clear">Начать заново</button></div>')}
 function toggle(){
- data.sound=!data.sound;save();soundControl();
+ data.sound=!data.sound;globalThis.SafariPlayer?.setMuted?.(!data.sound);save();soundControl();
  if(!data.sound){++voiceID;silence();if(k===1)showCue()}
  else if(k===1&&!finished(k))speak(said);
 }
@@ -543,7 +553,7 @@ document.addEventListener('click',e=>{
  if(b.id==='replay'){data.stages[k]={won:[],again:[]};save();return begin()}
  if(b.id==='next'&&waiting)return round();
  if(b.id==='hint')return hint();
- if(b.id==='hear'||b.id==='say'){if(!data.sound&&k===1)showCue();return speak(said)}
+ if(b.id==='hear'||b.id==='say'){if(!data.sound&&globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(said);if(!data.sound&&k===1)showCue();return speak(said)}
  if(d.card!=null)return flip(+d.card);
  if(d.recall!=null)return recall(+d.recall);
  if(d.lotto!=null)return lotto(+d.lotto);

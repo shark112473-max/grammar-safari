@@ -25,8 +25,16 @@ function nickname(){
  const n=parseInt(random().slice(0,10),16);
  return animals[n%animals.length]+' '+(1+Math.floor(n/animals.length)%9999)
 }
-let alias=load('alias'),muted=!!load('muted',false),local=!!load('private',false);
+function readAlias(){
+ try{const id=sessionStorage.getItem(key+'profile');if(validAlias(id))return id}catch{}
+ return load('alias')
+}
+function rememberAlias(){
+ try{sessionStorage.setItem(key+'profile',alias)}catch{}
+}
+let alias=readAlias(),muted=!!load('muted',false),local=!!load('private',false);
 if(!validAlias(alias)){alias=nickname();save('alias',alias)}
+rememberAlias();
 const online=()=>!!endpoint&&!local;
 const titleOf=s=>String(s||'Grammar Safari').replace(/[\x00-\x1f\x7f\s]+/g,' ').trim().slice(0,100).trim()||'Grammar Safari';
 const host=document.createElement('safari-player');
@@ -51,10 +59,13 @@ button:hover{filter:brightness(.95)}
 .bar{margin:auto;max-width:1180px;padding:7px clamp(6px,2vw,22px);display:flex;align-items:center;gap:7px}
 button svg{flex:none}
 #next,.go{background:#74efc4;color:#063b3d}
-#prev,#speak,#mute,#profile{background:#ffffff18;color:#f5fdff;box-shadow:0 0 0 1px #ffffff20 inset}
-#prev:hover,#speak:hover,#mute:hover,#profile:hover{background:#ffffff2b}
+#prev,#speak,#slow,#mute,#profile{background:#ffffff18;color:#f5fdff;box-shadow:0 0 0 1px #ffffff20 inset}
+#prev:hover,#speak:hover,#slow:hover,#mute:hover,#profile:hover{background:#ffffff2b}
 #leaders{background:#ffdf80;color:#412d0f}
 #mute{width:40px;padding:0}
+#slow{min-width:40px;padding:6px 9px;font-size:13px;font-variant-numeric:tabular-nums}
+#slow[aria-pressed=true]{background:#74efc4;color:#063b3d}
+#speak[data-speaking=true]{box-shadow:0 0 0 2px #74efc4 inset}
 #mute[aria-pressed=false]{background:#662f37}
 #profile{margin-left:auto;max-width:230px}
 #name,.label{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -98,14 +109,32 @@ tr.me{background:#d7f8ec;color:#11565a}
 @media(max-width:850px){.bar{gap:5px}button{padding:7px 9px}#speak span,#leaders span{display:none}}
 @media(max-width:640px){.label{display:none}.bar{gap:5px;padding:6px 7px}.bar button{padding:7px 9px;min-width:39px}#profile{min-width:0;gap:5px}#prev,#next{flex-grow:.14}#name{font-size:13px}}
 @media(max-width:420px){dialog{padding:14px}table{font-size:12px}th,td{padding:9px 3px}.line button{padding:7px;font-size:13px}.bar{gap:4px;padding:5px}#mark{display:none}.bar button{padding:7px;min-width:38px}#profile{flex:1}#name{font-size:12px}#note,#status{font-size:11.5px}}
+@media(max-width:640px){
+ .bar{display:grid;grid-template-columns:40px 40px 40px minmax(0,1fr) 40px;gap:4px 6px}
+ .bar button{height:auto;min-height:36px;font-size:13px}
+ #prev,#next{grid-row:2;min-width:0;white-space:normal;line-height:1.13}
+ #prev{grid-column:1/3}#next{grid-column:3/6}#slow{padding:3px;font-size:12px}
+ .label{display:block;white-space:normal;overflow:visible}
+ #profile{margin:0;max-width:none}#prev svg,#next svg{width:16px}
+ #prev{padding:4px;gap:2px}#prev .label{font-size:12px}
+ #status:not(:empty){padding:3px 8px 6px}
+}
 @media(max-height:440px){:host{position:relative}.bar{padding-block:3px}}
+#speak[hidden],#slow[hidden]{display:none!important}
+:host{font-family:var(--sf-font,system-ui)}
+.shell{background:linear-gradient(115deg,#0d3338,#125550 73%,#0b3a43);box-shadow:0 2px 9px #0f393326}
+#speak[data-speaking=true]{background:#90f4c9;color:#083e3a;box-shadow:0 0 0 2px #e0ff9870}
+#next{background:#ffcf47;color:#282914;box-shadow:inset 0 -3px 0 #c88630}
+#mute[aria-pressed=false]{background:#ffe5bd;color:#772b1d}
+@media(max-width:640px){.bar:has(#speak[hidden]){grid-template-columns:40px 1fr 1fr 1fr 40px}.bar:has(#speak[hidden]) #profile{grid-column:2/5}}
 </style>
 <div class="shell">
 <div class="bar" role="toolbar" aria-label="Управление игрой">
 <button id="prev">${icon('M20 12H4 M11 5l-7 7 7 7')}<span class="label" id="back"></span></button>
 <button id="next"><span class="label" id="ahead"></span>${icon('M4 12h16 M13 5l7 7-7 7')}</button>
-<button id="speak" title="Послушать по-английски" aria-label="Послушать по-английски">${icon('M4 15v-4a8 8 0 0116 0v4 M4 13h4v7H6a2 2 0 01-2-2z M20 13h-4v7h2a2 2 0 002-2z')}<span>Слушать</span></button>
-<button id="mute"></button>
+<button id="speak" hidden title="Послушать · Alt + L" aria-label="Послушать по-английски" aria-keyshortcuts="Alt+L">${icon('M4 15v-4a8 8 0 0116 0v4 M4 13h4v7H6a2 2 0 01-2-2z M20 13h-4v7h2a2 2 0 002-2z')}<span>Слушать</span></button>
+<button id="slow" hidden aria-keyshortcuts="Alt+Shift+L"></button>
+<button id="mute" aria-keyshortcuts="Alt+M"></button>
 <button id="profile" aria-haspopup="dialog"><span id="mark" aria-hidden="true"></span><span id="name"></span></button>
 <button id="leaders" aria-haspopup="dialog" title="Таблица победителей" aria-label="Таблица победителей">${icon('M7 3h10v6a5 5 0 01-10 0z M7 5H3v2a5 5 0 005 5 M17 5h4v2a5 5 0 01-5 5 M12 14v6 M8 21h8')}<span>Победители</span></button>
 </div>
@@ -143,6 +172,7 @@ tr.me{background:#d7f8ec;color:#11565a}
 </section>
 </dialog>`;
 let current,ctx,feedbackTimer,viewSequence=0,all=false,utterance;
+let slowMode=!!load('slowVoice',false),speechNotice,noticeTimer,voiceWatch;
 const dialog=$('dialog');
 const previousPadding=document.documentElement.style.scrollPaddingTop;
 function measure(){
@@ -158,7 +188,10 @@ function displayUser(){
  labelled('profile','Сменить игровое имя · '+alias);
  $('mute').innerHTML=muted?icon(horn+' M16 9l6 6 M16 15l6-6'):speaker;
  $('mute').setAttribute('aria-pressed',String(!muted));
- labelled('mute',muted?'Включить звук':'Выключить звук');
+ labelled('mute',(muted?'Включить звук':'Выключить звук')+' · Alt + M');
+ $('slow').textContent=slowMode?'0,8×':'1×';
+ $('slow').setAttribute('aria-pressed',String(slowMode));
+ labelled('slow',(slowMode?'Вернуть обычную скорость':'Слушать медленнее')+' · Alt + Shift + L');
  $('note').textContent=online()?'Игровое имя, баллы и время попадут в общий рейтинг и могут прийти учителю по почте.':endpoint?'Результаты только на этом устройстве.':''
 }
 function status(){
@@ -186,30 +219,96 @@ function clickSound(){
  }catch{}
 }
 document.addEventListener('click',e=>{
- if(e.isTrusted&&e.composedPath().some(el=>el.matches?.('button:not(:disabled),[role=button],a[href],input[type=checkbox],input[type=radio]')))clickSound()
+ const path=e.composedPath?.()||[];
+ const pressed=path.find(el=>el.matches?.('button:not(:disabled),[role=button],a[href],input[type=checkbox],input[type=radio]'));
+ if(!pressed)return;
+ // Stop a previous task's recording before a local game changes its question.
+ if(utterance&&pressed!==$('speak')&&pressed!==$('slow'))stop();
+ if(pressed!==$('mute')&&pressed.id!=='mute'&&pressed.id!=='sound'&&e.isTrusted)clickSound()
 },true);
 function stop(){
- try{utterance=null;window.speechSynthesis?.cancel()}catch{}
+ const u=utterance;utterance=null;
+ if(u?.clip){
+  const a=u.clip;a.onended=a.onerror=a.onplaying=null;
+  try{a.pause()}catch{}
+ }
+ clearTimeout(voiceWatch);
+ $('speak').setAttribute('data-speaking','false');
+ try{const synth=window.speechSynthesis;if(u||synth?.speaking||synth?.pending)synth?.cancel()}catch{}
 }
-function say(text,slow=false){
- if(muted){hint('Звук выключен. Нажми на динамик.');return}
+function dismissNotice(){
+ clearTimeout(noticeTimer);speechNotice?.remove();speechNotice=null
+}
+function voiceHint(message,replay){
+ // A dictionary can be open before a game starts or inside a modal over the toolbar.
+ const modal=document.querySelector?.('dialog[open]');
+ if(host.isConnected&&!modal)return hint(message);
+ dismissNotice();
+ const node=document.createElement(replay?'button':'div');
+ speechNotice=node;
+ node.textContent=message;
+ node.style.cssText='position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);z-index:2147483640;padding:12px 18px;font:600 15px/1.35 system-ui;color:#fff;border:0;border-radius:16px;background:#133e56;box-shadow:0 5px 24px #132f5144;max-width:min(90vw,540px);width:max-content;white-space:normal;text-align:center';
+ if(replay){
+  node.type='button';node.style.cursor='pointer';
+  node.onclick=e=>{e.preventDefault();e.stopPropagation();dismissNotice();setMuted(false);replay()}
+ }else node.setAttribute('role','status');
+ (modal||document.body).append(node);
+ noticeTimer=setTimeout(dismissNotice,5400)
+}
+function setMuted(next){
+ const changed=muted!==!!next;
+ muted=!!next;save('muted',muted);
+ dismissNotice();if(muted)stop();else if(changed)clickSound();
+ displayUser();status();
+ if(changed)window.dispatchEvent(new Event('safari-sound-change'))
+}
+function say(text,slow=false,nativeOnly=false){
  if(!text)return;
- const t=String(text).replace(/_+/g,' blank ').replace(/\s+/g,' ').trim().slice(0,1200);
+ const t=String(text).replace(/_+|▢+|□+/g,' blank ').replace(/\s+/g,' ').trim().slice(0,1200);
  if(!t)return;
- const unsupported=()=>hint('Нет голоса для английского языка. Проверь настройки озвучивания браузера.');
+ if(muted){
+  const toolbar=host.isConnected&&!document.querySelector?.('dialog[open]');
+  return voiceHint(toolbar?'Звук выключен. Нажми на динамик или Alt + M.':'Звук выключен. Включить и послушать',()=>say(t,slow))
+ }
+ dismissNotice();
+ const unavailable=()=>voiceHint('Не удалось запустить английский голос. Проверь озвучку браузера или попроси учителя прочитать фразу.');
+ // Start a packaged audio clip on this very click. No fetch or voice discovery first.
+ const key=t.toLowerCase().replace(/[.,?!…]+$/,'').trim();
+ const take=window.SafariClips?.[key];
+ if(!nativeOnly&&typeof take==='string'&&typeof window.Audio==='function'){
+  stop();
+  try{
+   const a=new window.Audio(),u=utterance={text:t,clip:a};
+   const failed=()=>{if(utterance!==u)return;stop();say(t,slow,true)};
+   a.onended=()=>{if(utterance===u)stop()};
+   a.onerror=failed;
+   a.onplaying=()=>{if(utterance===u){clearTimeout(voiceWatch);$('speak').setAttribute('data-speaking','true')}};
+   a.src='data:audio/mpeg;base64,'+take;
+   a.playbackRate=(slow||slowMode)?0.8:1;
+   voiceWatch=setTimeout(()=>{if(utterance===u&&!(a.currentTime>0))failed()},2500);
+   a.play()?.catch(failed);
+   return
+  }catch{stop()}
+ }
  try{
   const s=window.speechSynthesis;
-  if(!s||!window.SpeechSynthesisUtterance)return unsupported();
+  if(!s||!window.SpeechSynthesisUtterance)return unavailable();
   stop();
+  if(s.paused)s.resume?.();
   const u=new SpeechSynthesisUtterance(t);
-  u.lang='en-GB';u.rate=slow?.68:.85;
-  const voices=s.getVoices?.()||[];
-  const v=voices.find(v=>/^en[-_]GB$/i.test(v.lang))||voices.find(v=>/^en[-_]/i.test(v.lang));
+  const voices=s.getVoices?.()||[],english=voices.filter(v=>/^en(?:[-_]|$)/i.test(v.lang));
+  const british=v=>/^en[-_]GB(?:[-_]|$)/i.test(v.lang);
+  const v=english.find(v=>v.localService&&british(v))||english.find(v=>v.localService)||english.find(british)||english[0];
+  u.lang=v?.lang?.replace(/_/g,'-')||'en-GB';u.rate=(slow||slowMode) ? .68 : .85;
   if(v)u.voice=v;
   utterance=u;
-  u.onerror=e=>{if(utterance===u&&!['interrupted','canceled'].includes(e.error))unsupported()};
+  u.onstart=()=>{if(utterance===u){clearTimeout(voiceWatch);$('speak').setAttribute('data-speaking','true')}};
+  const release=()=>{if(utterance!==u)return false;clearTimeout(voiceWatch);utterance=null;$('speak').setAttribute('data-speaking','false');return true};
+  u.onend=release;
+  u.onerror=e=>{if(release()&&!['interrupted','canceled','cancelled'].includes(e.error))unavailable()};
+  voiceWatch=setTimeout(()=>{if(utterance===u&&!s.speaking){stop();unavailable()}},5000);
   s.speak(u)
- }catch{unsupported()}
+ }catch{stop();unavailable()}
 }
 function autoQuestion(){
  const el=document.querySelector('#task [data-voice], .vPlay [data-say], [data-question] [data-voice], .challenge [data-voice]');
@@ -217,14 +316,53 @@ function autoQuestion(){
  const q=document.querySelector('#task [lang=en], .vPlay [lang=en], .question, .prompt, [data-question], main [lang=en]');
  return q?.textContent?.replace(/[^a-zA-Z0-9_’'.,!? -]/g,' ').trim()
 }
-$('speak').onclick=()=>{
- const read=current?.options.read;
- const t=(typeof read==='function'?read():read)||autoQuestion();
- if(t)say(t);else hint('Выбери карточку или открой вопрос, чтобы услышать его.')
+// No command, stale answer, or unrelated fallback in place of a listening task.
+const commands=/^(?:round complete|self check|good job|choose a (?:card|lane|square)|spin the wheel|find the matching card|turn over a card|try to remember the word|build the sentence|choose a word|select a card|choose a pair|find a pair|well done)[. !]*$/i;
+function voiceTarget(){
+ if(!current||current.done)return '';
+ try{
+  const read=current.options?.read;
+  const line=typeof read==='function'?read():read??autoQuestion();
+  const t=typeof line==='string'?line.trim():'';
+  return /[a-z]/i.test(t)&&!commands.test(t)?t:''
+ }catch{return ''}
+}
+function syncVoice(){
+ const hide=!voiceTarget();
+ if($('speak').hidden!==hide){
+  $('speak').hidden=$('slow').hidden=hide;
+  if(host.isConnected)measure()
+ }
+}
+function readCurrent(){
+ const t=voiceTarget();
+ if(t)say(t);else syncVoice()
+}
+if(typeof MutationObserver!=='undefined'){
+ const observer=new MutationObserver(()=>{if(current&&host.isConnected)syncVoice()});
+ observer.observe(document.body||document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-say','data-voice','aria-selected','data-word','hidden','aria-pressed']})
+}
+$('speak').onclick=readCurrent;
+$('mute').onclick=()=>setMuted(!muted);
+$('slow').onclick=()=>{
+ slowMode=!slowMode;save('slowVoice',slowMode);displayUser();
+ const t=utterance?.text;
+ if(!t)hint(slowMode?'Медленнее · нажми Слушать.':'Обычная скорость · нажми Слушать.');
+ else say(t)
 };
-$('mute').onclick=()=>{
- muted=!muted;save('muted',muted);if(muted)stop();else clickSound();displayUser();status()
-};
+window.addEventListener('pagehide',()=>{dismissNotice();stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){dismissNotice();stop()}});
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.isComposing||e.repeat||dialog.open||document.querySelector?.('dialog[open]'))return;
+ if(e.key==='Escape'){if(utterance)stop();dismissNotice();return}
+ if(!host.isConnected||!e.altKey||e.ctrlKey||e.metaKey||!['KeyL','KeyM'].includes(e.code))return;
+ if((e.composedPath?.()||[e.target]).some(a=>a?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/i.test(a?.tagName)))return;
+ if(e.shiftKey&&e.code==='KeyM'||e.code==='KeyL'&&!voiceTarget())return;
+ e.preventDefault();e.stopPropagation();
+ if(e.code==='KeyM')setMuted(!muted);
+ else if(e.shiftKey)$('slow').onclick();
+ else readCurrent()
+},true);
 function move(direction){
  const act=current?.options[direction];
  stop();
@@ -261,8 +399,23 @@ $('settings').onsubmit=e=>{
  e.preventDefault();
  const name=$('animal').value+' '+Number($('number').value);
  if(!validAlias(name))return;
- alias=name;local=!!endpoint&&!$('share').checked;
+ const changed=name!==alias, before=current;
+ if(changed&&before&&!before.done&&!before.options?.canSwitchProfile&&!location.pathname.includes('/course/')){
+  if(!confirm('Сменить игрока и открыть задание сначала? Незавершённая попытка может быть потеряна.'))return
+ }
+ alias=name;rememberAlias();local=!!endpoint&&!$('share').checked;
  save('alias',alias);save('private',local);displayUser();dialog.close();
+ if(changed){
+  stop();
+  window.dispatchEvent(new Event('safari-profile-change'));
+  if(current&&before===current){
+   if(current.done){
+    current.result=null;current.message='';$('shareBar').hidden=true
+   }else if(!before.options?.canSwitchProfile){
+    location.reload();return
+   }
+  }
+ }
  hint(current?.done?'Имя для следующей игры · '+alias:'Ты играешь как '+alias)
 };
 $('close').onclick=()=>dialog.close();
@@ -298,11 +451,12 @@ async function request(game,body){
 }
 function getReport(){
  if(!current)return null;
- const x=current.result||load('report.'+current.game+'.'+alias,null);
+ const x=current.result||!current.options?.viewOnly&&load('report.'+current.game+'.'+alias,null);
  if(!x||!validRow(x)||(!current.result&&x.alias!==alias))return null;
  const text=x.alias+' · '+scoreText(x)+' · '+timeText(x.seconds);
  const rank=getList(current.game).findIndex(z=>z.alias===x.alias)+1;
- const top=rank?'Лучшее место на устройстве · '+rank:'За пределами 50 мест';
+ const best=getList(current.game)[rank-1];
+ const top=best?'Рекорд на устройстве · '+scoreText(best)+' за '+timeText(best.seconds)+' · '+rank+' место':'За пределами 50 мест';
  const message=['🎯 '+current.game,text,top,'[Safari] '+JSON.stringify([current.game,x.alias,x.score,x.max,x.seconds])].join('\n');
  return {text,message}
 }
@@ -380,27 +534,48 @@ $('refresh').onclick=()=>leaderboard(all);
 $('leaders').onclick=()=>{open(false);leaderboard(true)};
 function start(title,options={}){
  const game=titleOf(title);
+ dismissNotice();
  if(dialog.open)dialog.close();
  stop();
  if(!host.isConnected)document.body.prepend(host);
  $('shareBar').hidden=true;$('importFeedback').textContent='';$('paste').value='';$('importPart').open=false;
- current={game,options:options||{},start:Date.now(),run:random(),done:false,message:''};
+ current={game,alias,options:options||{},start:Date.now(),run:random(),done:false,message:''};
  for(const [id,label,span] of [['prev',options?.prevLabel||'Назад','back'],['next',options?.nextLabel||'Дальше','ahead']]){
   $(span).textContent=label;labelled(id,label)
  }
- displayUser();status();measure()
+ if(options?.viewOnly){
+  current.done=true;
+  const row=load('report.'+game+'.'+alias,null);
+  if(row&&validRow(row)&&row.alias===alias&&row.score===options.viewOnly.score&&row.max===options.viewOnly.max){
+   current.result=row;current.message=alias+' · '+scoreText(row)+' · Разбор';$('shareBar').hidden=false
+  }
+ }
+ displayUser();status();syncVoice();measure()
 }
-function finish(title,score,max=0){
+function setNav({prevLabel,nextLabel}={}){
+ if(!current)return;
+ for(const [id,label,span] of [['prev',prevLabel,'back'],['next',nextLabel,'ahead']]){
+  if(typeof label!=='string'||!label.trim()||$(span).textContent===label)continue;
+  $(span).textContent=label;labelled(id,label)
+ }
+ syncVoice();measure()
+}
+function finish(title,score,max=0,activeSeconds=null){
  const game=titleOf(title);
  if(!current)start(game);
  const run=current;
  if(run.game!==game||run.done||!int(score)||!int(max)||(max&&score>max))return;
- run.done=true;
+ run.done=true;syncVoice();
  const elapsed=Math.max(0,Date.now()-run.start);
- const row={alias,score,max,seconds:Math.min(100000,Math.max(1,Math.round(elapsed/1000)))};
+ const alias=run.alias;
+ const duration=Number.isInteger(activeSeconds)&&activeSeconds>=0?activeSeconds:Math.round(elapsed/1000);
+ const row={alias,score,max,seconds:Math.min(100000,Math.max(1,duration))};
  run.result=row;save('report.'+game+'.'+alias,row);$('shareBar').hidden=false;
  const show=(rank,label)=>{
-  run.message=row.alias+' · '+scoreText(row)+' · '+(rank>50?'вне первых 50':rank+' место')+' · '+label;
+  const best=getList(game).find(x=>x.alias===row.alias),different=best&&compare(best,row)<0;
+  const place=rank>50?'вне первых 50':rank+' место';
+  const record=rank>50?place:different?'Рекорд '+scoreText(best)+' за '+timeText(best.seconds)+' · '+place:place;
+  run.message=row.alias+' · Сейчас '+scoreText(row)+' за '+timeText(row.seconds)+' · '+record+' · '+label;
   if(current===run){status();measure()}
  };
  // A restored completed stage can render its finish screen immediately on entry.
@@ -425,8 +600,8 @@ function finish(title,score,max=0){
 }
 function hide(){
  if(dialog.open)dialog.close();
- current=null;stop();clearTimeout(feedbackTimer);host.remove();
+ current=null;stop();dismissNotice();clearTimeout(feedbackTimer);host.remove();
  document.documentElement.style.scrollPaddingTop=previousPadding
 }
-window.SafariPlayer={start,finish,say,hide}
+window.SafariPlayer={start,finish,say,stop,isPlaying:()=>!!utterance,isMuted:()=>muted,setMuted,hide,setNav,profileKey:()=>alias,hint}
 })();

@@ -48,8 +48,8 @@
  .photo .smallAnimal .frame{border-radius:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-</style></head>
-<body>
+</style><link rel="stylesheet" href="../ux/ui.css?v=392"><script src="../ux/ui.js?v=392"></script></head>
+<body data-zone="river" data-screen="index">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#92e2f6"/><stop offset="1" stop-color="#ecffda"/></linearGradient>
@@ -92,7 +92,7 @@
 <footer class="foot"><button class="link" id="words">Словарик</button><button class="link" id="home">К играм</button><button class="link" id="reset">Сначала</button></footer>
 </div>
 <dialog id="dialog" class="modalwrap"></dialog>
-<script type="text/javascript" src="../player.js"></script>
+<script src="../ux/voices-core0.js?v=392"></script><script type="text/javascript" src="../player.js?v=392"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -162,16 +162,33 @@ const prompts=['Бен и Мия плывут со слоном. Подскаж�
 const vocab=[['he','он • Бен'],['she','она • Мия'],['it','оно • здесь животное'],['big','большой'],['small','маленький'],['fast','быстрый'],['I am','я'],['You are','ты'],['happy','радостный'],['sad','грустный'],['tired','уставший']];
 const grammar={He:'Бен - мальчик. Начни с He.',She:'Мия - девочка. Начни с She.',It:'Одно животное на фото. Начни с It.',I:'Говоришь о себе. Начни с I.',You:'Обращаешься к другу. Начни с You.'};
 const cheers=['Так держать!','Слон хлопает ушами!','Лови пять от лягушки!','Верно! Даже мышка улыбнулась.','Ура! Весло на месте.','Отлично! Пузырьки танцуют.'];
-const KEY='grammar.safari.river.v1';
-function fresh(){return {sound:true,route:rounds.map(arr=>({queue:arr.map((_,i)=>i),seen:[],retry:[]}))}}
-let data=fresh();
-try{let saved=JSON.parse(localStorage.getItem(KEY));if(saved?.route?.length===4&&saved.route.every(s=>['seen','queue','retry'].every(k=>Array.isArray(s[k])&&s[k].every(i=>Number.isInteger(i)&&i>=0&&i<10))))data=saved}catch{}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}}
+const profile=()=>String(globalThis.SafariPlayer?.profileKey?.()||'guest');
+const storageKey=()=> 'grammar.safari.river.v2.'+profile();
+function fresh(){return {sound:true,route:rounds.map(arr=>({queue:arr.map((_,i)=>i),seen:[],retry:[],missed:[],draft:null}))}}
+function restore(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey()));
+  if(saved?.route?.length===4&&saved.route.every((s,j)=>
+   ['seen','queue','retry','missed'].every(k=>Array.isArray(s[k])&&s[k].every(i=>Number.isInteger(i)&&i>=0&&i<rounds[j].length)&&new Set(s[k]).size===s[k].length)
+   &&s.queue.length+s.seen.length-s.retry.length===rounds[j].length
+   &&s.retry.every(i=>s.queue.includes(i)&&s.seen.includes(i))))return saved
+ }catch{}
+ return fresh()
+}
+let data=restore();
+function save(){try{localStorage.setItem(storageKey(),JSON.stringify(data))}catch{}}
+function saveDraft(){
+ if(phase!=='quiz'||!task)return;
+ const {id,choices,open,wrong,picked}=task;
+ data.route[stage].draft={id,choices,open,wrong,picked:picked.slice()};save()
+}
 let stage=-1,phase='home',task=null;
 const voices='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 let saying=null;
-function silence(){if(voices){saying=null;window.speechSynthesis.cancel()}}
-function voiceStatus(){ $('sound').innerHTML=icon(data.sound&&voices?'sound':'mute')+'<span id="soundLabel">'+(data.sound&&voices?'Звук':'Без звука')+'</span>';$('sound').setAttribute('aria-pressed',String(data.sound&&voices)) }
+function silence(){if(globalThis.SafariPlayer?.stop)return globalThis.SafariPlayer.stop();if(voices){saying=null;window.speechSynthesis.cancel()}}
+function voiceStatus(){
+ if(globalThis.SafariPlayer?.isMuted)data.sound=!globalThis.SafariPlayer.isMuted();
+ $('sound').innerHTML=icon(data.sound&&voices?'sound':'mute')+'<span id="soundLabel">'+(data.sound&&voices?'Звук':'Без звука')+'</span>';$('sound').setAttribute('aria-pressed',String(data.sound&&voices)) }
 function say(text){
  if(data.sound&&text&&globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(text);
 
@@ -182,8 +199,14 @@ function say(text){
  saying=u;u.onerror=()=>{if(saying===u)$('status').textContent='Голос недоступен. Все задания можно пройти по картинкам и подписям.'};u.onend=()=>{if(saying===u)saying=null};s.speak(u)
  }catch{$('status').textContent='Голос недоступен. Пользуйся словариком и подсказками.'}
 }
-function listen(t){if(!voices){$('status').textContent='Звук недоступен. Нажми Подсказка или открой словарик.';return}if(!data.sound){data.sound=true;save();voiceStatus()}say(t)}
-$('sound').onclick=()=>{if(!voices){$('status').textContent='Этот браузер не озвучивает слова. Все реплики даны и текстом.';return}
+window.addEventListener('safari-sound-change',voiceStatus);
+function listen(t){if(globalThis.SafariPlayer?.isMuted)return globalThis.SafariPlayer.say(t);if(!voices){$('status').textContent='Звук недоступен. Нажми Подсказка или открой словарик.';return}if(!data.sound){data.sound=true;save();voiceStatus()}say(t)}
+$('sound').onclick=()=>{
+ if(globalThis.SafariPlayer?.setMuted){
+  if(!voices){$('status').textContent='Браузер не поддерживает речь. Используй подписи и словарь.';return}
+  globalThis.SafariPlayer.setMuted(!globalThis.SafariPlayer.isMuted());return
+ }
+ if(!voices){$('status').textContent='Этот браузер не озвучивает слова. Все реплики даны и текстом.';return}
  data.sound=!data.sound;voiceStatus();save();if(!data.sound)silence();else if(task)say(phase==='done'||stage===1?task.q.en:stage===3&&task.open?task.msg:task.q.adj);else say('Hello!')};
 const speakBtn=(text,caption='Послушать')=>'<button class="audio" data-voice="'+text+'" aria-label="Озвучить '+text+'">'+icon('sound',22)+caption+'</button>';
 const act=(name,caption,cls='button')=>'<button class="'+cls+'" data-act="'+name+'">'+caption+'</button>';
@@ -197,27 +220,54 @@ function screen(html){
 }
 function home(){
  silence();phase='home';stage=-1;task=null;
+ globalThis.SafariPlayer?.start('Тайна реки · Маршрут',{canSwitchProfile:true,prev:()=>{location.href='../index.html'},next:forward,prevLabel:'Карта',nextLabel:firstOpen()<0?'Открыть тайну':'Продолжить',read:()=>''});
  const open=firstOpen(),all=open<0,count=data.route.reduce((n,s)=>n+s.seen.length,0);
  screen('<section class="hero"><div class="heroBanner fillShot">'+still(1,5)+'</div><div class="heroCopy"><div class="eyebrow">'+icon('star',18)+'Урок 2 · He, she, it</div><h1>Тайна реки</h1><p>'+(all?'Все четыре подсказки у тебя! Посмотри, кто спрятался в воде.':'Кто пускает пузыри в реке? Помоги слону собрать четыре подсказки и раскрыть тайну.')+'</p>'+act('start',(all?'Открыть тайну':count?'Продолжить':'В путь!')+icon('next',25),'button gold maincta')+'</div></section>'+
- '<div class="row split pathHead"><h2>Маршрут</h2><span class="tiny">'+total()+' из 4 · около 15 мин</span></div><div class="tracks">'+lessons.map(([name,desc,tint],i)=>'<button class="track '+(finished(i)?'complete':i===open?'focus':'')+'" data-play="'+i+'" style="--tint:'+tint+'"><span class="num">'+(finished(i)?icon('yes',19):i+1)+'</span><span class="icon">'+badge(i)+'</span><strong>'+name+'</strong><span class="tiny">'+(finished(i)?'Пройдено · Ещё раз':data.route[i].seen.length?'Продолжить · '+data.route[i].seen.length+' из 10':desc)+'</span></button>').join('')+'</div>')
+ '<div class="row split pathHead"><h2>Маршрут</h2><span class="tiny">'+total()+' из 4 · около 15 мин</span></div><div class="tracks">'+lessons.map(([name,desc,tint],i)=>'<button class="track '+(finished(i)?'complete':i===open?'focus':'')+'" data-play="'+i+'" style="--tint:'+tint+'"><span class="num">'+(finished(i)?icon('yes',19):i+1)+'</span><span class="icon">'+badge(i)+'</span><strong>'+name+'</strong><span class="tiny">'+(finished(i)?'Улика найдена · Посмотреть':data.route[i].seen.length?'Продолжить · '+data.route[i].seen.length+' из 10':desc)+'</span></button>').join('')+'</div>')
 }
 const gameTitle=i=>'Тайна реки · '+lessons[i][0];
+function forward(){
+ if(modal.open)return;
+ if(phase==='done')return build();
+ if(phase==='quiz')return note('Сначала выполни задание. Затем откроется следующая карточка.');
+ if(phase==='prize'&&total()===4)return home();
+ const next=firstOpen();
+ if(next<0)return prize(true);
+ play(next)
+}
+function back(){
+ if(modal.open)return;
+ if(stage<1)return home();
+ play(stage-1)
+}
 function play(i){
- stage=i;
+ if(!Number.isInteger(i)||i<0||i>=rounds.length)return;
+ silence();stage=i;task=null;
  globalThis.SafariPlayer?.start(gameTitle(i),{
-  prev:()=>play((i+3)%4),next:()=>play((i+1)%4),
-  prevLabel:'Предыдущая игра',nextLabel:'Следующая игра',
+  canSwitchProfile:true,prev:back,next:forward,
+  prevLabel:i?'Предыдущая игра':'К играм',nextLabel:'Сначала ответь',
   read:()=>!task?'':phase==='done'||stage===1?task.q.en:stage===3&&task.open?task.msg:task.q.adj
  });
- if(finished(i)){data.route[i]=fresh().route[i];save()}build()}
+ if(finished(i))return prize();
+ build()
+}
 function build(){
  const s=data.route[stage],id=s.queue[0];if(id===undefined)return prize();
  const r=rounds[stage][id],q=info(Array.isArray(r)?r[0]:r);
  const choices=[()=>shuffled(q.pro==='I'||q.pro==='You'?['I','You']:['He','She','It']),()=>shuffled(r),()=>{let arr=[q.pro,q.verb,q.adj],a=shuffled(arr);if(a.join()==arr.join())a.push(a.shift());return a},()=>['Да, верно','Нет, ошибка']][stage]();
  task={q,id,choices,open:false,wrong:false,picked:[],msg:stage===3?r[1]:'',again:s.retry.includes(id)};phase='quiz';
- let k=stage===1||stage===3?lessons[stage][3]:lessons[stage][3];
+ const d=s.draft;
+ if(d?.id===id){
+  task.wrong=!!d.wrong;task.open=stage===3&&!!d.open;
+  if(Array.isArray(d.choices)&&JSON.stringify(d.choices.slice().sort())===JSON.stringify(choices.slice().sort()))task.choices=d.choices;
+  if(stage===2&&Array.isArray(d.picked)&&d.picked.length<3&&d.picked.every((x,j)=>[q.pro,q.verb,q.adj][j]===x))task.picked=d.picked.slice()
+ }
+ saveDraft();
+ globalThis.SafariPlayer?.setNav?.({nextLabel:'Сначала ответь'});
+ let k=task.open?'Рация передала верную фразу?':lessons[stage][3];
  screen('<section class="board"><div class="row split topline"><button class="chip" data-act="home" aria-label="К играм">'+icon('home',18)+'</button><h2 class="stageTitle">'+(stage+1)+'. '+lessons[stage][0]+'</h2><span class="counter">'+(task.again?'Повтор':(s.seen.length+1)+' / 10')+'</span></div><div class="meter" aria-label="Выполнено '+s.seen.length+' из 10"><i style="width:'+s.seen.length*10+'%"></i></div><h3 class="task" id="heading">'+k+'</h3><div id="body"></div><div class="answerRow"><div class="note" role="status" id="note"></div><div class="action" id="action">'+act('hint',icon('hint')+'Подсказка','chip')+'</div></div></section>');
  drawBody();note(task.again?'Ещё разок! Теперь попробуй без подсказки.':prompts[stage]);
+ if(stage===2&&task.picked.length)game.querySelectorAll('[data-pick]').forEach(x=>{if(task.picked.includes(task.choices[+x.dataset.pick])){x.disabled=true;x.classList.add('used')}});
  if(stage===1)say(q.en)
 }
 function note(msg,kind=''){$('note').className='note '+kind;$('note').innerHTML=(kind?'<span class="sign">'+icon(kind==='ok'?'yes':'hint')+'</span>':'')+'<span>'+msg+'</span>'}
@@ -237,6 +287,7 @@ function slots(){
  const a=task.picked;$('slots').innerHTML=[0,1,2].map((n)=>'<div class="slot '+(a[n]?'filled':a.length===n?'next':'')+'">'+(a[n]||n+1)+(n===2&&a[n]?'.':'')+'</div>').join('');
 }
 function hint(){
+ task.wrong=true;saveDraft();
  const {q,picked,open}=task;
  const ruAdj=moods[q.adj]['mrf'.includes(q.key)?1:0];
  let text=[grammar[q.pro],q.en+' Это фото, где '+q.ru.toLowerCase()+'.',picked.length===0?grammar[q.pro]:picked.length===1?'После '+q.pro+' поставь '+q.verb+'.':'Осталось слово '+q.adj+' ('+ruAdj+').',open?'Сравни с верной фразой. '+q.en:grammar[q.pro]+' Затем добавь '+q.verb+' и признак.'][stage];
@@ -248,21 +299,22 @@ function pick(n,btn){
  const right=[val===q.pro,infoSafe(val)?.en===q.en,val===words[picked.length],(n===0)===(msg===q.en)][stage];
  game.querySelectorAll('.again').forEach(el=>el.classList.remove('again'));
  if(!right){
- task.wrong=true;btn.classList.add('again');
+ task.wrong=true;saveDraft();btn.classList.add('again');
  const feed=[grammar[q.pro],infoSafe(val)?.pro===q.pro?'Герой подходит. Проверь последнее слово. '+q.adj+' значит '+moods[q.adj]['mrf'.includes(q.key)?1:0]+'.':'Проверь первое слово. '+grammar[q.pro],['Начни с героя. '+grammar[q.pro],'Теперь нужно слово '+q.verb+'.','Закрой мост словом '+q.adj+'.'][picked.length],'На картинке '+q.ru.toLowerCase()+'. Сравни с фразой '+q.en];
  note(feed[stage],'help');say([q.pro,q.en,words[picked.length],q.en][stage]);return
  }
- if(stage===2){picked.push(val);btn.disabled=true;btn.classList.add('used');slots();if(picked.length<3){say(val);note(picked.length===1?'Есть первая дощечка! Что идёт за '+val+'?':'Почти у цели! Добавь признак.');return}}
+ if(stage===2){picked.push(val);btn.disabled=true;btn.classList.add('used');slots();if(picked.length<3){saveDraft();say(val);note(picked.length===1?'Есть первая дощечка! Что идёт за '+val+'?':'Почти у цели! Добавь признак.');return}}
  win(btn)
 }
 function infoSafe(x){return typeof x==='string'&&roster[x.split(' ')[0]]&&moods[x.split(' ')[1]]?info(x):null}
 function win(btn){
- phase='done';const {q,id,wrong}=task,s=data.route[stage];s.queue.shift();
+ phase='done';const {q,id,wrong}=task,s=data.route[stage];s.draft=null;s.queue.shift();
  if(!s.seen.includes(id))s.seen.push(id);
  if(wrong){s.queue.splice(Math.min(3,s.queue.length),0,id);if(!s.retry.includes(id))s.retry.push(id)}
  else s.retry=s.retry.filter(x=>x!==id);
  if(wrong&&!(s.missed??=[]).includes(id))s.missed.push(id);
  save();
+ globalThis.SafariPlayer?.setNav?.({nextLabel:s.queue.length?'Дальше':'Забрать улику'});
  const max=rounds[stage].length;
  if(!s.queue.length)globalThis.SafariPlayer?.finish(gameTitle(stage),max-(s.missed?.length||0),max);
  game.querySelectorAll('[data-pick]').forEach(x=>x.disabled=true);
@@ -285,10 +337,13 @@ function clue(i){
 }
 function prize(final=false){
  phase='prize';task=null;silence();const i=final||total()===4?3:stage,isEnd=total()===4||final;
+ globalThis.SafariPlayer?.setNav?.({prevLabel:stage>0?'Предыдущая игра':'К играм',nextLabel:isEnd?'К играм':'Следующая игра'});
+ const score=stage<0?'':'<p>'+lessons[stage][0]+' · Без помощи с первой попытки '+(10-data.route[stage].missed.length)+' из 10</p>';
  screen('<section class="board prize"><div class="eyebrow">'+icon('star')+(isEnd?'Все 40 заданий пройдены':'Подсказок собрано '+total()+' из 4')+'</div><h2>'+(isEnd?'Тайна реки раскрыта!':i===3?'Кто это?':lessons[i][5])+'</h2><div class="prizePic">'+land(true)+svg(i===3&&!isEnd?use('bubble','transform="translate(200 128) scale(4)"')+'<text x="200" y="168" text-anchor="middle" fill="#1c3046" font-size="116" font-weight="900">?</text>':clue(i),'0 0 400 270')+'</div><p>'+(i===3&&!isEnd?'В маске для плавания кто-то прячет широкий нос. Собери остальные подсказки!':lessons[i][4])+'</p>'+
  (isEnd?'<div class="helper">Скажи про бегемота, потом проверь себя.</div>'+speakBtn('It is big.','It is big.'):'')+
  '<div class="trophy">'+lessons.map((_,j)=>'<div class="'+(finished(j)?'':'dim')+'">'+badge(j)+'</div>').join('')+'</div>'+
- (isEnd?act('home','Вернуться к играм','button gold'):act('start','Следующая игра'+icon('next'),'button gold'))+'</section>')
+ score+(isEnd?act('home','Вернуться к играм','button gold'):act('start','Следующая игра'+icon('next'),'button gold'))+
+ (stage<0?'':'<p>'+act('replay','Сыграть заново','chip')+'</p>')+'</section>')
 }
 function dictionary(){
  const list=arr=>'<div class="gloss">'+arr.map(([en,ru])=>'<button class="word" data-voice="'+en+'">'+icon('sound')+'<span><strong>'+en+'</strong><small>'+ru+'</small></span></button>').join('')+'</div>';
@@ -304,16 +359,27 @@ document.addEventListener('click',e=>{
  if(d.play!==undefined){play(+d.play);return}
  if(d.pick!==undefined){pick(+d.pick,b);return}
  switch(d.act){
- case 'start':firstOpen()<0?prize(true):play(firstOpen());break;
+ case 'start':forward();break;
+ case 'replay':
+  if(phase!=='prize'||stage<0||!finished(stage))return;
+  modal.innerHTML='<section><h2>Сыграть заново?</h2><p>Заново откроются десять вопросов этой игры. Эту улику нужно будет получить ещё раз. Остальные игры сохранятся.</p><div class="options">'+act('close','Оставить улику','chip')+act('restartOne','Новая попытка')+'</div></section>';
+  modal.showModal();break;
+ case 'restartOne':
+  if(!modal.open||phase!=='prize'||stage<0||!finished(stage))return;
+  modal.close();data.route[stage]=fresh().route[stage];save();play(stage);break;
  case 'home':home();break;
- case 'next':if(phase==='done')build();break;
+ case 'next':if(phase==='done')forward();break;
  case 'hint':if(phase==='quiz')hint();break;
- case 'radio':task.open=true;drawBody();$('heading').textContent='Рация передала верную фразу?';note('Сравни героя и последнее слово с картинкой.');say(task.msg);break;
+ case 'radio':if(stage!==3||phase!=='quiz')return;task.open=true;saveDraft();drawBody();$('heading').textContent='Рация передала верную фразу?';note('Сравни героя и последнее слово с картинкой.');say(task.msg);break;
  case 'close':modal.close();break;
  case 'clear':modal.close();const sound=data.sound;data=fresh();data.sound=sound;save();home();break;
  }
 });
 $('words').onclick=dictionary;$('home').onclick=home;$('reset').onclick=clearDialog;
+window.addEventListener('safari-profile-change',()=>{
+ if(modal.open)modal.close();
+ data=restore();voiceStatus();home()
+});
 window.addEventListener('pagehide',silence);
 voiceStatus();home();
 </script></body></html>

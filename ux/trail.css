@@ -1,0 +1,151 @@
+/* Lesson trail, picture gallery and cinema. Do not affect printouts. */
+@media screen {
+body[data-zone=course]:is([data-screen=index],[data-screen=frames]){
+  font-family:var(--sf-font,'Safari',system-ui,sans-serif);
+  color:#123b32;color-scheme:light;
+  --trail-rise:0 3px 0 #d0e3d6,0 11px 22px -14px #0f42352b;
+  --trail-deep:0 5px 0 #103832,0 16px 27px -15px #053c3557;
+  background:radial-gradient(ellipse 52vw 76vh at 97% 5%,#fff0c49c,transparent),
+    radial-gradient(ellipse 62vw 85vh at 0 15%,#d1eee1ae,transparent),#f5f8ef;
+}
+[data-zone=course] main :is(h1,h2,h3,.brand){font-weight:900;letter-spacing:-.03em}
+[data-zone=course] main header,[data-zone=course] main header nav{flex-wrap:wrap}
+[data-zone=course] main header .brand b{color:#077961}
+[data-zone=course] main header .brand svg{background:#123b32;border-radius:50%;box-shadow:0 2px 0 #05291f}
+[data-zone=course] main :focus-visible{outline:3px solid #08745c;outline-offset:3px}
+[data-zone=course] #trail{
+  --cream:#123b32;--light:#46645b;--mint:#07705b;--gold:#805007;--border:#cfe2d7;
+}
+[data-zone=course] #trail :is(.book,.board,.photoWarm,.reviewBanner,.morePractice a),
+[data-zone=course] dialog{
+  --gold:#ffd572;--mint:#94edd5;--cream:#fffdf1;--light:#d5eae2;--border:#a1dbdf3c;
+  color-scheme:dark;color:var(--cream);
+}
+[data-zone=course] #trail :is(.book,.board,.photoWarm,.reviewBanner,.morePractice) :focus-visible,
+[data-zone=course] dialog :focus-visible{outline-color:#ffce3c}
+[data-zone=course] #trail :is(.book,.board,.photoWarm,.reviewBanner,.morePractice a),
+[data-zone=course][data-screen=frames] #pic{box-shadow:var(--trail-deep)}
+[data-zone=course] #trail .book{
+  background:radial-gradient(ellipse at 2% 20%,#256550,transparent 58%),#0e3834;
+}
+[data-zone=course] #trail .bookCopy .over{color:#ffdc76}
+[data-zone=course] #trail .bookCopy h1{line-height:1.09;overflow-wrap:anywhere}
+[data-zone=course] #trail .bookCopy .ghost{background:#e5fff014;border-color:#e1fff247}
+[data-zone=course] #trail .book:after{
+  position:absolute;content:"";right:3%;top:6%;width:clamp(34px,5vw,68px);aspect-ratio:1;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 70'%3E%3Cpath fill='%23ffda76' d='M43 0Q45 21 64 23Q45 25 43 46Q41 25 22 23Q41 21 43 0'/%3E%3Cpath fill='%23fff7df' d='M15 31Q16 45 29 46Q16 47 15 61Q14 47 1 46Q14 45 15 31M52 51Q53 59 61 60Q53 61 52 69Q51 61 43 60Q51 59 52 51'/%3E%3C/svg%3E") center/contain no-repeat;
+  pointer-events:none;filter:drop-shadow(0 2px 4px #362b1466);
+}
+[data-zone=course] #trail :is(.catalog a,.lexicon article,.map section,.filmPromo,.filmItem,.lessonRule .rule),
+[data-zone=course] #trail>details,[data-zone=course][data-screen=frames] aside{
+  color:#123b32;background:#fffefa;border-color:#cedfd3;box-shadow:var(--trail-rise);
+}
+[data-zone=course] #trail .heading{margin-block:30px 16px}
+[data-zone=course] #trail .heading h2,[data-zone=course][data-screen=frames] aside h2{
+  padding-left:15px;position:relative;
+}
+[data-zone=course] #trail .heading h2:before,[data-zone=course][data-screen=frames] aside h2:before{
+  content:"";position:absolute;left:0;top:.1em;width:7px;height:.91em;
+  background:linear-gradient(#ffda69,#ffb731);box-shadow:0 2px 0 #df9014;border-radius:8px;
+}
+[data-zone=course] #trail .safariGrid{row-gap:20px}
+[data-zone=course] #trail .sceneFrame{border-bottom:4px solid #56cfaa}
+[data-zone=course] #trail .safariGrid a:nth-child(3n+2) .sceneFrame{border-color:#ffce3c}
+[data-zone=course] #trail .safariGrid a:nth-child(3n+3) .sceneFrame{border-color:#72c6e7}
+[data-zone=course] #trail .safariGrid small{color:#fff3b7;background:#103f38;box-shadow:0 2px 0 #072d26;font-weight:900}
+[data-zone=course] #trail .sceneCaption b{
+  width:29px;line-height:29px;text-align:center;border-radius:50%;
+  font-size:19px;color:#11463b;background:#daf4e7;box-shadow:0 2px #b5dfcd;
+}
+[data-zone=course] #trail .sceneCaption h2,[data-zone=course] #trail .lexicon strong{overflow-wrap:anywhere}
+[data-zone=course] #trail .filmPromo strong{color:#076b56}
+[data-zone=course] #trail .lessonRule .rule{
+  background:linear-gradient(110deg,#fff8d8,#fffdf0);border-color:#f1d77e;
+  box-shadow:0 3px 0 #f6df92;
+}
+[data-zone=course] #trail .lessonRule .sample{color:#6c4304;border-color:#d6b966}
+[data-zone=course] #trail .morePractice a{border-color:transparent}
+[data-zone=course] #trail .morePractice img.scene{border-bottom:3px solid #83dcbf}
+[data-zone=course] #trail .morePractice a:last-child img.scene{border-color:#c5bfff}
+[data-zone=course] #trail :is(.lexicon,.lessonRule) .voice{
+  background:#d8f6e8;color:#075b49;border-color:#b2e8d2;box-shadow:0 2px 0 #a6dac4;
+}
+[data-zone=course] #trail .lexicon article{min-width:0}
+[data-zone=course] #trail .lexicon article>div{min-width:0}
+[data-zone=course] #trail .map h3 i,[data-zone=course] #trail .rail i{
+  color:#086652;background:#cbf2e0;box-shadow:0 2px #a0dec5;
+}
+[data-zone=course] #trail .map a[aria-current]{background:#fff3c2}
+[data-zone=course] #trail .map a b{color:#076c52}
+[data-zone=course] #trail :is(.navlinks a,.rail a,header nav button,.filmModes button){
+  color:#124439;background:#fffefa;border:1px solid #c9e2d6;box-shadow:0 2px 0 #d4e5d7;
+}
+[data-zone=course] #trail .rail a[aria-current]{
+  background:#115648;color:white;border-color:#115648;box-shadow:0 3px #0a362d;
+}
+[data-zone=course] #trail .rail a[aria-current] i{
+  color:#3e2f09;background:#ffce3c;box-shadow:0 2px #d79920;
+}
+[data-zone=course] #trail .sectionBar button{background:#114b42;color:#fff4c4}
+[data-zone=course] #trail .board{
+  background:radial-gradient(ellipse at 15% 0%,#1d584e,transparent 70%),linear-gradient(130deg,#104340,#0b2a30);
+}
+[data-zone=course] #trail .meter{height:9px;box-shadow:inset 0 1px 3px #092b2666}
+[data-zone=course] #trail .meter>div,[data-zone=course][data-screen=frames] .progress button[aria-pressed=true]{
+  background:linear-gradient(100deg,#ffb438,#ffe576);position:relative;overflow:hidden;
+}
+[data-zone=course] #trail .step b{font-variant-numeric:tabular-nums;color:#ffdc82}
+[data-zone=course] #trail .step .over{color:#b0f6dd}
+[data-zone=course] #trail .feedback{border:1px solid #fff3c12e}
+[data-zone=course] #trail :is(.focusPic,.plusWork .scene,.stillScene){box-shadow:0 3px 9px #0e2b2926}
+[data-zone=course] #trail .board :is(.options,.memory,.match) button{overflow-wrap:anywhere}
+[data-zone=course] #trail .primary,[data-zone=course][data-screen=frames] button.gold{
+  background:linear-gradient(#ffda68,#ffcb4d);border-color:#f2bb31;color:#372600;
+  box-shadow:inset 0 2px #ffffff57,0 3px 0 #d39316,0 6px 12px -5px #8f5b1d55;font-weight:900;
+}
+[data-zone=course][data-screen=frames] :is(button,select):not(.gold,.progress button){
+  box-shadow:0 2px 0 #c6dfd0;
+}
+[data-zone=course][data-screen=frames] :is(#buttons button[aria-pressed=true],button.deep){
+  box-shadow:0 3px 0 #092e26;background:#115648;color:white;
+}
+[data-zone=course][data-screen=frames] .wrap>*{min-width:0}
+[data-zone=course][data-screen=frames] .progress{margin-top:16px}
+[data-zone=course][data-screen=frames] .progress button{min-height:10px}
+[data-zone=course][data-screen=frames] .progress button[aria-pressed=true]{overflow:visible}
+[data-zone=course][data-screen=frames] #evidence{border:2px solid #ffd45e}
+[data-zone=course][data-screen=frames] .bar button{white-space:normal;overflow-wrap:anywhere}
+[data-zone=course][data-screen=frames] #buttons{gap:9px}
+}
+@media screen and (hover:hover){
+  [data-zone=course] #trail :is(.safariGrid a,.filmItem,.filmPromo):hover{
+    border-color:#53bd98;box-shadow:0 4px 0 #8ad8b8,0 15px 26px -13px #06483d40;
+    filter:none;outline:none;
+  }
+  [data-zone=course] #trail .safariGrid a:hover .sceneCaption b{background:#ffcf50;box-shadow:0 2px #dfa523}
+  [data-zone=course] #trail .map a:hover{filter:none;background:#dff7e9;outline-color:#87dbbc}
+}
+@keyframes trail-catch{0%,100%{opacity:.79;transform:scale(.91) rotate(-5deg)}55%{opacity:1;transform:scale(1.09) rotate(6deg)}}
+@keyframes trail-sweep{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+@keyframes trail-frame{from{opacity:.68}to{opacity:1}}
+@keyframes trail-halo{from{box-shadow:0 0 0 0 #ffda6f8c}to{box-shadow:0 0 0 9px #ffda6f00}}
+@media screen and (prefers-reduced-motion:no-preference){
+  html:not([data-motion=off]) [data-zone=course] #trail .book:after{animation:trail-catch 5s ease-in-out infinite}
+  html:not([data-motion=off]) [data-zone=course] #trail .rail a[aria-current] i{animation:trail-halo 1.4s ease-out}
+  html:not([data-motion=off]) [data-zone=course] #trail .meter>div:after,
+  html:not([data-motion=off]) [data-zone=course] #trail .sceneFrame:hover:after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(110deg,transparent 36%,#ffffff70 48%,transparent 56%);
+    animation:trail-sweep .86s ease-out forwards;
+  }
+  html:not([data-motion=off]) [data-zone=course] #trail .feedback,
+  html:not([data-motion=off]) [data-zone=course][data-screen=frames] #evidence,
+  html:not([data-motion=off]) [data-zone=course][data-screen=frames] #body>*{animation:trail-frame .24s ease-out}
+  html:not([data-motion=off]) [data-zone=course][data-screen=frames] .progress button[aria-pressed=true]{animation:trail-halo .8s ease-out}
+}
+@media screen {
+  html[data-motion=off] [data-zone=course] main *,
+  html[data-motion=off] [data-zone=course] main *:before,
+  html[data-motion=off] [data-zone=course] main *:after{animation:none!important;transition:none!important}
+  html[data-motion=off] [data-zone=course] #trail .safariGrid a:hover .scene{transform:none}
+}

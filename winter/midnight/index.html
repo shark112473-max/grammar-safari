@@ -158,8 +158,8 @@ header{height:56px}.brand{font-size:17px}.brand svg{height:21px;width:21px}.link
 #quest-pages::backdrop{background:#020c20ce;backdrop-filter:blur(4px)}
 
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="../../ux/ui.css?v=392"><script src="../../ux/ui.js?v=392"></script><link rel="stylesheet" href="../../ux/winter-theme.css?v=392"></head>
+<body data-zone="winter" data-screen="midnight">
 <main>
 <header>
   <a class="brand" href="../index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#f3bf61" d="M20 0l6 13 14 2-11 10 3 14-12-7-12 7 3-14L0 15l14-2z"/><path fill="#ffe5a3" d="M20 0v21L0 15l14-2zM32 39 20 21l20-6-11 10z"/></svg><span>Grammar <b>Safari</b></span></a>
@@ -177,7 +177,7 @@ header{height:56px}.brand{font-size:17px}.brand svg{height:21px;width:21px}.link
  <div class="q-detail" id="q-detail"></div>
  <div class="q-actions"><button id="q-older">← Назад</button><button id="q-voice">▶ Слушать</button><button id="q-newer">Дальше →</button><button class="q-close" id="q-back">К игре</button></div>
 </dialog>
-<script src="../../player.js"></script>
+<script src="../../ux/voices-core0.js?v=392"></script><script src="../../player.js?v=392"></script>
 <script>
 'use strict';
 
@@ -222,8 +222,9 @@ function winterQuest(name,total,getState,read,next){
 }
 
 const $=id=>document.getElementById(id);
-const route='safari.winter.midnight.progress.v1';
-const doneKey='safari.winter.midnight.done';
+const saveSuffix='.'+String(window.SafariPlayer?.profileKey?.()||'guest');
+const route='safari.winter.midnight.progress.v1'+saveSuffix;
+const doneKey='safari.winter.midnight.done'+saveSuffix;
 const range=n=>Array.from({length:n},(_,i)=>i);
 function mix(list){
  const a=list.slice();
@@ -309,7 +310,7 @@ let state=restore();
 function save(){
  try{
    localStorage.setItem(route,JSON.stringify(state));
-   if(state.n===25)localStorage.setItem(doneKey,'1');
+   if(state.n===25)localStorage.setItem(doneKey,'1');else localStorage.removeItem(doneKey);
  }catch{}
 }
 let silent=false;
@@ -392,7 +393,10 @@ function paint(){
  $('challenge').innerHTML=task;
  $('tools').innerHTML=dock();
 }
+let rewardVisible=false;
 function round(){
+ rewardVisible=false;
+ window.SafariPlayer?.setNav?.({nextLabel:'Сначала ответь'});
  stopVoice();
  if(review&&!review.length){review=null;return reward(true)}
  if(!review&&state.n===25)return reward(false);
@@ -430,6 +434,7 @@ function success(english,ru,fromPair=false){
  if(!review&&!fromPair){state.n++;quest.remember(english,ru)}
  if(!review&&state.n===25)quest.finish(state.miss.length);
  waiting=true;utterance=english;save();hud();
+ window.SafariPlayer?.setNav?.({nextLabel:(review?review.length===1:state.n===25)?'К награде':'Дальше'});
  const milestone=!review&&state.n%5===0;
  if(milestone){
    const stops=[13,4,5,7,14];
@@ -472,12 +477,14 @@ function hint(){
  if(stage===4)message(lights[turn][4])
 }
 function reward(afterReview){
+ rewardVisible=true;
+ window.SafariPlayer?.setNav?.({nextLabel:'Поиск подарков'});
  waiting=true;review=null;save();hud();
  utterance='Happy New Year!';scene(15,'В полночь ёлка засияла. С Новым годом!','Зимний город · 00:00');
  $('game').innerHTML=`<div class="prize">${photo(1,'snow')}<div class="eyebrow">Награда · Золотая звезда</div><h2>Ёлка горит!</h2>
  <p>${afterReview?'Повтор пройден. ':''}Все пять огней зажжены. Ты справился с 25 заданиями!</p>
  <div class="actions">${btn('listen',icon('sound')+'Happy New Year!')}${state.miss.length?btn('retry','Повторить ошибки · '+state.miss.length):''}</div>
- <div class="actions"><a class="primary" href="../index.html">К квестам ${icon('next')}</a>${btn('restart',icon('again')+'Ещё раз')}</div></div>`;
+ <div class="actions"><a class="primary" href="../hunt.html?game=gifts">Поиск подарков ${icon('next')}</a><a href="../index.html">К квестам</a>${btn('restart',icon('again')+'Ещё раз')}</div></div>`;
  if(!afterReview)speak(utterance)
 }
 function act(action,i){
@@ -541,15 +548,15 @@ function readMidnight(){
  if(stage===0)return dictionary[review?turn:picked===-1?labels.find(i=>!state.won.includes(i)):picked]?.[1]||'Happy New Year!';
  if(stage===1)return times[turn][1];
  if(stage===2){const parts=fixes[turn][2].slice();parts[fixes[turn][3]]='blank';return parts.join(' ')}
- if(stage===3)return letters[turn][2];
+ if(stage===3)return chosen.length?chosen.map(i=>words[i]).join(' '):words.join(', ');
  return options.join(' ')
 }
 function forwardMidnight(){
- if(waiting&&state.n===25&&!review&&utterance==='Happy New Year!'){location.href='../hunt.html';return}
+ if(rewardVisible){location.href='../hunt.html?game=gifts';return}
  if(waiting)return act('next');
- if(stage===3&&chosen.length===words.length)return act('check');
- hint()
+ window.SafariPlayer?.hint?.(stage===3?'Собери фразу и нажми Проверить.':'Сначала выполни задание. Дальше откроется после ответа.')
 }
+window.addEventListener('safari-profile-change',()=>{if(state.reported)location.reload()});
 const quest=winterQuest('Зажги ёлку до полуночи',25,()=>state,readMidnight,forwardMidnight);
 document.addEventListener('click',event=>{
  const b=event.target.closest('button[data-act]');
@@ -557,7 +564,7 @@ document.addEventListener('click',event=>{
  act(b.dataset.act,Number(b.dataset.i))
 });
 $('back').innerHTML=icon('back')+'К квестам';
-round();quest.start();
+quest.start();round();
 </script>
 </body>
 </html>

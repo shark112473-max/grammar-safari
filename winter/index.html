@@ -95,18 +95,18 @@ footer{padding:26px 0 10px}
 @media(max-width:470px){nav a:nth-child(2){display:none}nav{gap:8px;font-size:13px}}
 @media(max-width:360px){nav a:last-child{display:none}}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="../ux/ui.css?v=392"><script src="../ux/ui.js?v=392"></script><link rel="stylesheet" href="../ux/winter-theme.css?v=392"></head>
+<body data-zone="winter" data-screen="index">
 <main>
 <header>
- <a class="brand" href="../"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="20" stroke="#ffca64" stroke-width="2"/><path d="m34 9-5 19-19 10 9-19z" fill="#ecf1da"/><path d="m34 9-5 19-10-9z" fill="#ffca64"/></svg><span>Grammar <b>Safari</b></span></a>
- <nav><a href="#quests">Квесты</a><a href="#games">Игры</a><a href="vocab.html">Словарь</a><a href="hunt.html?game=test">Тесты</a><a href="../">Карта</a></nav>
+ <a class="brand" href="../index.html"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="20" stroke="#ffca64" stroke-width="2"/><path d="m34 9-5 19-19 10 9-19z" fill="#ecf1da"/><path d="m34 9-5 19-10-9z" fill="#ffca64"/></svg><span>Grammar <b>Safari</b></span></a>
+ <nav><a href="#quests">Квесты</a><a href="#games">Игры</a><a href="vocab.html">Словарь</a><a href="hunt.html?game=test">Тесты</a><a href="../index.html">Карта</a></nav>
 </header>
 <section class="hero">
  <div class="label">Зимняя экспедиция · 01 / 03</div>
  <h1>Рождество<br><em>и Новый год</em></h1>
  <p>Письма потерялись, звезда исчезла, а ёлка погасла. Помоги Лёве спасти праздник!</p>
- <a class="button" id="start" href="post/">На почту <span>→</span></a>
+ <a class="button" id="start" href="post/index.html">На почту <span>→</span></a>
 </section>
 <section class="grid doorway" aria-label="Зимние задания">
 <a class="gateway" href="extra.html" style="background:linear-gradient(120deg,#27578b,#392e72)"><span class="face" style="--x:66.666%;--y:33.333%"></span><div><h2>Полярная аркада</h2><p>Настрой сложность, таймер, раунды и баллы.</p><span class="rule">10 новых игр →</span></div></a>
@@ -121,41 +121,49 @@ footer{padding:26px 0 10px}
 </div>
 <div class="line" id="quests"><h2>Три зимних квеста</h2><span id="pass">Можно начать с любого</span></div>
 <section class="grid">
-<a class="card" href="post/"><span class="face" style="--x:0%;--y:0%"><span class="badge">01 · Почта</span></span><div class="content"><h3>Почта Северного полюса</h3><p>Разбери марки, упакуй посылки и найди путь для саней. Письмо с паролем ждёт тебя.</p><div class="caption">Слова и загадки <b>→</b></div></div></a>
-<a class="card" href="lodge/"><span class="face" style="--x:0%;--y:33.333%"><span class="badge">02 · Поиск</span></span><div class="content"><h3>Тайна горного домика</h3><p>Ищи улики в комнате, расставляй предметы по подсказкам и открой сундук со звездой.</p><div class="caption">Предлоги · There is / are <b>→</b></div></div></a>
-<a class="card" href="midnight/"><span class="face" style="--x:100%;--y:100%"><span class="badge">03 · Финал</span></span><div class="content"><h3>Зажги ёлку до полуночи</h3><p>Что Мия делает каждую зиму? А что происходит прямо сейчас? Зажги огни на площади.</p><div class="caption">Present Simple и Continuous <b>→</b></div></div></a>
+<a class="card" href="post/index.html"><span class="face" style="--x:0%;--y:0%"><span class="badge">01 · Почта</span></span><div class="content"><h3>Почта Северного полюса</h3><p>Разбери марки, упакуй посылки и найди путь для саней. Письмо с паролем ждёт тебя.</p><div class="caption">Слова и загадки <b>→</b></div></div></a>
+<a class="card" href="lodge/index.html"><span class="face" style="--x:0%;--y:33.333%"><span class="badge">02 · Поиск</span></span><div class="content"><h3>Тайна горного домика</h3><p>Ищи улики в комнате, расставляй предметы по подсказкам и открой сундук со звездой.</p><div class="caption">Предлоги · There is / are <b>→</b></div></div></a>
+<a class="card" href="midnight/index.html"><span class="face" style="--x:100%;--y:100%"><span class="badge">03 · Финал</span></span><div class="content"><h3>Зажги ёлку до полуночи</h3><p>Что Мия делает каждую зиму? А что происходит прямо сейчас? Зажги огни на площади.</p><div class="caption">Present Simple и Continuous <b>→</b></div></div></a>
 </section>
 <div class="line" id="games"><h2>Игры у ёлки</h2><span>Играй сам, вдвоём на одном экране или по двум ссылкам</span></div>
 <section class="grid duos">
-<a class="game" href="../arena/?game=snowlotto"><span class="face" style="--spr:url(snow.webp);--x:100%;--y:33.333%"></span><div><h3>Снежное лото</h3><small>Услышь слово и закрой нужную картинку на поле из 12 льдинок.</small><span class="rule">Слушай и ищи →</span></div></a>
-<a class="game" href="../arena/?game=sack"><span class="face" style="--spr:url(snow.webp);--x:66.667%;--y:0%"></span><div><h3>Что пропало?</h3><small>Один подарок исчезнет из мешка. Вспомни его название.</small><span class="rule">Тренируй память →</span></div></a>
-<a class="game" href="../arena/?game=frost"><span class="face" style="--spr:url(snow.webp);--x:66.667%;--y:66.667%"></span><div><h3>Ледяное окно</h3><small>За льдом спрятан предмет. Разгадай загадку или растопи часть узора.</small><span class="rule">Читай и угадывай →</span></div></a>
-<a class="game" href="../arena/?game=icebridge"><span class="face" style="--x:0%;--y:66.667%"></span><div><h3>Мост к ёлке</h3><small>Выбери слово для каждого кадра. Пройди 12 шагов по ледяной дорожке.</small><span class="rule">Собирай фразы →</span></div></a>
+<a class="game" href="../arena/index.html?game=snowlotto"><span class="face" style="--spr:url(snow.webp);--x:100%;--y:33.333%"></span><div><h3>Снежное лото</h3><small>Услышь слово и закрой нужную картинку на поле из 12 льдинок.</small><span class="rule">Слушай и ищи →</span></div></a>
+<a class="game" href="../arena/index.html?game=sack"><span class="face" style="--spr:url(snow.webp);--x:66.667%;--y:0%"></span><div><h3>Что пропало?</h3><small>Один подарок исчезнет из мешка. Вспомни его название.</small><span class="rule">Тренируй память →</span></div></a>
+<a class="game" href="../arena/index.html?game=frost"><span class="face" style="--spr:url(snow.webp);--x:66.667%;--y:66.667%"></span><div><h3>Ледяное окно</h3><small>За льдом спрятан предмет. Разгадай загадку или растопи часть узора.</small><span class="rule">Читай и угадывай →</span></div></a>
+<a class="game" href="../arena/index.html?game=icebridge"><span class="face" style="--x:0%;--y:66.667%"></span><div><h3>Мост к ёлке</h3><small>Выбери слово для каждого кадра. Пройди 12 шагов по ледяной дорожке.</small><span class="rule">Собирай фразы →</span></div></a>
 </section>
 <section><div class="line" id="words"><h2>Первые 16 картинок</h2><a class="again" href="vocab.html">Все 420 слов →</a><button class="again" aria-pressed="false" id="practice">Скрыть подписи</button></div>
 <div class="textLine"><span id="phrase" aria-live="polite">Нажми на картинку, чтобы услышать слово и увидеть пример.</span><button hidden id="listen">▶ Фраза</button></div>
 <div class="wordGrid" id="deck"></div></section>
-<footer><a href="../">← Карта приключений</a><a href="../arena/">Вся игротека →</a></footer>
+<footer><a href="../index.html">← Карта приключений</a><a href="../arena/index.html">Вся игротека →</a></footer>
 </main>
-<script src="words.js"></script>
-<script src="../player.js"></script>
+<script src="words.js?v=392"></script>
+<script src="../ux/voices-core0.js?v=392"></script><script defer src="../ux/voices-winter0.js?v=392"></script><script defer src="../ux/voices-winter1.js?v=392"></script><script defer src="../ux/voices-winter2.js?v=392"></script><script defer src="../ux/voices-winter3.js?v=392"></script><script defer src="../ux/voices-winter4.js?v=392"></script><script defer src="../ux/voices-winter5.js?v=392"></script><script defer src="../ux/voices-winter6.js?v=392"></script><script src="../player.js?v=392"></script>
 <script>
 const $=s=>document.getElementById(s);
+const firstIntro=document.querySelector('.hero p').textContent;
 function restore(){
+ document.querySelector('.hero p').textContent=firstIntro;
+ const suffix='.'+String(window.SafariPlayer?.profileKey?.()||'guest');
  let first=-1,count=0;
  const keys=['grammarSafari.winter.post.done','winter-lodge-complete','safari.winter.midnight.done'];
  document.querySelectorAll('.badge').forEach((el,i)=>{
-  let ok=false;try{ok=localStorage.getItem(keys[i])==='1'}catch{}
+  let ok=false;try{ok=localStorage.getItem(keys[i]+suffix)==='1'}catch{}
   el.classList.toggle('done',ok);el.textContent=ok?'✓ Пройден':['01 · Почта','02 · Поиск','03 · Финал'][i];
   if(ok)count++;else if(first===-1)first=i;
  });
  $('pass').textContent=count?'Пройдено квестов · '+count+' из 3':'Можно начать с любого';
  document.querySelector('.hero .label').textContent=count===3?'Зимняя экспедиция · Город спасён!':'Зимняя экспедиция · 0'+(first+1)+' / 03';
  let k=first<0?3:first;
- $('start').href=['post/','lodge/','midnight/','#games'][k];
+ $('start').href=['post/index.html','lodge/index.html','midnight/index.html','#games'][k];
  $('start').innerHTML=['На почту','В горный домик','К городской ёлке','К играм у ёлки'][k]+' <span>→</span>';
  if(count===3)document.querySelector('.hero p').textContent='Почта доставлена, звезда на месте, ёлка сияет. Пора запускать праздничный салют!';
 }
+function openMap(){
+ window.SafariPlayer?.start?.('Зимняя экспедиция · Карта',{canSwitchProfile:true,prev:()=>{location.href='../index.html'},next:()=>$('start').click(),prevLabel:'Карта Safari',nextLabel:'Продолжить',read:()=>$('listen').hidden?'':frost[selected][0]});
+ restore()
+}
+addEventListener('safari-profile-change',openMap);
 addEventListener('pageshow',restore);addEventListener('storage',restore);
 function speak(t){
  if(window.SafariPlayer?.say){window.SafariPlayer.say(t);return}
@@ -175,5 +183,6 @@ $('deck').onclick=e=>{
  selected=Number(b.dataset.i);b.classList.add('reveal');$('phrase').textContent=frost[selected][3];$('listen').hidden=false;speak(frost[selected][0])
 };
 $('listen').onclick=()=>speak(frost[selected][3]);
+openMap();
 </script>
 </body></html>

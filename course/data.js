@@ -249,7 +249,7 @@ The runners go [around|through|into] the pond. / Бегуны огибают п�
 const stories={
 be:`I [am] a {pilot}. / What is my job? / cook / Я пилот.
 My name [is] {Meg}. / What is my name? / May / Меня зовут Мэг.
-My two friends [are] {twins}. / Who are my friends? / cousins / Мои друзья близнецы.
+My two friends [are] {twins}. / Who are my friends? / cousins / Мои подруги близнецы.
 We [are] ready for a {flight}. / What are we ready for? / race / Мы готовы к полёту.`,
 simple:`Lena [lives] near a {forest}. / Where does Lena live? / beach / Лена живёт у леса.
 She [draws] a {bird} every day. / What does she draw? / fish / Каждый день она рисует птицу.
@@ -283,15 +283,15 @@ number:`At the farm we see {two} [ponies]. / How many ponies do we see? / five /
 One [child] feeds them {carrots}. / What do the ponies eat? / apples / Один ребёнок кормит их морковкой.
 Three [mice] run into a {hole}. / Where do the mice run? / box / Три мышки забегают в норку.
 Two [geese] swim in the {pond}. / Where do the geese swim? / lake / Два гуся плавают в пруду.`,
-demonstratives:`[This] hat here is {mine}. / Whose hat is here? / yours / Эта шляпа здесь моя.
-[These] boots here are {red}. / What colour are the boots here? / blue / Эти ботинки здесь красные.
+demonstratives:`[This] hat here is {mine}. / Whose hat is here? / yours / Вот эта шапка моя.
+[These] boots here are {red}. / What colour are the boots here? / blue / Эти сапоги красные.
 [That] boat over there is {empty}. / What is the boat like? / full / Вон та лодка пустая.
 [Those] bags over there belong to {Finn}. / Who owns the bags over there? / Mo / Вон те сумки принадлежат Финну.`,
 there:`There [is] a {tree} near our school. / What is near the school? / tower / Возле нашей школы стоит дерево.
 There [are] two {nests} in it. / What is in the tree? / kites / На нём два гнезда.
 There [are] {six} eggs in one nest. / How many eggs are in one nest? / four / В одном гнезде шесть яиц.
 There [is] a {feather} under the tree. / What is under the tree? / stone / Под деревом лежит перо.`,
-have:`My cousins [have] got a {tent}. / What have my cousins got? / boat / У моих двоюродных братьев есть палатка.
+have:`My cousins [have] got a {tent}. / What have my cousins got? / boat / У моего двоюродного брата и моей двоюродной сестры есть палатка.
 Kai [has] got a {torch}. / What has Kai got? / rope / У Кая есть фонарик.
 I [have] got a box of {biscuits}. / What is in my box? / grapes / У меня коробка печенья.
 Our dog [has] got a blanket and a {toy}. / What has the dog got with the blanket? / ball / У нашей собаки есть одеяло и игрушка.`,

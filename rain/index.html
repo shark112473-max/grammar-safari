@@ -158,8 +158,8 @@ dialog{padding:16px}.words{gap:7px}.words button{grid-template-columns:36px minm
 @media(max-width:375px){.words{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="../ux/ui.css?v=392"><script src="../ux/ui.js?v=392"></script></head>
+<body data-zone="legacy" data-screen="index">
 <div class="app">
 <header>
 <div class="brand"><svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="15" fill="#04746a"/><g fill="#ffda59" transform="rotate(-14 24 24)"><ellipse cx="9.5" cy="21" rx="4" ry="5.3"/><ellipse cx="18" cy="13" rx="4.3" ry="6"/><ellipse cx="29" cy="13" rx="4.3" ry="6"/><ellipse cx="38" cy="21" rx="4" ry="5.3"/><path d="M12 32Q24 10 36 32Q41 43 26 38Q24 37 22 38Q7 42 12 32"/></g></svg><span>Grammar <b>Safari</b></span></div>
@@ -219,7 +219,7 @@ dialog{padding:16px}.words{gap:7px}.words button{grid-template-columns:36px minm
 <footer class="bottom"><p id="footnote"></p><button id="restart">Сначала</button></footer>
 </div>
 <dialog id="dialog"></dialog><div id="sparkles" aria-hidden="true"></div>
-<script type="text/javascript" src="../player.js"></script>
+<script src="../ux/voices-core0.js?v=392"></script><script type="text/javascript" src="../player.js?v=392"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -289,6 +289,16 @@ function restore(){
  return fresh()
 }
 let data=restore(),k,id,q,replay,done=false,options=[],parts=[],selected=[],tip='',alertKind='',lastSpeech='',current=null,burstJob;
+if(globalThis.SafariPlayer?.isMuted){
+ data.sound=!globalThis.SafariPlayer.isMuted();
+ window.addEventListener('safari-sound-change',()=>{
+  const enabled=!globalThis.SafariPlayer.isMuted();
+  if(data.sound===enabled)return;
+  data.sound=enabled;
+  save();header();if($('listen'))$('listen').hidden=!data.sound;if(!data.sound)hush()
+ })
+}
+
 const save=()=>{try{localStorage.setItem(storage,JSON.stringify(data))}catch{}};
 const solved=()=>data.rounds.reduce((sum,r)=>sum+r.won.length,0);
 const finished=i=>!data.rounds[i].queue.length&&!data.rounds[i].again.length;
@@ -492,13 +502,13 @@ document.addEventListener('click',e=>{
  if(d.answer!=null){attempt(+d.answer);return}
  if(d.piece!=null){selectPiece(+d.piece);return}
  if(d.back!=null){selected.splice(+d.back,1);bridgeView();return}
- if(d.voice!=null){if(!data.sound){data.sound=true;header();if($('listen'))$('listen').hidden=false} speak(vocab[+d.voice][0]);return}
+ if(d.voice!=null){if(!data.sound){data.sound=true;globalThis.SafariPlayer?.setMuted?.(false);header();if($('listen'))$('listen').hidden=false} speak(vocab[+d.voice][0]);return}
  if(d.action==='close'){$('dialog').close();hush();return}
  if(d.action==='reset'){$('dialog').close();hush();let sound=data.sound;data=fresh();data.sound=sound;begin(0);return}
  if(d.action==='again'){data.rounds[k]=fresh().rounds[k];begin(k);return}
  switch(b.id){
  case 'dict':dictionary();break;
- case 'sound':data.sound=!data.sound;save();header();if(!data.sound)hush();if($('listen'))$('listen').hidden=!data.sound;break;
+ case 'sound':data.sound=!data.sound;globalThis.SafariPlayer?.setMuted?.(!data.sound);save();header();if(!data.sound)hush();if($('listen'))$('listen').hidden=!data.sound;break;
  case 'restart':confirmReset();break;
  case 'next':if(done)begin(k);break;
  case 'listen':speak(lastSpeech||say());break;

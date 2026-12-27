@@ -120,3 +120,8 @@ dialog .urlbox{margin-top:6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;border:1px solid var(--line);border-radius:18px;padding:14px;margin:18px 0;min-width:0}.levels legend,.levels label{font-size:14px;font-weight:720;color:var(--stone)}.levels select{display:block;width:100%;margin-top:5px;padding:7px;color:white;font-size:16px}.levelNote{grid-column:1/-1;font-size:15px!important;color:var(--foam)!important;margin:0!important}.roundBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px;border-radius:12px;padding:9px 14px;background:#153b40;color:#b5eddb;margin-bottom:12px}.roundBar span{font-weight:770;color:#ffdd97}.training{padding:9px 15px;border:1px solid var(--line);border-radius:13px;margin:8px 0 16px}.training summary{cursor:pointer;color:var(--sun);font-weight:bold}.stage button[hidden]{display:none!important}.setup>div{min-width:0}
+
+.roundTotals{font-size:15px;margin:6px 0 0;line-height:1.45;color:#ffe4a0}
+.finish:focus-visible{outline:2px solid #ffce61;outline-offset:3px}
+.finish .primary,footer .primary{min-height:44px}
+@media(max-width:550px){.finish .primary,footer .primary{width:100%}.finish{font-size:17px}}

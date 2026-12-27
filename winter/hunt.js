@@ -452,8 +452,8 @@ const verbPool=collect(`
 function verb(l,k,rng){
  const row=verbPool[k],v=row.slice(1,4),i=l===0?1:l===1?(k%2?2:1):Math.floor(rng()*3),answer=v[i];
  const wrong=shuffle([...new Set([...v,verbPool[(k+5)%36][i+1],verbPool[(k+12)%36][i+1],verbPool[(k+19)%36][i+1]])].filter(w=>w!==answer),rng).slice(0,2);
- const shown=v.map((w,j)=>j===i?'?':w);
- return {...str(row[4],answer,wrong,v.join(' · '),+row[0]),forms:shown,allForms:v,slot:i,voice:shown.map(w=>w==='?'?'blank':w).join(', ')};
+ const shown=v.map((w,j)=>j===i?'?':w===answer?'•••':w);
+ return {...str(row[4],answer,wrong,v.join(' · '),+row[0]),forms:shown,allForms:v,slot:i,voice:shown.map(w=>w==='?'||w==='•••'?'blank':w).join(', ')};
 }
 const times=[
  [['sunrise','at'],['Christmas Day','on'],['December','in'],['Monday morning','on'],['five o’clock','at'],['New Year’s Day','on'],['winter','in'],['night','at'],['the evening','in']],
@@ -470,11 +470,11 @@ function direction(l,k,rng,v=1){
  }
  const direction=['above','below','to the left of','to the right of'];
  const offsets=[-3,3,-1,1],words=['над','под','слева от','справа от'];
- const j=k/2%4,center=4,locus=center+offsets[j],left=l===0?center:locus,right=l===0?locus:center;
+ const j=(k/2+(l===2?v-1:0))%4,center=4,locus=center+offsets[j],left=l===0?center:locus,right=l===0?locus:center;
  const target=l===0?j:direction.indexOf(direction[[1,0,3,2][j]]);
  const object=nouns[grid[right]],ref=nouns[grid[left]];
- if(l===2&&k%4===0){
-  const t=k%8===0?[3,5]:[1,7];
+ if(l===2&&(k===0||k===10)){
+  const t=k===0?[3,5]:[1,7];
   return {...str('The '+nouns[grid[4]]+' is ___ the '+nouns[grid[t[0]]]+' and the '+nouns[grid[t[1]]]+'.','between',['behind','outside'],'Between значит между. Проверь оба края ряда.',5),grid};
  }
  return {...str('The '+object+' is ___ the '+ref+'.',direction[target],direction.filter((x,i)=>i!==target),direction[target]+' значит '+words[target]+'.',5),grid}
@@ -530,7 +530,7 @@ function url(id=mode){
 function sync(){try{history.replaceState(null,'',url())}catch{}}
 function message(text){const box=$('hunt-toast');box.hidden=false;box.textContent=text;clearTimeout(notice);notice=setTimeout(()=>box.hidden=true,3200)}
 const line=q=>q.forms?q.allForms.join(', '):q.chunks?q.answer:q.hints?q.text:q.translation?q.text:q.text.replace('___',q.answer);
-function sentence(q){return q.forms?q.voice:q.clues?q.clues.join(' ')+' '+q.text:q.chunks?q.answer:q.text.replace('___',' blank ')}
+function sentence(q){return q.forms?q.voice:q.clues?q.clues.join(' ')+' '+q.text:q.chunks?q.order.map(i=>q.chunks[i]).join(', '):q.text.replace('___',' blank ')}
 function speak(t){
  try{
  if(window.SafariPlayer?.say){window.SafariPlayer.say(t);return}
@@ -548,7 +548,7 @@ function dashboard(){
  root.innerHTML='<section class="paper"><div class="left"><div class="tag">Снежный город · Зимние задания</div><h1>Бюро зимних тайн</h1><p class="subtitle">Найди спрятанные свёртки, открой сейф или проверь показания свидетелей. Можно играть без таймера.</p><div class="row">'+btn('config:gifts','Искать подарки →','primary')+btn('config:test','Открыть тесты','bare')+'<a class="bare" href="?game=test&amp;level=B2">B2 · 5 вариантов →</a>'+'</div></div><div class="cover">'+pic(5)+'</div></section><div class="bar"><h2>Выбери дело</h2><div class="tools">'+rank.slice(0,3).map((s,i)=>btn('level:'+i,s,(i===l?'active ':'')+'slim',false,'aria-pressed="'+(l===i)+'"')).join('')+'</div></div><section class="tiles">'+kinds.map(id=>{
  const [name,img,desc,caption]=M[id];
  return '<a class="tile" href="'+esc(url(id))+'">'+pic(img)+'<div class="txt"><h3>'+name+'</h3><p>'+desc+'</p><div class="spread">'+caption+'<b>→</b></div></div></a>'
- }).join('')+'</section><div class="row"><a href="./">← К другим зимним играм</a></div>';
+ }).join('')+'</section><div class="row"><a href="./index.html">← К другим зимним играм</a></div>';
 }
 const options=(id,title,choices,val)=>'<label>'+title+'<select id="'+id+'">'+choices.map(([i,t])=>'<option value="'+i+'" '+(String(i)===String(val)?'selected':'')+'>'+t+'</option>').join('')+'</select></label>';
 const lessons={
@@ -579,6 +579,7 @@ function readCurrent(){
  const q=item(),p=state();
  if(p.done&&mode!=='test')return q.clues?q.why:line(q);
  if(mode==='gifts'&&!p.opened)return q.clue;
+ if(q.chunks&&p.order.length)return p.order.map(i=>q.chunks[i]).join(' ');
  return sentence(q)
 }
 function forward(){
@@ -586,14 +587,14 @@ function forward(){
  if(session.finished)return route('nextgame');
  const p=state(),q=item();
  if(mode==='test'||p.done)return route('next');
- if(mode==='safe'&&p.code.length===q.hints.length||mode==='editor'&&p.order.length===q.chunks.length)return route('check');
+ if(mode==='safe'&&p.code.length===q.hints.length||mode==='editor'&&p.order.length===q.chunks.length)return message('Проверь собранный ответ кнопкой под заданием.');
  message(mode==='gifts'&&!p.opened?'Сначала найди свёрток на картинке.':'Выполни задание, чтобы идти дальше.')
 }
 function begin(revisit=false){
  const questions=revisit?session.questions.filter((q,i)=>!session.progress[i].ok):series(mode,l,v,useWords);
  clearInterval(clock);resetVoice();
  session={questions,index:0,review:revisit,progress:questions.map(()=>({attempted:false,done:false,ok:false,choice:null,opened:false,nope:null,order:[],code:'',bad:[],feedback:'',hint:false})),finished:false,start:Date.now(),end:Date.now()+1000*seconds};
- if(!revisit)window.SafariPlayer?.start?.(label(),{read:readCurrent,next:forward,prev:()=>{if(session&&!dialog.open&&!session.finished)route(session.index?'prev':'exit')}});
+ if(!revisit)window.SafariPlayer?.start?.(label(),{read:readCurrent,next:forward,prev:()=>{if(session&&!dialog.open)route(session.finished?'leave':session.index?'prev':'exit')}});
  draw();toTop();
  if(seconds&&!revisit)clock=setInterval(tick,250)
 }
@@ -625,12 +626,12 @@ function answerButtons(q,p){
  }).join('')+'</div>'
 }
 function challenge(q,p){
- const voice=say(sentence(q));
+ const voice=p.done&&mode!=='test'?'':say(readCurrent());
  let right='',left=pic(q.img??5);
  
  if(mode==='gifts'){
-  left=room(q,p);
-  right=!p.opened?'<div class="tag">Найди свёрток · '+(session.index+1)+'</div><h2 lang="en">'+esc(q.clue)+'</h2><p>Нажми на нужный свёрток в комнате.</p><div class="row">'+say(q.clue)+btn('hint','Подсказка','bare slim')+'</div>'+(p.hint?'<p>'+q.hint+'</p>':''):'<div class="tag">Свёрток найден</div>'+(q.word?'<div style="width:min(106px,23vw);margin:8px auto;border-radius:16px">'+(window.SnowWords?.picture?.(q.word)||'')+'</div>':'')+'<p>'+(q.translation?'Выбери перевод.':'Вставь пропущенное слово.')+'</p><h2 lang="en">'+esc(q.text)+'</h2><div>'+voice+'</div>'+answerButtons(q,p)
+  left=p.opened?(q.word?window.SnowWords?.picture?.(q.word)||pic(q.img??5):pic(q.img??5)):room(q,p);
+  right=!p.opened?'<div class="tag">Найди свёрток · '+(session.index+1)+'</div><h2 lang="en">'+esc(q.clue)+'</h2><p>Нажми на нужный свёрток в комнате.</p><div class="row">'+say(q.clue)+btn('hint','Подсказка','bare slim')+'</div>'+(p.hint?'<p>'+q.hint+'</p>':''):'<div class="tag">Свёрток найден</div>'+'<p>'+(q.translation?'Выбери перевод.':'Вставь пропущенное слово.')+'</p><h2 lang="en">'+esc(q.text)+'</h2><div>'+voice+'</div>'+answerButtons(q,p)
  }
  if(mode==='test')right='<div class="tag">Вариант '+v+' · Вопрос '+(session.index+1)+'</div><h2 lang="en">'+esc(q.text)+'</h2><div>'+voice+'</div>'+answerButtons(q,p)+'<p class="hint">Можно вернуться к любому номеру и исправить ответ.</p>';
  if(mode==='detective'){
@@ -659,9 +660,10 @@ function challenge(q,p){
 }
 function draw(){
  const {questions,index,review}=session,q=item(),p=state(),count=questions.length,isTest=mode==='test',last=index===count-1;
- const meter='<div class="meter">'+session.progress.map((x,i)=>'<span class="'+(i===index?'current':x.done?isTest||x.ok?'pass':'fail':'')+'"></span>').join('')+'</div>';
+ window.SafariPlayer?.setNav?.({prevLabel:index===0?'Настройки':'Назад',nextLabel:last?isTest?'Сдать тест':'К результату':'Дальше'});
+ const meter='<div class="meter">'+session.progress.map((x,i)=>'<span class="'+(i===index?'current':x.done&&!isTest?(x.ok?'pass':'fail'):'')+'"'+(isTest&&x.done&&i!==index?' style="background:#91bad6"':'')+'></span>').join('')+'</div>';
  const bar='<div class="bar"><h2>'+M[mode][0]+'</h2><div class="tools"><span class="stat">'+(review?'Повтор':rank[l])+' · '+(index+1)+' / '+count+' · '+(isTest?'Ответов '+completed():'Баллы '+summary())+'</span>'+(timed()?'<b id="hunt-counter" class="digit">'+clockText(Math.max(0,Math.ceil((session.end-Date.now())/1000)))+'</b>':'')+btn('exit','К настройкам','bare slim')+'</div></div>';
- const numbers=isTest?'<div class="row">'+session.progress.map((x,i)=>btn('jump:'+i,i+1,'slim '+(i===index?'primary':x.done?'correct':'bare'))).join('')+'</div>':'';
+ const numbers=isTest?'<div class="row">'+session.progress.map((x,i)=>btn('jump:'+i,(i+1)+(x.done?' •':''),'slim '+(i===index?'primary':'bare'))).join('')+'</div>':'';
  const left=btn('prev','← Назад','bare',index===0);
  root.innerHTML=bar+meter+challenge(q,p)+'<div class="foot">'+left+btn('next',last?isTest?'Сдать тест →':'К результату →':'Дальше →','primary',!isTest&&!p.done)+'</div>'+numbers;
 }
@@ -678,7 +680,7 @@ function play(a,n){
   if(a==='hint')p.hint=true;
   if(a==='parcel'&&parcels[n]){
    if(n===q.place){p.opened=true;p.feedback='';p.nope=null}
-   else{p.nope=n;mark(false,'Здесь другой свёрток. '+q.hint)}
+   else{p.nope=n;p.searchMiss=true;p.feedback='Здесь другой свёрток. '+q.hint}
   }
   return
  }
@@ -698,7 +700,7 @@ function play(a,n){
   if(a==='check'&&p.code.length===q.hints.length){
    const j=range(p.code.length).find(i=>q.answer[i]!==p.code[i]);
    if(j===undefined)mark(true);
-   else{mark(false,'Проверь цифру № '+(j+1)+'. '+q.why);p.code=p.code.slice(0,j)}
+   else{mark(false,'Проверь цифру № '+(j+1)+'. Пересчитай нужные предметы на полках.');p.code=p.code.slice(0,j)}
   }
  }
  if(mode==='editor'){
@@ -708,7 +710,7 @@ function play(a,n){
   if(a==='check'&&p.order.length===q.chunks.length){
    const j=p.order.findIndex((i,k)=>q.chunks[i]!==q.chunks[k]);
    if(j<0)mark(true);
-   else{mark(false,'На месте № '+(j+1)+' нужен фрагмент '+q.chunks[j]+'. Продолжи с него.');p.order=p.order.slice(0,j)}
+   else{mark(false,'Проверь фрагмент № '+(j+1)+'. Верное начало осталось на месте.');p.order=p.order.slice(0,j)}
   }
  }
 }
@@ -718,12 +720,14 @@ function ask(title,help,button){
 function end(timeup=false){
  if(!session||session.finished)return;
  clearInterval(clock);session.finished=true;resetVoice();if(dialog.open)dialog.close();
+ window.SafariPlayer?.setNav?.({prevLabel:'Настройки',nextLabel:'Следующая игра'});
  const n=session.questions.length,total=summary(),miss=n-total,elapsed=Math.min(timed()?seconds:Infinity,Math.max(1,Math.floor((Date.now()-session.start)/1000)));
  if(!session.review)window.SafariPlayer?.finish?.(label(),total,n);
  const list=session.questions.map((q,i)=>{
   const p=session.progress[i],exact=q.clues?q.answer:q.forms?q.allForms.join(' · '):q.chunks?q.answer:q.hints?'Код '+q.answer:q.translation?q.text+' · '+q.answer:q.text.replace('___',q.answer);
   const review=mode==='test'&&p.choice!==null?'Твой ответ: '+esc(q.options[p.choice]):p.done?(p.ok?'С первой попытки':'С повтором'):'Нет ответа';
-  return '<section><div><span class="'+(p.ok?'':'bad')+'">'+(i+1)+'. '+(p.ok?'✓ ':'')+review+'</span><b>'+esc(exact)+'</b><p>'+esc(q.why)+'</p></div>'+say(q.clues?q.why:line(q))+'</section>'
+  const search=mode==='gifts'?(p.opened?(p.searchMiss||p.hint?' · Свёрток с помощью':' · Свёрток самостоятельно'):' · Свёрток не найден'):'';
+  return '<section><div><span class="'+(p.ok?'':'bad')+'">'+(i+1)+'. '+(p.ok?'✓ ':'')+review+search+'</span><b>'+esc(exact)+'</b><p>'+esc(q.why)+'</p></div>'+say(q.clues?q.why:line(q))+'</section>'
  }).join('');
  const step=kinds.indexOf(mode)+1,next=step<kinds.length?kinds[step]:kinds[0];
  const title=timeup?'Время вышло':miss?'Дело завершено':mode==='gifts'?'Все подарки открыты!':mode==='safe'?'Все сейфы открыты!':'Все ответы верны!';
@@ -795,4 +799,5 @@ window.addEventListener('pagehide',resetVoice);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 if(mode)config();else dashboard();
 })();
+
 

@@ -66,7 +66,12 @@ function url(game,seed){
  u.searchParams.set('set',game&&state?.custom?state.custom:W.token());
  if(game)u.searchParams.set('game',game);
  if(seed!==undefined)u.searchParams.set('seed',seed);
- u.searchParams.set('time',time);u.searchParams.set('count',count);u.searchParams.set('difficulty',difficulty);u.searchParams.set('rounds',rounds);
+ u.searchParams.set('time',time);u.searchParams.set('count',count);u.searchParams.set('difficulty',difficulty);u.searchParams.set('rounds',game&&state?.custom?1:rounds);
+ // Later rounds use a stable shuffle weighted by prior exposure. Restore that history, never the player's results.
+ if(game&&state?.prior.length){
+  u.searchParams.set('prior',state.prior.join('.'));
+  u.searchParams.set('rounds',1)
+ }
  return u.href
 }
 function replace(game,seed){try{history.replaceState(null,'',url(game,seed))}catch{}}
@@ -110,7 +115,7 @@ function save(){
  W.save([...chosen]);replace('');refreshExtras();
  if($('vCount')){
   $('vCount').textContent=chosen.size;
-  $('vStatus').textContent=W.stored()?'Выбор сохранён в этом браузере':'Выбор сохранён до закрытия страницы';
+  $('vStatus').textContent=W.stored()?'Выбор сохранён в этом браузере':'Набор открыт на этой странице';
   for(let b of root.querySelectorAll('[data-do="games"],[data-do="share"]'))b.disabled=!chosen.size
  }
 }
@@ -299,29 +304,48 @@ function clear(){
  window.SafariPlayer?.hide?.();
  try{window.speechSynthesis?.cancel()}catch{}
 }
+function newSeries(max){
+ return {index:1,max,score:0,total:0,elapsed:0,seen:new Map(),missed:new Map(),history:[]}
+}
+function linkedRound(){
+ const parts=params.get('prior')?.split('.');
+ if(!parts||parts.length>4)return null;
+ const series=newSeries(1);
+ for(const mask of parts){
+  const ids=W.decode(mask);
+  if(!ids)return null;
+  series.history.push(mask);
+  for(const id of ids)series.seen.set(id,1+(series.seen.get(id)||0))
+ }
+ return series
+}
 function pregame(mode,seed,subset=null,series=null){
  const why=blocked(mode);
  if(why){wordsPage();announce(why);return}
  clear();resetScroll();
  if(seed===undefined)seed=Math.floor(Math.random()*4294967296);
  const draw=rng(seed),[name,desc,n]=games[mode];
- const source=(subset||W.selected()).filter(w=>mode!=='verbs'||w.forms);
+ const source=(subset||W.selected()).filter(w=>mode!=='verbs'||w.forms).sort((a,b)=>a.id-b.id);
+ const prior=Array.isArray(series?.history)?series.history.slice():[];
+ 
  let nmax=count||source.length;
  let deck=shuffle(source,draw);
  if(series)deck.sort((a,b)=>(series.seen.get(a.id)||0)-(series.seen.get(b.id)||0));
  let pool=deck.slice(0,nmax);
- const s={mode,seed,name,draw,series:series||{index:1,max:subset?1:rounds,score:0,total:0,seen:new Map(),missed:new Map()},custom:subset?W.encode(source.map(w=>w.id)):null,source,pool,correct:new Set(),failed:new Set(),done:new Set(),i:0,round:0,retry:false,elapsed:0};
+ const s={mode,seed,name,draw,prior,series:series||newSeries(subset?1:rounds),custom:subset?W.encode(source.map(w=>w.id)):null,source,pool,correct:new Set(),failed:new Set(),done:new Set(),i:0,round:0,retry:false,elapsed:0};
  if(mode==='cross'){
   s.board=crossLayout(series?deck:source,Math.min(nmax,12),draw);
   s.pool=s.board.placed.map(it=>it.w);
   s.filled=new Map();s.locks=new Set();s.at=0
  }
- s.ranking=[s.name,difficulties[difficulty],s.pool.length+' слов',time?time/60+' мин':'Без таймера'].join(' · ');
+ s.series.title??=[s.name,difficulties[difficulty],s.series.max>1?s.series.max+' × '+(mode==='cross'?'до '+Math.min(nmax,12):s.pool.length):s.pool.length+' слов',time?time/60+' мин на раунд':'Без таймера'].join(' · ');
+ s.ranking=s.series.title;
+ s.series.history.push(W.encode(s.pool.map(w=>w.id)));
  state=s;
  for(const w of s.pool)s.series.seen.set(w.id,1+(s.series.seen.get(w.id)||0));
  replace(mode,seed);
  const help={context:'Прочитай предложение с пропуском. Подбери английское слово по русскому переводу. В конце проверь фразу на слух.',cross:'Нажми на подсказку или клетку. Вводи буквы кнопками или с клавиатуры. Слова из нескольких частей пиши слитно. За слово с первой попытки без подсказки даётся 1 балл.',listen:'Нажми на динамик. Если нет звука, раскрой слово. Выбери его перевод.',verbs:'Нужны три формы глагола. Выбери пропущенную форму. В конце можно повторить трудные слова.',letters:'Выбери буквы по порядку. Нажми на стрелку стирания, чтобы исправить последнюю букву.',flash:'Вспомни перевод. Переверни открытку и честно отметь, удалось ли тебе вспомнить слово.',pairs:'Нажми на английское слово и перевод. После верного ответа пара загорается. За ошибку пара вернётся в конце игры.'};
- root.innerHTML='<div class="vReady">'+pic(n,true)+'<div><div class="vMicro">Слов · '+s.pool.length+' · '+difficulties[difficulty]+' · Раунд '+s.series.index+' / '+s.series.max+' · '+(time?'Время · '+fmt(time):'Без таймера')+'</div><h1>'+name+'</h1><p>'+help[mode]+'</p><p class="vFine">'+(mode==='cross'?'Можно послушать слово. Подсказка открывает букву.':'По 1 баллу за слово с первой попытки. Ошибки вернутся на повтор.')+'</p><div class="vRow">'+btn('begin','Начать →','prime')+btn('roundlink','Ссылка на раунд')+'</div><div class="vRow">'+btn('games','← В игры','asLink')+btn('new','Другой раунд ↻','asLink')+'</div><details id="vBefore"><summary>Настроить сложность и раунды</summary>'+settings()+'</details></div></div>'
+ root.innerHTML='<div class="vReady">'+pic(n,true)+'<div><div class="vMicro">Слов · '+s.pool.length+' · '+difficulties[difficulty]+' · Раунд '+s.series.index+' / '+s.series.max+' · '+(time?'Время · '+fmt(time):'Без таймера')+'</div><h1>'+name+'</h1><p>'+help[mode]+'</p><p class="vFine">'+(mode==='cross'?'Можно послушать слово. Подсказка открывает букву.':mode==='flash'?'Самооценка. В рейтинг не входит.':'По 1 баллу за слово с первой попытки без подсказки. Ошибки вернутся на повтор.')+'</p><div class="vRow">'+btn('begin','Начать →','prime')+btn('roundlink','Ссылка на раунд')+'</div><div class="vRow">'+btn('games','← В игры','asLink')+btn('new','Другой раунд ↻','asLink')+'</div><details id="vBefore"><summary>Настроить сложность и раунды</summary>'+settings()+'</details></div></div>'
 }
 function begin(){
  const s=state;if(!s||s.started)return;
@@ -329,17 +353,19 @@ function begin(){
  if(s.mode==='cross')setCross(0);
  else if(s.mode==='pairs')newPairs();
  else prepare();
- const available=Object.keys(games).filter(mode=>!blocked(mode));
- const switchGame=d=>pregame(available[(available.indexOf(s.mode)+d+available.length)%available.length]);
+
  window.SafariPlayer?.start(s.ranking,{
-  prev:()=>switchGame(-1),next:()=>switchGame(1),
-  prevLabel:'Предыдущая игра',nextLabel:'Следующая игра',
+  prev:()=>{if(s!==state)return;if(!s.over&&s.mode==='cross')return moveCross(-1);navigate('games')},
+  next:()=>{if(s!==state)return;if(s.over)return navigate(s.series.index<s.series.max?'continue':'new');navigate(s.mode==='cross'?'forward':'next')},
+  prevLabel:'К играм',nextLabel:'Дальше',
   read:()=>{
+   if(s.over)return s.mode==='flash'?'Self check.':'Round complete.';
+   if(s.mode==='flash'&&difficulty==='hard'&&!s.turned)return 'Try to remember the word.';
    if(s.mode==='cross')return W.voice(s.pool[s.i]);
    if(s.mode==='pairs')return W.voice(s.a??s.left.find(w=>!s.matched.has(w.id))??s.left[0]);
    if(s.ok!==null)return s.w.sample;
    if(s.mode==='context')return s.w.cloze.replace('*',' blank ');
-   if(s.mode==='verbs')return s.w.forms.map((word,i)=>i===s.missing?'blank':W.voice(s.w,i)).join(', ');
+   if(s.mode==='verbs')return s.w.forms.map((word,i)=>hideVerb(s,i)?'blank':W.voice(s.w,i)).join(', ');
    return W.voice(s.w)
   }
  });
@@ -355,9 +381,29 @@ function status(s){
  const total=s.retry?s.again.length:s.pool.length,n=s.retry?s.i+(s.mode==='pairs'?s.matched.size:Number(s.ok!==null)):s.done.size;
  return '<div class="vHeads"><div><div class="vMicro">'+((s.retry?'Повтор слов':s.name)+' · Раунд '+s.series.index+' / '+s.series.max)+'</div><b>Готово · '+n+' из '+total+'</b></div><div class="vRow"><span class="vPoints">★ '+(s.series.score+s.correct.size)+'</span><span class="vTimer">'+(time?'Осталось':'Время')+' <b id="vClock">'+fmt(time?time-s.elapsed:s.elapsed)+'</b></span></div></div><div class="vTrack"><span style="width:'+n*100/total+'%"></span></div>'
 }
+function canAdvance(s){
+ return s.mode==='pairs'?s.matched.size===s.left.length:s.ok!==null
+}
+function nextLabel(s){
+ if(s.mode==='cross')return s.done.has(s.pool[s.i].id)?'Дальше':'Пропустить';
+ if(!canAdvance(s))return 'Дальше';
+ const end=s.i+(s.mode==='pairs'?s.left.length:1)>=(s.retry?s.again:s.pool).length;
+ return !end?'Дальше':!s.retry&&s.failed.size?'К повтору':s.series.index<s.series.max?'Итог раунда':'Итоги'
+}
 function drawGame(){
  const s=state;if(!s||s.over)return;
- root.innerHTML=status(s)+'<section class="vPlay">'+(s.mode==='cross'?drawCross(s):s.mode==='pairs'?drawPairs(s):drawSolo(s))+'</section><div class="vRow vBottom">'+btn('games','← К выбору игр','asLink')+btn('roundlink','Ссылка на раунд','asLink')+(s.mode==='cross'?btn('submit','Завершить раунд →','asLink'):'')+'</div>'
+ const scroll=s.mode==='cross'?(root.querySelector?.('.vClues')?.scrollTop||0):0;
+ window.SafariPlayer?.setNav?.({prevLabel:s.mode==='cross'?'Назад':'К играм',nextLabel:nextLabel(s)});
+ root.innerHTML=status(s)+'<section class="vPlay">'+(s.mode==='cross'?drawCross(s):s.mode==='pairs'?drawPairs(s):drawSolo(s))+'</section><div class="vRow vBottom">'+btn('games','← К выбору игр','asLink')+btn('roundlink','Ссылка на раунд','asLink')+(s.mode==='cross'?btn('submit','Завершить раунд →','asLink',!s.done.size):'')+'</div>';
+ if(s.mode==='cross'){
+  const pane=root.querySelector?.('.vClues'),active=pane?.querySelector?.('.active');
+  if(pane&&active){
+   pane.scrollTop=scroll;
+   const box=pane.getBoundingClientRect(),at=active.getBoundingClientRect();
+   if(at.top<box.top)pane.scrollTop-=box.top-at.top+3;
+   else if(at.bottom>box.bottom)pane.scrollTop+=at.bottom-box.bottom+3
+  }
+ }
 }
 function record(w,ok){
  const s=state;
@@ -382,19 +428,20 @@ function next(){
 function finish(timeout){
  const s=state;if(!s||s.over)return;
  clearInterval(interval);s.over=true;
- s.elapsed=Math.floor((Date.now()-s.started)/1000);
+ s.elapsed=Math.max(1,Math.round((Date.now()-s.started)/1000));
  const series=s.series;series.elapsed=(series.elapsed||0)+(timeout?time:s.elapsed);
  series.score+=s.correct.size;series.total+=s.pool.length;
  for(const w of s.pool)if(!s.correct.has(w.id))series.missed.set(w.id,w);
  const total=series.total,correct=series.score;
  const missed=[...series.missed.values()];
+ window.SafariPlayer?.setNav?.({prevLabel:'К играм',nextLabel:series.index<series.max?'Раунд '+(series.index+1):'Новая серия'});
  if(series.index<series.max){
   root.innerHTML='<div class="vResult"><div class="vMicro">'+s.name+' · Раунд '+series.index+' / '+series.max+'</div><h1>'+(timeout?'Время вышло!':'Раунд завершён')+'</h1><h2>За раунд · '+s.correct.size+' из '+s.pool.length+'</h2><p>Сумма баллов · '+correct+' из '+total+'</p><div class="vRow">'+btn('continue','Следующий раунд →','prime')+btn('games','К выбору игр')+'</div></div>';
   resetScroll();return
  }
- window.SafariPlayer?.finish(s.ranking,correct,total);
+ if(s.mode!=='flash')window.SafariPlayer?.finish(s.ranking,correct,total,series.elapsed);
  const more=pick(Object.keys(games).filter(k=>!blocked(k)),Object.keys(games).filter(k=>!blocked(k)).indexOf(s.mode)+1);
- root.innerHTML='<div class="vResult"><div class="vMicro">'+s.name+' · '+difficulties[difficulty]+' · Раундов '+series.max+' · '+fmt(series.elapsed)+'</div><h1>'+(timeout?'Время вышло!':correct===total?'Все слова собраны!':'Раунд завершён')+'</h1><h2>'+correct+' из '+total+' с первой попытки</h2><p>'+(missed.length?'Слова для повторения можно прослушать ниже.':'Отличная работа! Попробуй другую игру с этими же словами.')+'</p><div class="vRow">'+(missed.length?btn('errors','Повторить трудные','prime'):'')+btn('new','Новый раунд',missed.length?'':'prime')+btn('play:'+more,'Следующая игра →')+btn('games','Все игры')+'</div></div>'+
+ root.innerHTML='<div class="vResult"><div class="vMicro">'+s.name+' · '+difficulties[difficulty]+' · Раундов '+series.max+' · '+fmt(series.elapsed)+'</div><h1>'+(timeout?'Время вышло!':correct===total?'Все слова собраны!':'Раунд завершён')+'</h1><h2>'+correct+' из '+total+(s.mode==='flash'?' · самооценка, без рейтинга':' с первой попытки без подсказки')+'</h2><p>'+(missed.length?'Слова для повторения можно прослушать ниже.':'Отличная работа! Попробуй другую игру с этими же словами.')+'</p><div class="vRow">'+(missed.length?btn('errors','Повторить трудные','prime'):'')+btn('new','Новая серия',missed.length?'':'prime')+btn('play:'+more,'Следующая игра →')+btn('games','Все игры')+'</div></div>'+
  (missed.length?'<div class="vReview">'+missed.map(w=>'<article>'+wordImage(w)+'<div><b>'+w.en+'</b><span>'+w.ru+'</span>'+(w.forms?'<small>'+w.forms.join(' · ')+'</small>':'')+'</div>'+say(sayForms(w))+'</article>').join('')+'</div>':'');
  resetScroll()
 }
@@ -417,7 +464,7 @@ function prepare(){
   const choices=new Set([correct]);
   for(const v of shuffle(s.source,s.draw))if(choices.size<(difficulty==='easy'?2:difficulty==='hard'?6:4))choices.add(v.forms[s.missing]);
   if(choices.size<2)for(const str of w.forms)choices.add(str);
-  if(choices.size<2)choices.add(w.en+'s');
+  if(choices.size<2)choices.add(w.en==='read'?'reading':w.en+'s');
   s.options=shuffle([...choices],s.draw)
  }
 }
@@ -428,6 +475,9 @@ function soloAnswer(val){
  record(w,val);s.done.add(w.id);
  drawGame()
 }
+function hideVerb(s,i){
+ return i===s.missing||s.w.forms[i]===s.w.forms[s.missing]
+}
 function drawSolo(s){
  const w=s.w;
  const countHere=s.retry?s.again.length:s.pool.length;
@@ -435,7 +485,8 @@ function drawSolo(s){
  const image=wordImage(w);
  if(s.ok!==null){
   const text=w.forms&&s.mode==='verbs'?w.forms.join(' · '):w.en;
-  return '<div class="vSolo">'+head+image+'<div class="vMessage '+(s.ok?'ok':'wrong')+'" role="status">'+(s.ok?'✓ Верно!':'Запомни ответ')+'</div><h2 lang="en">'+text+'</h2><p>'+w.ru+'</p><div class="vExample"><span lang="en">'+w.sample+'</span>'+say(w.sample,'Фраза')+'</div><div class="vRow">'+say(text.replaceAll(' · ',', '),'Послушать')+btn('next',s.i+1<countHere?'Дальше →':!s.retry&&s.failed.size?'К повтору →':'Итоги →','prime')+'</div></div>'
+  const attempt=!s.ok&&s.mode==='letters'?'<p>Твой ответ · '+s.picked.map(i=>s.pieces[i]).join('')+'</p>':'';
+  return '<div class="vSolo">'+head+image+'<div class="vMessage '+(s.ok?'ok':'wrong')+'" role="status">'+(s.ok?(s.reveal?'Верно с текстом · без балла':'✓ Верно!'):'Запомни ответ')+'</div>'+attempt+'<h2 lang="en">'+text+'</h2><p>'+w.ru+'</p><div class="vExample"><span lang="en">'+w.sample+'</span>'+say(w.sample,'Фраза')+'</div><div class="vRow">'+say(s.mode==='verbs'?sayForms(w):W.voice(w),'Послушать')+btn('next',nextLabel(s)+' →','prime')+'</div></div>'
  }
  let body='';
  if(s.mode==='flash'){
@@ -449,11 +500,11 @@ function drawSolo(s){
  }
  if(s.mode==='listen'){
   body=(difficulty==='easy'?image:'')+'<h2>Что прозвучало?</h2>'+say(W.voice(w),'Послушать')+
-  (s.reveal?'<div class="vAnswer">'+w.en+'</div>':btn('reveal','Показать слово','asLink'))+
+  (s.reveal?'<div class="vAnswer">'+w.en+'</div>':btn('reveal','Показать слово без балла','asLink'))+
   '<div class="vAnswers">'+s.options.map((x,i)=>btn('answer:'+i,x.ru)).join('')+'</div>'
  }
  if(s.mode==='verbs'){
-  body=(difficulty==='easy'?image:'')+'<h2>'+w.ru+'</h2><div class="vForms">'+w.forms.map((f,i)=>'<div class="'+(i===s.missing?'gap':'')+'"><small>'+['Начальная форма','Past Simple','Причастие V3'][i]+'</small><b>'+(i===s.missing?'?':f)+'</b></div>').join('')+'</div><div class="vAnswers">'+s.options.map((x,i)=>btn('answer:'+i,x)).join('')+'</div>'
+  body=(difficulty==='easy'?image:'')+'<h2>'+w.ru+'</h2><div class="vForms">'+w.forms.map((f,i)=>'<div class="'+(i===s.missing?'gap':'')+'"><small>'+['Начальная форма','Past Simple','Причастие V3'][i]+'</small><b>'+(i===s.missing?'?':hideVerb(s,i)?'•••':f)+'</b></div>').join('')+'</div><div class="vAnswers">'+s.options.map((x,i)=>btn('answer:'+i,x)).join('')+'</div>'
  }
  if(s.mode==='letters'){
   let offset=0;
@@ -469,19 +520,25 @@ function newPairs(){
  const block=difficulty==='easy'?3:difficulty==='hard'?6:4;
  s.left=items.slice(s.i,s.i+block);
  if(items.length-s.i===block+1)s.left.pop();
- s.right=shuffle(s.left,s.draw);s.matched=new Set();s.a=null;s.b=null;s.msg='Выбери слово и его перевод.';
- if(s.right.length>1&&s.right.every((x,j)=>x===s.left[j]))s.right.push(s.right.shift())
+ s.right=shuffle(s.left,s.draw);
+ if(s.left.length===1){
+  const decoy=s.pool.find(w=>w.id!==s.left[0].id);
+  if(decoy)s.right=shuffle([...s.right,decoy],s.draw)
+ }
+ s.matched=new Set();s.a=null;s.b=null;s.msg=s.left.length===1?'Выбери верный перевод. Один вариант лишний.':'Выбери слово и его перевод.';
+ if(s.right.length===s.left.length&&s.right.length>1&&s.right.every((x,j)=>x===s.left[j]))s.right.push(s.right.shift())
 }
 function matchPair(side,n){
  const s=state;
  const w=(side==='a'?s.left:s.right)[n];if(s.matched.has(w.id))return;
+ if(!s.a&&!s.b)s.anchor=side;
  s[side]=s[side]===w?null:w;
  if(s.a&&s.b){
   if(s.a===s.b){
    s.matched.add(s.a.id);record(s.a,true);
    s.msg='✓ '+s.a.en+' · '+s.a.ru
   }else{
-   record(s.a,false);record(s.b,false);
+   record(s.left.length===1?s.a:s[s.anchor],false);
    s.msg='Это разные слова. Подбери другую пару.'
   }
   s.a=null;s.b=null
@@ -494,12 +551,12 @@ function drawPairs(s){
   return '<div class="vPair">'+btn('pair'+side+':'+j,(side==='a'?wordImage(w):'')+(done?'✓ ':'')+(side==='a'?w.en:w.ru),done?'solved':w===s[side]?'active':'',done)+(side==='a'?say(W.voice(w)):'')+'</div>'
  }).join('')+'</div>';
  const ready=s.matched.size===s.left.length;
- return '<div class="vCouples"><h2>Найди пары</h2><div class="vPairGrid">'+col('a',s.left)+col('b',s.right)+'</div><p role="status">'+s.msg+'</p>'+btn('next','Дальше →','prime',!ready)+'</div>'
+ return '<div class="vCouples"><h2>Найди пары</h2><div class="vPairGrid">'+col('a',s.left)+col('b',s.right)+'</div><p role="status">'+s.msg+'</p>'+btn('next',nextLabel(s)+' →','prime',!ready)+'</div>'
 }
 function setCross(index,k){
- const s=state,it=s.board.placed[index];s.i=index;
+ const s=state,it=s.board.placed[index];s.i=index;s.crossTap=k??null;
  s.at=k&&it.loc.includes(k)?it.loc.indexOf(k):Math.max(0,it.loc.findIndex(x=>!s.filled.has(x)));
- s.msg='Выбери букву на панели или нажми её на клавиатуре.';
+ s.msg='Нажми на клетку или перевод, чтобы услышать слово. На пересечении нажми ещё раз для смены слова.';
  const choices=new Set(it.str.split(''));
  for(const ch of shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],rng(s.seed+index+1)))if(choices.size<Math.max(difficulty==='easy'?6:difficulty==='hard'?26:9,it.str.length))choices.add(ch);
  s.keys=shuffle([...choices],rng(s.seed+index+731))
@@ -514,7 +571,7 @@ function moveCross(dir){
  drawGame()
 }
 function crossKey(ch){
- const s=state,it=s.board.placed[s.i],loc=it.loc;
+ const s=state,it=s.board.placed[s.i],loc=it.loc;s.crossTap=null;
  if(s.done.has(it.w.id))return;
  if(ch==='erase'){
   let i=s.at;
@@ -560,9 +617,9 @@ function drawCross(s){
   const active=it.loc.includes(c.k),filled=s.filled.get(c.k);
   return '<button class="vCell '+(active?'inLine ':'')+(s.locks.has(c.k)?'fixed ':'')+(c.k===it.loc[s.at]&&!solved?'cursor':'')+'" style="grid-area:'+(c.y-b.minY+1)+'/'+(c.x-b.minX+1)+'" data-do="cell:'+c.k+'" aria-label="Строка '+(c.y-b.minY+1)+', столбец '+(c.x-b.minX+1)+', '+(filled||'пусто')+'">'+(c.num?'<small>'+c.num+'</small>':'')+'<b>'+(filled||'')+'</b></button>'
  }).join('')+'</div>';
- const clues='<div class="vClues">'+b.placed.map((entry,j)=>btn('clue:'+j,(s.done.has(entry.w.id)?'✓ ':'')+num(entry)+' '+entry.w.ru,s.i===j?'active':s.done.has(entry.w.id)?'solved':'')).join('')+'</div>';
+ const clues='<div class="vClues">'+b.placed.map((entry,j)=>'<div class="vSpokenClue">'+btn('clue:'+j,(s.done.has(entry.w.id)?'✓ ':'')+num(entry)+' '+entry.w.ru,s.i===j?'active':s.done.has(entry.w.id)?'solved':'')+'<button type="button" class="vSpeak" data-do="crossvoice:'+j+'" aria-label="Послушать слово '+num(entry)+' · '+entry.w.ru+'">'+voiceIcon+'</button></div>').join('')+'</div>';
  const keys='<div class="vKeys">'+s.keys.map(ch=>btn('key:'+ch,ch,'',solved)).join('')+btn('erase','⌫','',solved,'aria-label="Стереть букву"')+'</div>';
- return '<div class="vCross"><div class="vBoard">'+matrix+'</div><div class="vPuzzle"><div class="vMicro">Кроссворд · '+it.w.level+'</div><h2>'+num(it)+' '+it.w.ru+' <small>('+it.w.en.split(' ').map(w=>w.replace(/[^A-Z]/ig,'').length).join(' + ')+')</small></h2>'+keys+'<div class="vRow">'+say(W.voice(it.w),'Слово')+btn('hint','Буква','',solved)+btn('forward',solved?'Дальше →':'Пропустить →','prime')+'</div><p role="status">'+s.msg+'</p>'+clues+'</div></div>'
+ return '<div class="vCross"><div class="vBoard">'+matrix+'</div><div class="vPuzzle"><div class="vMicro">Кроссворд · '+it.w.level+'</div><h2>'+num(it)+' '+it.w.ru+' <small>('+it.w.en.split(' ').map(w=>w.replace(/[^A-Z]/ig,'').length).join(' + ')+')</small></h2>'+keys+'<div class="vRow">'+say(W.voice(it.w),'Слушать')+btn('hint','Буква','',solved)+btn('forward',solved?'Дальше →':'Пропустить →','prime')+'</div><p role="status">'+s.msg+'</p>'+clues+'</div></div>'
 }
 function navigate(action){
  const [verb,arg]=action.split(':'),s=state,n=Number(arg);
@@ -579,7 +636,10 @@ function navigate(action){
  if(verb==='core'){useCore(n);return}
  if(verb==='allVerbs'){allVerbs();return}
  if(verb==='words'){wordsPage();return}
- if(verb==='games'){gamesPage();return}
+ if(verb==='games'){
+  if(s?.started&&(!s.over||s.series.index<s.series.max)&&!window.confirm('Выйти из серии? Очки незавершённой серии не сохранятся.'))return;
+  gamesPage();return
+ }
  if(verb==='level'){allLevels(arg);return}
  if(verb==='all'||verb==='none'){allLevels(verb);return}
  if(verb==='toggle'){
@@ -601,23 +661,36 @@ function navigate(action){
  }
  if(!s.started||s.over)return;
  if(s.deadline&&Date.now()>=s.deadline){finish(true);return}
- if(verb==='submit'){finish(false);return}
+ if(verb==='submit'){
+  if(s.mode!=='cross')return;
+  if(!s.done.size)return announce('Сначала разгадай хотя бы одно слово. Выйти без результата можно через К выбору игр.');
+  if(s.done.size<s.pool.length&&!window.confirm('Осталось слов без ответа · '+(s.pool.length-s.done.size)+'. Завершить раунд сейчас?'))return;
+  finish(false);return
+ }
  if(s.mode==='cross'){
   if(verb==='forward')return moveCross(1);
   if(verb==='hint'||verb==='erase'||verb==='key')return crossKey(arg||verb);
-  if(verb==='clue')setCross(n);
+  if(verb==='clue'||verb==='crossvoice'){
+   if(!s.board.placed[n])return;
+   if(verb==='clue'||s.i!==n)setCross(n);
+   if(verb==='crossvoice'||!window.SafariPlayer?.isMuted?.())speak(W.voice(s.board.placed[n].w))
+  }
   if(verb==='cell'){
    const c=s.board.cells.get(arg);if(!c)return;
    let j=c.items.includes(s.i)?s.i:c.items[0];
-   if(c.items.length===2&&(s.done.has(s.pool[j].id)||s.board.placed[s.i].loc[s.at]===arg))j=c.items.find(x=>x!==j);
-   setCross(j,arg)
+   if(c.items.length===2&&(s.crossTap===arg||(!c.items.includes(s.i)&&s.done.has(s.pool[j].id))))j=c.items.find(x=>x!==j);
+   setCross(j,arg);
+   if(!window.SafariPlayer?.isMuted?.())speak(W.voice(s.board.placed[j].w))
   }
   drawGame();return
  }
- if(verb==='next'){next();return}
+ if(verb==='next'){
+  if(!canAdvance(s))return announce(s.mode==='pairs'?'Сначала соедини все пары.':s.mode==='flash'?'Переверни открытку и оцени свой ответ.':'Сначала ответь на вопрос.');
+  next();resetScroll();return
+ }
  if(verb==='paira'||verb==='pairb')return matchPair(verb.slice(-1),n);
  if(verb==='flip')s.turned=true;
- if(verb==='reveal')s.reveal=true;
+ if(verb==='reveal'&&s.mode==='listen'&&s.ok===null){s.reveal=true;record(s.w,false)}
  if(verb==='knew'||verb==='forgot')return soloAnswer(verb==='knew');
  if(verb==='answer')return soloAnswer((s.mode==='listen'||s.mode==='context')?s.options[n]===s.w:s.options[n]===s.w.forms[s.missing]);
  if(verb==='letter'&&s.picked.length<s.goal&&!s.picked.includes(n))s.picked.push(n);
@@ -658,6 +731,7 @@ const entry=params.get('game');
 if(entry==='core'&&!params.has('set'))useCore(/^[1-7]$/.test(params.get('pack'))?+params.get('pack'):0);
 else if(entry==='table'&&!params.has('set'))allVerbs();
 else if(entry==='menu')gamesPage();
-else if(Object.hasOwn(games,entry))pregame(entry,params.has('seed')&&/^\d{1,10}$/.test(params.get('seed'))?+params.get('seed')>>>0:undefined);
+else if(Object.hasOwn(games,entry))pregame(entry,params.has('seed')&&/^\d{1,10}$/.test(params.get('seed'))?+params.get('seed')>>>0:undefined,null,linkedRound());
 else wordsPage();
 })();
+

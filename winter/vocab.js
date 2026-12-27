@@ -41,9 +41,9 @@ const lines=[
 'There is * on the roof.|Our * has a carrot nose.|I love * in the mountains.|The lake is full of *.|The * is blue.|I can hear the *.|Snowflakes * from the sky.|Please * at the stars.|I can * the moon.|My hands are *.|The snow is *.|My boots are *.',
 'We drink * after skating.|We have a chocolate *.|I want a red *.|Would you like an *?|I drink * for breakfast.|There is tea in my *.|We * dinner at six.|I want to * some water.|Dad and I * dinner.|Be careful! The tea is *.|This cake is very *.|I am * after the walk.',
 'My * is on my head.|Put a * around your neck.|My * has two pockets.|I wear * in the snow.|Catch the red *.|This * is fun.|We * outside in winter.|Can you * in the snow?|Can you * over the box?|That train is *.|The old bus is very *.|My friends are * today.',
-'We live in a small *.|Our * has lots of lights.|The * stops here.|We make snowmen in the *.|I buy cards at the *.|Look at the * on the wall.|We * to school by bus.|We * in the park.|Please * at the red light.|The road is *.|Winter days are *.|I have a * bike.',
+'We live in a small *.|Our * has lots of lights.|The * stops here.|We make snowmen in the *.|I buy cards at the *.|Look at the * on the wall.|We * to school on foot.|We * in the park.|Please * at the red light.|The road is *.|Winter days are *.|I have a * bike.',
 'My * is at home.|This is my * Ben.|Our * has a red roof.|Please close the *.|Look out of the *.|I like this Christmas *.|We * together at school.|Can you * to this song?|Can you * me?|Inside the house it is *.|Our cat is *.|Have a * day!',
-'There is a toy in my *.|Tie a * around the box.|Put the card in an *.|I am writing a * to my friend.|Look at the tiny * on the tree.|Can you see the * on the table?|Please * the box in gold paper.|We * the tree together.|I want to * this card to Ben.|The lights are very *.|This star is made of *.|The ball is *.',
+'There is a toy in my *.|Tie a * around the box.|Put the card in an *.|I am writing a * to my friend.|Look at the tiny * on the tree.|Can you see the * on the table?|Please * the box in gold paper.|We * the tree together.|I want to * this card to Ben.|The lights are very *.|The star is * and the bell is gold.|The ball is *.',
 'One * lands on my nose.|I see a grey * above us.|We walk through the *.|The children run down the *.|The * is high in the sky.|A * is coming.|Snow can * in the sun.|The wind can * my hat away.|The stars * at night.|It is a * morning.|The road is very *.|It is too * to fly a kite.',
 'I found a * in my stocking.|Can I have one *?|We made an apple *.|A squirrel has a *.|I like * in my tea.|My * has a big handle.|We * biscuits at home.|Please * the cake into six pieces.|We * our sweets with friends.|This pie is *.|The bread is fresh and *.|No more cake. I am *.',
 'My * keep my hands warm.|Ben is making a *.|Where are my *?|My * have silver blades.|Who won the *?|These * have five fingers.|We * on the ice.|Can you * a snowball?|Try to * the ball.|Our team is *.|We are * after the race.|It is an * game.',
@@ -438,7 +438,8 @@ function decode(code){
 let current=null,stored=true;
 function save(ids){
  const token=encode(ids);
- current=decode(token);
+ if(shared&&token===encode(shared))return token;
+ shared=null;current=decode(token);
  try{host.localStorage.setItem(key,token);stored=true}catch{stored=false}
  return token
 }
@@ -446,7 +447,9 @@ function selected(){return current.map(id=>list[id])}
 const read=()=>{try{return decode(host.localStorage.getItem(key))}catch{stored=false;return null}};
 let shared=null;
 try{shared=decode(new URLSearchParams(host.location.search).get('set'))}catch{}
-if(shared)save(shared);
+// Opening a pupil link should not overwrite this device's own saved word list.
+if(shared){current=shared;stored=false}
 else current=read()??list.filter(w=>w.level==='A1').map(w=>w.id);
 host.SnowWords={list,picture,voice,selected,save,token:()=>encode(current),encode,decode,levels,themes,positions,captions,stored:()=>stored};
 })(typeof window==='object'?window:globalThis);
+

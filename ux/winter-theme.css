@@ -1,0 +1,403 @@
+/* The northern town. Keep the sky behind the game, and the snowfall inside the art. */
+body[data-zone="winter"] {
+  --w-sun:#ffcf56;
+  --w-glass:linear-gradient(148deg,#204a71f5,#123251 63%,#112849);
+  --w-deep:linear-gradient(136deg,#173e62fa,#102747 84%);
+  --w-shade:inset 0 1px 0 #c9fcff1f, 0 4px 0 #05182e75, 0 14px 28px -17px #030921ee;
+  --w-edge:#ade7ff48;
+  --w-stars:radial-gradient(circle,#fff 0 .8px,transparent 1.65px) 25px 33px/173px 111px,
+      radial-gradient(circle,#d0edff 0 1.4px,transparent 2.4px) 100px 16px/241px 174px,
+      radial-gradient(circle,#c1fff7 0 1px,transparent 1.8px) 35px 52px/102px 137px;
+  --gold:#ffda74; --mint:#92ffdc; --copy:#d5e8fc;
+  --hunt-frost:#d5ebff;--hunt-sun:#ffda74;
+  font-family:var(--sf-font,'Safari',system-ui,sans-serif);
+  min-height:100vh;
+  background:#06172f;
+  isolation:isolate;
+}
+body[data-zone="winter"]::before,body[data-zone="winter"]::after {
+  content:"";
+  position:fixed;inset:0;pointer-events:none;
+  animation:none;transform:none;
+}
+body[data-zone="winter"]::before {
+  z-index:-2;
+  background:
+    radial-gradient(ellipse 66% 32% at 75% -8%,#28acaa73,transparent),
+    radial-gradient(ellipse 63% 46% at 14% 0%,#1d599d99,transparent),
+    radial-gradient(ellipse 53% 55% at -16% 84%,#1177816b,transparent),
+    radial-gradient(ellipse 56% 51% at 105% 72%,#533d926b,transparent),
+    linear-gradient(172deg,#081f3b,#06162e 53%,#05152c);
+}
+body[data-zone="winter"]::after {
+  z-index:-1;background:var(--w-stars);opacity:.28;
+  mask-image:linear-gradient(90deg,black,transparent 40%,transparent 65%,black);
+}
+body[data-zone="winter"]:is([data-screen="index"],[data-screen="vocab"])::before {
+  inset:-6% -8%;
+  background:
+    radial-gradient(ellipse 60% 19% at 84% 3%,#23eeae7f,transparent),
+    radial-gradient(ellipse 34% 64% at 109% 41%,#0380849f,transparent),
+    radial-gradient(ellipse 42% 52% at -4% 12%,#3370c6a9,transparent),
+    radial-gradient(ellipse 60% 46% at -4% 86%,#5f58ac60,transparent),
+    radial-gradient(ellipse 25% 80% at 103% 110%,#4651ac60,transparent),
+    linear-gradient(145deg,#123759,#071b37 44%,#0a1a39 85%);
+}
+body[data-zone="winter"] :is(header,nav,h1,h2,h3,button,input,select,.brand,.vBrand,.logo),
+body[data-zone="winter"] :is(#hunt,#vocabApp,#arcade,.wrap) {
+  font-family:var(--sf-font,'Safari',system-ui,sans-serif);
+}
+body[data-zone="winter"] :is(h1,h2,h3) {font-weight:900;letter-spacing:-.032em;text-wrap:balance}
+body[data-zone="winter"] h1 {text-shadow:0 3px 0 #05162b88,0 6px 18px #01142630}
+body[data-zone="winter"] :is(.brand,.vBrand,.logo) {
+  font-weight:900;letter-spacing:-.035em;color:#fffbef;
+}
+body[data-zone="winter"] :is(.brand,.vBrand,.logo) svg{filter:drop-shadow(0 3px 7px #3cf7e344)}
+body[data-zone="winter"] nav a:not(:hover){color:#eaf6ff}
+body[data-zone="winter"] :is(nav a,.links a):hover {text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+body[data-zone="winter"] :is(a,button,select,input):focus-visible {
+  outline:3px solid #fff9d8;outline-offset:3px;
+}
+body[data-zone="winter"] :is(.eyebrow,.vMicro,.kicker,.over,.tag) {font-weight:850}
+/* Frost around the rim, clear central image. */
+body[data-zone="winter"][data-screen="index"] .hero,
+body[data-zone="winter"] .vHero {
+  border-radius:28px;border-color:#94e4fc7a;
+  box-shadow:0 16px 40px -17px #000b22,0 4px #0412269e,inset 0 0 0 4px #dafaff12;
+}
+body[data-zone="winter"][data-screen="index"] .hero:after,
+body[data-zone="winter"] .vHero:after {
+  position:absolute;content:"";inset:-240px -40px 0;z-index:-1;
+  opacity:.75;pointer-events:none;animation:none;
+  background:
+    radial-gradient(circle,#fbfeff 0 1px,transparent 1.8px) 21px 24px/143px 120px,
+    radial-gradient(circle,#fff 0 1.8px,transparent 2.5px) 75px 96px/218px 240px,
+    radial-gradient(circle,#f1ffff8c 0 3px,transparent 5px) 235px 118px/330px 240px,
+    radial-gradient(circle,#e5fcff99 0 1.5px,transparent 2.4px) 2px 172px/197px 240px;
+  mask-image:linear-gradient(to left,#000 38%,transparent 85%);
+}
+body[data-zone="winter"] .vHero:before{z-index:-2}
+body[data-zone="winter"][data-screen="index"] .hero .label,
+body[data-zone="winter"] .vHero .vMicro {
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid #94e8e864;border-radius:20px;
+  padding:6px 12px;color:#b1ffed;font-weight:850;
+  background:#0f3753d4;letter-spacing:.065em;max-width:100%;
+}
+body[data-zone="winter"][data-screen="index"] .hero .label:before,
+body[data-zone="winter"] .vHero .vMicro:before{
+  content:"";width:.95em;height:1.13em;display:inline-block;background:var(--w-sun);
+  clip-path:polygon(50% 0,62% 35%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 35%);
+}
+body[data-zone="winter"][data-screen="index"] .hero h1 {
+  line-height:1.025;color:#fffdf0;letter-spacing:-.042em;
+  text-shadow:0 3px 0 #326388,0 7px 16px #01193999;
+}
+body[data-zone="winter"][data-screen="index"] .hero h1 em{
+  color:#ffda64;text-shadow:0 3px 0 #9c541d,0 8px 18px #09193ba3;
+}
+body[data-zone="winter"][data-screen="index"] .hero p,
+body[data-zone="winter"] #vocabApp .vHero p {font-weight:660;color:#f2faff;text-shadow:0 2px 7px #00132e}
+body[data-zone="winter"][data-screen="index"] .hero .button {gap:20px;min-height:48px;padding:11px 20px;font-size:17px}
+body[data-zone="winter"] :is(#arcade,#hunt) :is(.banner,.paper),
+body[data-zone="winter"][data-screen="post"] :is(.hero,.finish) {
+  border-color:#90e0ff57;
+  background:radial-gradient(ellipse at 2% -10%,#16888660,transparent 60%),var(--w-deep);
+  box-shadow:var(--w-shade);
+}
+body[data-zone="winter"] :is(#arcade,#hunt) .cover:after,
+body[data-zone="winter"][data-screen="post"] .heroArt:after{
+  pointer-events:none;box-shadow:inset 0 1px 0 #fff2;
+}
+body[data-zone="winter"] #arcade .banner .cover:before,
+body[data-zone="winter"] #hunt .paper .cover:before,
+body[data-zone="winter"][data-screen="post"] .heroArt:before {
+  position:absolute;inset:-240px -40px 0;
+  z-index:1;content:"";pointer-events:none;opacity:.7;
+  background:radial-gradient(circle,#fff 1px,transparent 1.9px) 0 22px/77px 120px,
+    radial-gradient(circle,#f0ffffdd 1.7px,transparent 3px) 31px 90px/125px 240px;
+}
+body[data-zone="winter"] :is(.stage,.setbox,.vPlay,.vReady,.vOptions,.vResult,.vSide),
+body[data-zone="winter"] #hunt .panel,
+body[data-zone="winter"][data-screen="lodge"] main,
+body[data-zone="winter"][data-screen="midnight"] .panel,
+body[data-zone="winter"][data-screen="post"] .board {
+  border-color:var(--w-edge);background:var(--w-deep);box-shadow:var(--w-shade);
+}
+body[data-zone="winter"] #vocabApp .vToolbar,
+body[data-zone="winter"][data-screen="index"] .textLine{
+  background:#102f50f5;border-color:#9adcff6b;box-shadow:0 8px 20px #02152e56;
+}
+body[data-zone="winter"] #vocabApp .vWord:has(input:checked) {
+  border-color:#76dfd475;background:linear-gradient(135deg,#164f61,#123656);
+  box-shadow:inset 3px 0 0 #5ee3c3a9;
+}
+body[data-zone="winter"] #vocabApp .vWord input {accent-color:#7dfade}
+body[data-zone="winter"] #vocabApp .vWord .vSpeak:hover{color:#fff3b2;background:#82f6e423}
+body[data-zone="winter"] :is(.vTrack,progress){box-shadow:0 0 0 1px #b0ffff1e}
+body[data-zone="winter"] .vTrack span{
+  border-radius:99px;background:linear-gradient(90deg,#51efc2,#b6f7e3,#ffdf81);
+}
+body[data-zone="winter"] #vocabApp .vReady>.vPic,body[data-zone="winter"] #hunt .config>.pic,
+body[data-zone="winter"] #arcade .intro>.photo{
+  box-shadow:0 0 0 2px #aaccdc42,0 8px 24px -8px #000924bf;
+}
+body[data-zone="winter"] #arcade .tile,body[data-zone="winter"] #hunt .tile,
+body[data-zone="winter"] #vocabApp .vGame,body[data-zone="winter"][data-screen="index"] :is(.card,.game,.word,.gateway){
+  background:var(--w-glass);border-color:#b3edff45;
+  box-shadow:var(--w-shade);isolation:isolate;
+}
+body[data-zone="winter"][data-screen="index"] .gateway:nth-child(3n+1){
+  background:linear-gradient(130deg,#654266,#42284c 90%);border-color:#e0afde44;
+}
+body[data-zone="winter"][data-screen="index"] .gateway:nth-child(3n+2){
+  background:linear-gradient(128deg,#125966,#10384d);border-color:#7effdc4d;
+}
+body[data-zone="winter"][data-screen="index"] :is(.gateway,.game,.word) .face {
+  box-shadow:0 0 0 1px #def8ff38,0 4px 9px #071a396b;
+}
+body[data-zone="winter"][data-screen="index"] .word {align-items:stretch}
+body[data-zone="winter"][data-screen="index"] .word .voice {background:#0b2949;color:#b9f5ff}
+body[data-zone="winter"][data-screen="index"] .word.reveal {border-color:#87eed7}
+body[data-zone="winter"][data-screen="index"] .card .badge {
+  color:#fff9dd;border:1px solid #c8efff88;background:#08203bdf;
+}
+body[data-zone="winter"][data-screen="index"] .card .badge.done{
+  color:#0a3b41;background:#9af7df;border-color:#d0fff0;
+}
+body[data-zone="winter"][data-screen="index"] .card:has(.done) {
+  border-color:#61d6c6;background:linear-gradient(132deg,#175263,#153644);
+}
+body[data-zone="winter"][data-screen="index"] #pass {
+  font-size:14px;background:#113a52;border:1px solid #90e9db5e;border-radius:30px;
+  color:#aaffeb;padding:6px 13px;
+}
+body[data-zone="winter"][data-screen="index"] .line h2 {
+  display:flex;align-items:center;gap:.45em;
+}
+body[data-zone="winter"][data-screen="index"] .line h2:before {
+  content:"";flex:none;width:.65em;height:.8em;background:#fcd47a;
+  clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);
+}
+body[data-zone="winter"][data-screen="lodge"] h1 {
+  font-family:var(--sf-font,'Safari',system-ui,sans-serif);font-weight:900;
+}
+body[data-zone="winter"][data-screen="midnight"] .time,
+body[data-zone="winter"][data-screen="lodge"] .counts {
+  border:1px solid #ffdc855c;
+  box-shadow:inset 0 1px 0 #ffde9a28,0 6px 12px #03133066;
+  background:linear-gradient(128deg,#4c3b4e,#302f48);
+}
+body[data-zone="winter"][data-screen="midnight"] .stop.current,
+body[data-zone="winter"][data-screen="lodge"] .trail button[aria-current=step] {
+  border-color:#ffd86fbd;color:#fffae4;background:linear-gradient(112deg,#73533688,#493644cc);
+  box-shadow:inset 0 -3px 0 #ffcb5669;
+}
+body[data-zone="winter"][data-screen="midnight"] .stop.current b,
+body[data-zone="winter"][data-screen="lodge"] .trail button[aria-current=step] b{
+  background:#ffdb78;color:#46251e;box-shadow:0 0 12px #ffcf6655;
+}
+body[data-zone="winter"][data-screen="post"] .progress .active{
+  background:linear-gradient(150deg,#ffdf7b,#ffc04e);color:#182d4d;
+  box-shadow:inset 0 1px 0 #fff7c0;
+}
+body[data-zone="winter"] :is(#hunt,#arcade) .primary:not(:disabled),
+body[data-zone="winter"] #vocabApp .vBtn.prime:not(:disabled),
+body[data-zone="winter"][data-screen="index"] .hero .button,
+body[data-zone="winter"][data-screen="midnight"] .primary:not(:disabled),
+body[data-zone="winter"][data-screen="lodge"] :is(.go,.next):not(:disabled),
+body[data-zone="winter"][data-screen="post"] .action:not(:disabled) {
+  background:linear-gradient(178deg,#ffe47f,#ffbf43);color:#172944;
+  border:1px solid #ffe694;box-shadow:inset 0 1px 0 #fff9c7,0 3px 0 #b86a23,0 6px 12px #0016335b;
+  font-weight:900;
+}
+body[data-zone="winter"] #arcade .frost button:not(.clear) {
+  color:#053958;text-shadow:0 1px 1px #c7faff;
+  background:linear-gradient(145deg,#baf6ff,#9adeff 48%,#7dbfea 49%,#65abd7 73%,#8dddf4);
+  box-shadow:inset 0 -4px 0 #195c9659,inset 2px 2px 0 #ddfaff94;
+}
+body[data-zone="winter"] #arcade .ticket {
+  background:#fff8df;border-top:3px dashed #ffd096;border-bottom:3px dashed #ffd096;
+}
+body[data-zone="winter"] #hunt .scene .parcel:not(.found) svg {
+  filter:drop-shadow(0 4px 4px #1c0518a6);
+}
+@media(min-width:731px){
+  body[data-zone="winter"][data-screen="index"] .hero p{max-width:min(36ch,48%)}
+  body[data-zone="winter"][data-screen="index"] .hero{padding-block:clamp(24px,3vw,39px)}
+  body[data-zone="winter"][data-screen="index"] .hero:before{background-position:82% 50%}
+}
+@media(max-width:730px){
+  body[data-zone="winter"][data-screen="index"] main{width:94%}
+  body[data-zone="winter"][data-screen="index"] .hero,
+  body[data-zone="winter"] .vHero{border-radius:22px}
+  body[data-zone="winter"][data-screen="index"] .hero .label,
+  body[data-zone="winter"] .vHero .vMicro{font-size:11px;padding:5px 9px;letter-spacing:.035em}
+  body[data-zone="winter"][data-screen="index"] .hero h1{font-size:clamp(32px,8.5vw,41px)}
+  body[data-zone="winter"][data-screen="index"] .card .content{min-width:0}
+  body[data-zone="winter"][data-screen="index"] .hero:after,
+  body[data-zone="winter"] .vHero:after{mask-image:linear-gradient(180deg,#000 58%,transparent 85%)}
+}
+@media(max-width:540px){
+  body[data-zone="winter"][data-screen="index"] header{min-height:60px;height:auto;gap:8px;flex-wrap:wrap;padding:9px 0}
+  body[data-zone="winter"][data-screen="index"] nav{gap:10px;font-size:13px}
+  body[data-zone="winter"][data-screen="index"] nav a:is(:first-child,:nth-child(2),:last-child){display:inline-block}
+  body[data-zone="winter"][data-screen="index"] .brand{width:100%;font-size:20px}
+  body[data-zone="winter"][data-screen="index"] .brand svg{display:block;width:25px;height:25px}
+  body[data-zone="winter"][data-screen="index"] .hero .button{width:100%;justify-content:center}
+  body[data-zone="winter"][data-screen="index"] .game h3{overflow-wrap:anywhere}
+  body[data-zone="winter"][data-screen="index"] .card h3{font-size:clamp(17px,5vw,21px)}
+  body[data-zone="winter"][data-screen="index"] .card .content{padding:10px}
+  body[data-zone="winter"][data-screen="index"] .badge{font-size:11px;padding:3px 6px}
+  body[data-zone="winter"][data-screen="index"] .shortcuts a{font-size:13px;flex:auto;text-align:center}
+}
+/* Only the town and the story covers move continuously. The puzzle stays still. */
+@keyframes polarSky{
+  from{transform:translate3d(-2%,0,0)}
+  to{transform:translate3d(4%,-3%,0)}
+}
+@keyframes polarFlakes{
+  0%{transform:translate3d(0,0,0)}
+  30%{transform:translate3d(16px,72px,0)}
+  70%{transform:translate3d(-13px,168px,0)}
+  100%{transform:translate3d(0,240px,0)}
+}
+@keyframes polarStar{
+  0%,32%,100%{transform:scale(.88) rotate(0deg);opacity:.84}
+  54%{transform:scale(1.08) rotate(90deg);opacity:1}
+  78%{transform:scale(1) rotate(180deg);opacity:.97}
+}
+@keyframes polarShimmer{
+  0%,72%{transform:translate3d(-195%,0,0) skewX(-18deg);opacity:0}
+  76%,93%{opacity:.55}
+  100%{transform:translate3d(345%,0,0) skewX(-18deg);opacity:0}
+}
+@keyframes polarGift{
+  0%,100%{transform:rotate(0)}
+  35%{transform:rotate(-7deg)}
+  71%{transform:rotate(4deg)}
+}
+@keyframes polarReveal{
+  from{opacity:.25;transform:translateY(4px)}
+  to{opacity:1;transform:none}
+}
+@keyframes polarLights{
+  0%{opacity:.2;transform:scale(.5)}
+  30%{opacity:1;transform:scale(1.08)}
+  53%{transform:scale(.97)}
+  to{opacity:1;transform:scale(1)}
+}
+@keyframes polarFirework{
+  0%,80%{opacity:0;transform:scale(.2)}
+  84%{opacity:.83}
+  97%,100%{opacity:0;transform:scale(1.15)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="index"]::before,
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="vocab"]:has(.vHero)::before {
+    animation:polarSky 19s ease-in-out infinite alternate;
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="index"] .hero:after,
+  html:not([data-motion="off"]) body[data-zone="winter"] .vHero:after,
+  html:not([data-motion="off"]) body[data-zone="winter"] #arcade .banner .cover:before,
+  html:not([data-motion="off"]) body[data-zone="winter"] #hunt .paper .cover:before,
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="post"] .heroArt:before {
+    animation:polarFlakes 19s linear infinite;
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="index"] .hero .label:before,
+  html:not([data-motion="off"]) body[data-zone="winter"] .vHero .vMicro:before{
+    animation:polarStar 7s ease-in-out infinite;
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="index"] #start {
+    position:relative;overflow:hidden;
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="index"] #start:after {
+    content:"";position:absolute;inset:-1px auto -1px 0;width:42%;pointer-events:none;
+    background:linear-gradient(90deg,transparent,#fff9d8bd,transparent);
+    animation:polarShimmer 8s linear infinite;
+  }
+  /* A soft firework appears above the lit town once all three stamps are earned. */
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="index"] .hero:has(#start[href="#games"]) h1:after {
+    content:"";position:absolute;pointer-events:none;
+    top:-3%;right:12%;width:min(15vw,165px);aspect-ratio:1;border-radius:50%;
+    background:repeating-conic-gradient(#fff0bd 0 2deg,transparent 3deg 14deg);
+    mask-image:radial-gradient(closest-side,transparent 17%,#000 57%,transparent 100%);
+    animation:polarFirework 6s ease-out infinite;
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="index"] .word.reveal .translation,
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="index"] .word.reveal .en {
+    animation:polarReveal .23s ease-out;
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"] #hunt .scene .parcel.found:after {
+    content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;
+    box-shadow:0 0 12px #80ffe8af,inset 0 0 6px #80ffe862;
+    animation:polarLights .42s ease-out;
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="index"] .card .badge.done {
+    animation:polarLights .42s ease-out;
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"] #arcade .frost button {
+    transition:opacity .22s ease-out;
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"] #vocabApp .vTrack span {
+    transition:width .34s cubic-bezier(.15,.55,.3,1);
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"] :is(header,.vNav) :is(.brand,.logo,.vBrand) svg {
+    transition:transform .35s ease-out;
+  }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  html:not([data-motion="off"]) body[data-zone="winter"] #hunt .scene .parcel:not(.found):not(:disabled):hover svg{
+    animation:polarGift .38s ease-out;transform-origin:50% 85%;
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"] :is(header,.vNav) :is(.brand,.logo,.vBrand):hover svg{
+    transform:rotate(21deg);
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="index"] :is(.gateway,.game,.word):hover .face:before {
+    transform:translateY(50%) scale(1.082);
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"] #vocabApp .vGame:hover .vPic:before {
+    transform:translateY(50%) scale(1.08);
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"] :is(#arcade,#hunt) .tile :is(.photo,.pic):before {
+    transition:transform .4s ease;
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"] :is(#arcade,#hunt) .tile:hover :is(.photo,.pic):before{
+    transform:translate(-50%,-50%) scale(1.06);
+  }
+  html:not([data-motion="off"]) body[data-zone="winter"] :is(#arcade,#hunt) .tile:hover,
+  html:not([data-motion="off"]) body[data-zone="winter"] #vocabApp .vGame:hover,
+  html:not([data-motion="off"]) body[data-zone="winter"][data-screen="index"] :is(.card,.gateway,.game,.word):hover{
+    border-color:#ffe19e;
+    box-shadow:0 6px 0 #03172980,0 12px 25px -12px #020e24,inset 0 1px 0 #fff2;
+  }
+}
+html[data-motion="off"] body[data-zone="winter"],
+html[data-motion="off"] body[data-zone="winter"]::before,
+html[data-motion="off"] body[data-zone="winter"]::after,
+html[data-motion="off"] body[data-zone="winter"] * {
+  animation:none!important;
+}
+html[data-motion="off"] body[data-zone="winter"] *:before,
+html[data-motion="off"] body[data-zone="winter"] *:after,
+html[data-motion="off"] body[data-zone="winter"] *:not(.cup){
+  animation:none!important;transition:none!important;
+}
+html[data-motion="off"] body[data-zone="winter"] #vocabApp .vGame:hover,
+html[data-motion="off"] body[data-zone="winter"] :is(.gateway,.card,.word,.game,.vGame,.tile):hover {
+  transform:none!important;
+}
+html[data-motion="off"] body[data-zone="winter"] #vocabApp .vGame:hover .vPic:before,
+html[data-motion="off"] body[data-zone="winter"][data-screen="index"] .card:hover .face:before {
+  transform:translateY(50%) scale(1.035);
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-zone="winter"],body[data-zone="winter"]:before,body[data-zone="winter"]:after,
+  body[data-zone="winter"] *:before,body[data-zone="winter"] *:after,body[data-zone="winter"] *:not(.cup) {
+    animation:none!important;transition:none!important;
+  }
+  body[data-zone="winter"] #vocabApp .vGame:hover,
+  body[data-zone="winter"] :is(.gateway,.card,.word,.game,.vGame,.tile):hover{transform:none!important}
+  body[data-zone="winter"] #vocabApp .vGame:hover .vPic:before,
+  body[data-zone="winter"][data-screen="index"] .card:hover .face:before{transform:translateY(50%) scale(1.035)}
+}

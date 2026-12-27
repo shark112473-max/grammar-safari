@@ -35,7 +35,7 @@ const tile=(k,feature=false)=>{
  return '<a href="'+url(k)+'" class="'+(feature?'show':'tile')+'">'+photo(id)+(feature?'<span class="tag">'+count+'</span><h2>'+title+'</h2><p>'+sub+'</p><span class="btn primary">Выбрать серию →</span>':'<div><h3>'+title+'</h3><p>'+sub+'</p><small>'+count+' →</small></div>')+'</a>';
 };
 function directory(){
- root.innerHTML=nav(false)+'<h1>Банк заданий</h1><p class="sub">'+wordCount(total)+' по 18 темам • Ещё 3 фототренировки по урокам</p><div class="feature">'+tile('simple',true)+tile('continuous',true)+'</div><nav class="tabs rowflex"><a href="../arena/">Игротека</a><a href="../tests/">Все тесты</a><a href="../cards/index.html" style="color:#ffca64">Игра Фотоохота</a>'+groups.map(([id,n])=>'<a href="#'+id+'">'+n+'</a>').join('')+'</nav>'+groups.map(([id,n,keys])=>'<h2 id="'+id+'">'+n+'</h2><div class="grid">'+keys.map(k=>tile(k)).join('')+'</div>').join('');
+ root.innerHTML=nav(false)+'<h1>Банк заданий</h1><p class="sub">'+wordCount(total)+' по 18 темам • Ещё 3 фототренировки по урокам</p><div class="feature">'+tile('simple',true)+tile('continuous',true)+'</div><nav class="tabs rowflex"><a href="../arena/index.html">Игротека</a><a href="../tests/index.html">Все тесты</a><a href="../cards/index.html" style="color:#ffca64">Игра Фотоохота</a>'+groups.map(([id,n])=>'<a href="#'+id+'">'+n+'</a>').join('')+'</nav>'+groups.map(([id,n,keys])=>'<h2 id="'+id+'">'+n+'</h2><div class="grid">'+keys.map(k=>tile(k)).join('')+'</div>').join('');
  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 function shuffled(xs,r=Math.random){const a=xs.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -59,8 +59,16 @@ let size=[8,12,20,40].includes(+params.get('n'))?+params.get('n'):12;
 let easy=params.get('level')==='easy';
 let block=Math.max(0,Number.parseInt(params.get('set'))-1||0),pool=[],queue=[],mistakes=[],current,words,chosen,opts,solved,wrong,counter,usedHint,finished,feedback,correct,full,round;
 let pages=[],activeRound=false;
-const gameTitle=()=>info[0]+' · '+round+(easy?' · Легко':'');
+const gameTitle=()=>[info[0],modes[mode][0],round,'Заданий '+queue.length+(size===queue.length?'':' из '+size),easy?'Легко':'Обычно'].join(' · ');
+function labels(){
+ if(!activeRound)return;
+ const complete=solved+mistakes.length===queue.length;
+ const nextBlank=queue.findIndex((_,i)=>i!==counter&&!pages[i]?.finished);
+ const next=complete?'Итоги':counter===queue.length-1&&nextBlank>=0?'К № '+(nextBlank+1):finished?'Дальше':'Пропустить';
+ globalThis.SafariPlayer?.setNav?.({prevLabel:counter?'Назад':'Первое задание',nextLabel:next})
+}
 function setup(){
+ globalThis.SafariPlayer?.hide?.();
  activeRound=false;
  document.title=info[0]+' • Grammar Safari';
  if(!rows.some(modes[mode][1])||mode==='photo'&&rows.every(modes.photo[1]))mode='all';
@@ -82,10 +90,11 @@ function begin(list,name){
   prev:()=>turnPage(-1),next:()=>turnPage(1),read:readQuestion,
   prevLabel:'Назад',nextLabel:'Дальше'
  });
+ labels();
 }
 function readQuestion(){
  if(!activeRound||!current)return '';
- return finished?full:current.type==='order'?words.join(', '):current.q.replace('___',' blank ');
+ return finished?full:current.type==='order'?(chosen.length?chosen.map(i=>words[i]).join(' '):words.join(', ')):current.q.replace('___',' blank ');
 }
 function turnPage(direction){
  if(!activeRound){
@@ -96,7 +105,7 @@ function turnPage(direction){
  // Keep both the shuffled options and the answer to prevent a second score.
  pages[counter]={current,words,chosen,opts,wrong,usedHint,finished,feedback,correct,full};
  let target=counter+direction;
- if(target<0)target=queue.length-1;
+ if(target<0){globalThis.SafariPlayer?.hint?.('Ты на первом задании.');return}
  const answered=solved+mistakes.length;
  if(direction>0&&answered===queue.length)target=queue.length;
  else if(target===queue.length)target=queue.findIndex((_,i)=>!pages[i]?.finished);
@@ -127,13 +136,14 @@ function speech(text){
  speechSynthesis.speak(u);
 }
 function display(){
+ labels();
  const x=current,order=x.type==='order',find=x.type==='find',pic=x.img!=null&&!find;
  const lead=order?((x.q!==x.a&&/[а-яё]/i.test(x.q)?x.q+' ':'')+x.ru):x.ru;
  const panels=x.podium?'<div class="podium">'+x.podium.map(([i,name,value])=>'<div>'+photo(i)+'<b>'+name+'</b><p>'+value+'</p></div>').join('')+'</div>':'';
  const prompt=order?'':x.q.replace('___','<em>___</em>');
  const right=find?x.img:x.a,complete=chosen.length===words.length;
  const q=order?'<div class="answer" aria-label="Твой ответ">'+chosen.map((i,j)=>'<button data-undo="'+j+'" '+(finished?'class="ok" disabled':'')+'>'+words[i]+'</button>').join('')+(chosen.length?'':'<p>Нажми на первое слово</p>')+'</div><div class="choices">'+words.map((s,i)=>'<button data-word="'+i+'" '+(finished||chosen.includes(i)?'disabled':'')+'>'+s+'</button>').join('')+'</div>':'<div class="question" lang="en">'+prompt+'</div><div class="choices '+(find?'photos'+(opts.length===2?' two':''):'')+'">'+opts.map((v,i)=>'<button data-option="'+i+'" '+(finished?'disabled':'')+' class="'+(finished&&v===right?'ok':finished&&v===wrong?'bad':'')+'" '+(find?'aria-label="Кадр '+(i+1)+'"':'')+'>'+(find?photo(v):v)+'</button>').join('')+'</div>';
- root.innerHTML=nav()+'<div class="row"><h3>'+info[0]+'</h3><b class="stat">'+(counter+1)+' / '+queue.length+'</b></div><div class="progress"><i style="width:'+100*(solved+mistakes.length)/queue.length+'%"></i></div><div class="exercise '+(pic&&!x.podium?'illustrated':'')+'">'+(x.podium?panels:pic?photo(x.img):'')+'<div>'+(!pic&&!find&&x.art?'<div class="art">'+x.art+'</div>':'')+'<div class="actline">'+lead+'</div>'+q+'</div></div><div class="utility"><button data-settings>← '+round+'</button>'+(!finished?'<button data-hint>Подсказка</button>':'')+'<button data-speak>▷ Послушать</button>'+(order&&!finished?'<button data-clear>Сначала</button>':'')+'</div><div class="foot"><div class="feedback '+(finished?correct?'good':'note':'')+'" role="status">'+feedback+'</div>'+(finished?'<button class="primary" data-next>'+(solved+mistakes.length===queue.length?'Итоги →':'Дальше →')+'</button>':order?'<button class="primary" data-check '+(complete?'':'disabled')+'>Проверить</button>':'')+'</div>';
+ root.innerHTML=nav()+'<div class="row"><h3>'+info[0]+'</h3><b class="stat">'+(counter+1)+' / '+queue.length+'</b></div><div class="progress"><i style="width:'+100*(solved+mistakes.length)/queue.length+'%"></i></div><div class="exercise '+(pic&&!x.podium?'illustrated':'')+'">'+(x.podium?panels:pic?photo(x.img):'')+'<div>'+(!pic&&!find&&x.art?'<div class="art">'+x.art+'</div>':'')+'<div class="actline">'+lead+'</div>'+q+'</div></div><div class="utility"><button data-settings>← Настройки</button>'+(!finished?'<button data-hint>Подсказка</button>':'')+'<button data-speak>▷ Послушать</button>'+(order&&!finished?'<button data-clear>Сначала</button>':'')+'</div><div class="foot"><div class="feedback '+(finished?correct?'good':'note':'')+'" role="status">'+feedback+'</div>'+(finished?'<button class="primary" data-next>'+(solved+mistakes.length===queue.length?'Итоги →':'Дальше →')+'</button>':order?'<button class="primary" data-check '+(complete?'':'disabled')+'>Проверить</button>':'')+'</div>';
  if(finished&&!correct&&x.type==='order'){
   root.querySelector('.answer').textContent=full;
   root.querySelector('.choices').innerHTML='';
@@ -151,6 +161,7 @@ function check(v){
 }
 function summaryPage(){
  activeRound=false;
+ globalThis.SafariPlayer?.setNav?.({prevLabel:pool.length>size?'Предыдущая серия':'Повторить серию',nextLabel:pool.length>size?'Следующая серия':'Повторить серию'});
  globalThis.SafariPlayer?.finish(gameTitle(),solved,queue.length);
  root.innerHTML=nav()+'<section class="exercise finish"><div>'+photo(mistakes.length?72:77)+'<div class="tag" style="justify-content:center">'+info[0]+'</div><h2>Серия пройдена!</h2><p>С первой попытки без подсказки <strong>'+solved+' из '+queue.length+'</strong></p><p>'+(mistakes.length?'Для повтора • '+mistakes.length:'Все ответы верны!')+'</p><div class="act">'+(mistakes.length?'<button class="primary" data-retry>Повторить трудные</button>':'')+(pool.length>size?'<button data-more>Следующая серия</button>':'')+'<button data-settings>Выбрать задания</button></div></div></section>';
 }
@@ -162,7 +173,7 @@ root.addEventListener('click',e=>{
  else if('random'in d)begin(shuffled(pool).slice(0,size),'Случайная серия');
  else if('retry'in d)begin(shuffled(mistakes),'Повтор');
  else if('more'in d){block=(block+1)%Math.ceil(pool.length/size);sync();begin(pool.slice(size*block,size*(block+1)),'Серия '+(block+1))}
- else if('settings'in d)setup();
+ else if('settings'in d){if(activeRound&&(solved+mistakes.length||chosen.length||usedHint)&&!window.confirm('Выйти к настройкам? Ответы незавершённой серии не сохранятся.'))return;setup()}
  else if('next'in d)turnPage(1);
  else if('option'in d)check(opts[+d.option]);
  else if('word'in d){chosen.push(+d.word);display()}
@@ -171,6 +182,9 @@ root.addEventListener('click',e=>{
  else if('check'in d)check(chosen.map(i=>words[i]).join(' '));
  else if('hint'in d){usedHint=true;feedback=current.hint;display()}
  else if('speak'in d)speech(readQuestion());
+});
+window.addEventListener('safari-profile-change',()=>{
+ if(info&&Array.isArray(rows)&&!activeRound)setup()
 });
 if(Object.hasOwn(topicInfo,key)&&Array.isArray(rows)){
  if(rows.filter(modes[mode][1]).length<size)size=[40,20,12,8].find(n=>n<=rows.filter(modes[mode][1]).length)||8;

@@ -134,8 +134,8 @@ main{display:block;padding:5px;border-radius:22px}.scene{min-height:0;height:cla
 }
 @media(max-width:385px){.picture{font-size:13px;gap:4px}#bubble strong{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head>
-<body>
+</style><link rel="stylesheet" href="../ux/ui.css?v=392"><script src="../ux/ui.js?v=392"></script></head>
+<body data-zone="legacy" data-screen="index">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <g id="drop"><path d="M32 4C26 18 10 29 10 41a22 21 0 1 0 44 0C54 29 38 18 32 4Z" fill="#33ccf3" stroke="#14659b" stroke-width="4"/><path d="M18 42q0-7 9-16" fill="none" stroke="#e1fbff" stroke-width="6" stroke-linecap="round"/></g>
 <g id="palm"><path d="M0 5Q-35-75 7-193" stroke="#875044" stroke-width="24" fill="none" stroke-linecap="round"/><path d="M-5-3Q-35-75 5-190" stroke="#b77144" stroke-width="14" fill="none"/><path d="M-18-28l16 5m-21-38 17 6m-15-39 16 6m-8-44 15 7m-10-37 16 6" fill="none" stroke="#93523a" stroke-width="5"/><g transform="translate(7 -184)"><path d="M1 0C-22-68-87-87-126-46q37-6 55 9L-87-36Q-47-10 1 0" fill="#15aa70"/><path d="M0-1Q34-92 115-55L84-49 90-44Q62-43 42-22L50-22Z" fill="#31bf71"/><path d="M0-1Q-115-48-134 44l33-24 2 7q28-24 51-19l-9 7Z" fill="#078c68"/><path d="M0 0Q91-42 124 35l-33-14 3 8-43-17 8 8Z" fill="#05836a"/><path d="M1-4Q-81-6-64 91l22-42 1 13q6-23 42-66" fill="#42c65e"/><path d="M-1 0Q64-6 73 83L47 50l-1 9L25 20l-1 11Z" fill="#0caa77"/><path d="M0-2Q-8-52 16-75Q35-22 0-2" fill="#73d35d"/><circle cx="-10" cy="3" r="13" fill="#a95930"/><circle cx="10" cy="5" r="10" fill="#db8535"/></g></g>
@@ -193,7 +193,7 @@ main{display:block;padding:5px;border-radius:22px}.scene{min-height:0;height:cla
 <section id="play" aria-label="Задание"></section></main>
 <footer><button id="dict">Словарик</button><button id="rules">Как играть?</button><button id="restart">Сначала</button></footer>
 </div><dialog id="dialog"></dialog>
-<script type="text/javascript" src="../player.js"></script>
+<script src="../ux/voices-core0.js?v=392"></script><script type="text/javascript" src="../player.js?v=392"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -288,6 +288,16 @@ function restore(){
  }catch{}return fresh()
 }
 let state=restore(),k,id,q,replay,solved,parts,choice,attempt,unordered,voice,selected,output;
+if(globalThis.SafariPlayer?.isMuted){
+ state.sound=!globalThis.SafariPlayer.isMuted();
+ window.addEventListener('safari-sound-change',()=>{
+  const enabled=!globalThis.SafariPlayer.isMuted();
+  if(state.sound===enabled)return;
+  state.sound=enabled;
+  save();top();if($('msg'))paint()
+ })
+}
+
 function save(){try{localStorage.setItem(storage,JSON.stringify(state))}catch{}}
 function count(){return state.levels.reduce((sum,s)=>sum+s.won.length,0)}
 function done(i){return state.levels[i].won.length===quests[i].length&&!state.levels[i].retry.length}
@@ -433,7 +443,7 @@ document.addEventListener('click',e=>{
  case 'next':if(solved)round();break;
  case 'hint':output=tip();message(output,'hmm');break;
  case 'hear':say(voice);break;
- case 'sound':state.sound=!state.sound;if(!state.sound)quiet();save();top();if($('msg'))paint();break;
+ case 'sound':state.sound=!state.sound;globalThis.SafariPlayer?.setMuted?.(!state.sound);if(!state.sound)quiet();save();top();if($('msg'))paint();break;
  case 'dict':case 'rules':case 'restart':case 'again':panel(d.act||b.id);break;
  case 'close':modal.close();break;
  case 'reset':modal.close();const s=state.sound;state=fresh();state.sound=s;moveTo(0);break;

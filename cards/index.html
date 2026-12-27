@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Фотоохота • Grammar Safari</title>
-<link href="../bank/ui.css" rel="stylesheet">
+<link href="../bank/ui.css?v=392" rel="stylesheet">
 <style>
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px auto;width:min(100%,850px)}
 .board button{display:flex;align-items:center;justify-content:center;position:relative;padding:0;overflow:hidden;border:2px solid #375750;cursor:pointer;min-height:0;background:#1a3b3e;}
@@ -20,14 +20,14 @@ h1{font-size:clamp(24px,3vw,34px)}
 .tools .active{background:var(--foam);color:#082324}
 #hint{font-size:clamp(15px,1.65vw,18px);color:var(--foam);font-weight:620}
 @media(max-width:620px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tools a{padding:8px 11px}.board button img{max-height:20vh}.topbar{flex-wrap:wrap}#caption{gap:7px;margin:9px auto}#caption button{font-size:14px;padding:8px}.board button small{min-width:24px;padding:2px}.board button b{padding:4px}}
-</style></head><body>
+</style><link rel="stylesheet" href="../ux/ui.css?v=392"><script src="../ux/ui.js?v=392"></script></head><body data-zone="cards" data-screen="index">
 <main><header><a class="brand" href="../index.html">Grammar <b>Safari</b></a><a href="../bank/index.html">Банк заданий →</a></header>
 <div class="topbar"><h1>Фотоохота</h1><nav class="tools" id="levels"></nav></div>
 <div id="caption"></div>
 <div class="row"><p id="hint"></p><span id="count"></span></div>
 <section class="board"></section>
 <div class="rowflex"><button id="say">▷ Послушать</button><button id="mode">Показать подписи</button><button id="new">Перемешать</button></div>
-</main><script type="text/javascript" src="../player.js"></script>
+</main><script src="../ux/voices-core0.js?v=392"></script><script type="text/javascript" src="../player.js?v=392"></script>
 <script>
 const decks=[
  [[0,'I am happy.'],[1,'I am sad.'],[2,'I am tired.'],[64,'You are happy.'],[65,'You are sad.'],[66,'You are tired.']],
@@ -42,19 +42,22 @@ let cards,queue,cleared,labels,tricky,tip,second;
 const gameTitle='Фотоохота · Урок '+(i+1);
 function play(){cards=mix(decks[i]);
  globalThis.SafariPlayer?.start(gameTitle,{
-  prev:()=>location.assign('?lesson='+((i+2)%3+1)),next:()=>location.assign('?lesson='+((i+1)%3+1)),
-  prevLabel:'Урок назад',nextLabel:'Следующий урок',read:()=>queue?.[0]?.[1]||''
+  prev:()=>{if(canLeave())location.assign('?lesson='+((i+2)%3+1))},next:()=>{if(queue.length)$('say').click();else location.assign('?lesson='+((i+1)%3+1))},
+  prevLabel:'Урок назад',nextLabel:'Послушать',read:()=>queue?.[0]?.[1]||''
  });
  queue=mix(cards);cleared=new Set;tricky=new Set;labels=false;second=false;tip='';render()}
+function canLeave(){return !queue.length||!cleared.size&&!tricky.size||confirm('Оставить эту попытку и начать заново?')}
 function render(){
+ globalThis.SafariPlayer?.setNav?.({nextLabel:queue.length?'Послушать':i===2?'Урок 1':'Следующий урок'});
  $('levels').innerHTML=decks.map((_,j)=>'<a class="btn '+(i===j?'active':'')+'" href="?lesson='+(j+1)+'">Урок '+(j+1)+'</a>').join('');
  $('caption').innerHTML=queue.length?'<strong lang="en">'+queue[0][1]+'</strong><span aria-live="polite">'+(tip||'Нажми на подходящую картинку')+'</span>':'<strong>Все шесть кадров найдены!</strong><a class="btn primary" href="../bank/index.html?topic=l'+(i+1)+'">Собрать фразы →</a>';
  $('count').textContent=cleared.size+' / 6';$('hint').textContent=hints[i];
- $('mode').textContent=labels?'Скрыть подписи':'Показать подписи';$('say').disabled=!queue.length;
- document.querySelector('.board').innerHTML=cards.map(([id,text],j)=>'<button data-id="'+id+'" class="'+(cleared.has(id)?'focus':'')+'"><img src="frame-'+id+'.jpg" alt="Кадр '+(j+1)+'"><small>'+(j+1)+'</small>'+(cleared.has(id)||labels?'<b>'+text+'</b>':'')+'</button>').join('');
+ $('mode').disabled=second||!queue.length;$('mode').textContent=labels?'Скрыть подписи':'Показать подписи';$('say').disabled=!queue.length;$('say').hidden=!queue.length;
+ document.querySelector('.board').innerHTML=cards.map(([id,text],j)=>'<button data-id="'+id+'" class="'+(!second&&cleared.has(id)?'focus':'')+'"><img src="frame-'+id+'.jpg" alt="Кадр '+(j+1)+'"><small>'+(j+1)+'</small>'+(!queue.length||!second&&cleared.has(id)||labels?'<b>'+text+'</b>':'')+'</button>').join('');
 }
 document.querySelector('.board').onclick=e=>{
  const b=e.target.closest('button');if(!b||!queue.length)return;const id=+b.dataset.id;
+ if(labels&&!second)tricky.add(queue[0]);
  if(id!==queue[0][0]){tricky.add(queue[0]);tip='Попробуй ещё раз. '+['I • я, You • ты.','He • он, She • она, It • животное.','We • мы, They • они.'][i]}
  else{tip='Верно! Найди ещё один кадр.';cleared.add(id);queue.shift();
  if(!queue.length&&tricky.size&&!second){queue=mix([...tricky]);second=true;queue.forEach(([idx])=>cleared.delete(idx));cards=mix(cards);tip='Повтори трудные кадры.';labels=false}}
@@ -62,5 +65,17 @@ document.querySelector('.board').onclick=e=>{
  render()
 };
 $('say').onclick=()=>{if(!queue.length)return;if(globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(queue[0][1]);if(!window.speechSynthesis){tip='Прочитай фразу вслух.';render();return}speechSynthesis.cancel();const v=new SpeechSynthesisUtterance(queue[0][1]);v.lang='en-GB';v.rate=.82;speechSynthesis.speak(v)};
-$('new').onclick=play;$('mode').onclick=()=>{labels=!labels;render()};play()
+$('new').onclick=()=>{if(canLeave())play()};
+$('mode').onclick=()=>{
+ if(!queue.length)return;
+ if(second){tip='Повтори по картинке. Можно ещё раз послушать.';render();return}
+ labels=!labels;
+ if(labels){
+  queue.forEach(pair=>tricky.add(pair));
+  tip='Показаны все подписи. Оставшиеся фразы вернутся на повтор без подсказок.'
+ }else tip='Найди подходящий кадр.';
+ render()
+};
+document.addEventListener('click',e=>{if(e.target.closest('a[href]')&&!canLeave())e.preventDefault()});
+play()
 </script></body></html>

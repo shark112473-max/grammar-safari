@@ -1,0 +1,19 @@
+@font-face{font-family:Safari;src:url(round.woff) format("woff");font-weight:300 599;font-display:swap}
+@font-face{font-family:Safari;src:url(round-bold.woff) format("woff");font-weight:600 1000;font-display:swap}
+:root{--sf-font:Safari,"Avenir Next","Trebuchet MS",system-ui,sans-serif}
+.sfSpark{position:fixed;pointer-events:none;z-index:2000;opacity:0;width:7px;height:9px}
+body[data-zone] :is(#say,#listen,[data-say],[data-voice])[hidden]{display:none!important}
+:where(body[data-zone]) :is(button,[role=button],a,input,select,summary):focus-visible{outline:3px solid #e67318;outline-offset:3px}
+@media screen{
+body:is([data-zone=club],[data-zone=cards],[data-zone=river],[data-zone=legacy]){font-family:var(--sf-font)}
+body[data-zone=club] :is(.card,.pane,.unit,.hero,.lesson,.task,.box){box-shadow:0 6px 0 #15493e0a,0 16px 33px -20px #01344152;border-radius:22px}
+body[data-zone=club] :is(.bar a,.bar button,.tag){font-family:var(--sf-font);font-weight:800}
+body[data-zone=club] :is(.correct,.right,.ok){outline-offset:-2px}
+html[data-motion=on] body:is([data-zone=club],[data-zone=river],[data-zone=cards],[data-zone=legacy]) :is(button,.card,.unit,.primary){transition:background-color .17s ease, box-shadow .22s ease,filter .17s ease}
+html[data-motion=on] body:is([data-zone=club],[data-zone=river],[data-zone=cards],[data-zone=legacy]) :is(.ok,.feedback,.correct,.summary,.tag,.answer:not(button)){animation:sfIn .28s ease-out both}
+@keyframes sfIn{0%{opacity:.27;filter:brightness(1.15)}100%{opacity:1;filter:none}}
+}
+html[data-motion=off]{scroll-behavior:auto!important}
+html[data-motion=off] body[data-zone] *:not(.cup),html[data-motion=off] body[data-zone] :before,html[data-motion=off] body[data-zone] :after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-motion=off] .sfSpark{display:none!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}body[data-zone] *:not(.cup),body[data-zone] :before,body[data-zone] :after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.sfSpark{display:none!important}}
