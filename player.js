@@ -85,6 +85,15 @@ tbody tr:nth-child(-n+3){font-weight:760}
 td:first-child{color:#116263;text-align:center}
 tbody tr:first-child td:first-child{background:#ffe5a0;border-radius:9px}
 tr.me{background:#d7f8ec;color:#11565a}
+#copyPart,#importPart{margin:15px 0;padding:13px 15px;border-radius:15px;background:#edf8f7}
+#copyPart p,#importPart p{font-size:14px;line-height:1.35;margin:5px 0 9px}
+#copyPart b{word-break:break-word}
+#copyPart button{min-height:38px}
+#shareNow{display:block;color:#093549;background:#a4f6dd;margin:auto;font-size:13px;padding:5px 13px;min-height:29px}
+#shareBar{padding:0 6px 6px}
+#paste,#manualCopy{display:block;font:inherit;width:100%;margin:9px 0;padding:9px;resize:vertical;border-radius:8px;color:#14384e;background:white;border:1px solid #37746e}
+#importPart summary{font-weight:770;cursor:pointer}
+#copyFeedback,#importFeedback{color:#17665a;overflow-wrap:anywhere}
 #refresh{margin:12px auto 0;display:flex}
 @media(max-width:850px){.bar{gap:5px}button{padding:7px 9px}#speak span,#leaders span{display:none}}
 @media(max-width:640px){.label{display:none}.bar{gap:5px;padding:6px 7px}.bar button{padding:7px 9px;min-width:39px}#profile{min-width:0;gap:5px}#prev,#next{flex-grow:.14}#name{font-size:13px}}
@@ -100,7 +109,7 @@ tr.me{background:#d7f8ec;color:#11565a}
 <button id="profile" aria-haspopup="dialog"><span id="mark" aria-hidden="true"></span><span id="name"></span></button>
 <button id="leaders" aria-haspopup="dialog" title="Таблица победителей" aria-label="Таблица победителей">${icon('M7 3h10v6a5 5 0 01-10 0z M7 5H3v2a5 5 0 005 5 M17 5h4v2a5 5 0 01-5 5 M12 14v6 M8 21h8')}<span>Победители</span></button>
 </div>
-<div id="status" role="status"></div><div id="note"></div>
+<div id="status" role="status"></div><div id="shareBar" hidden><button type="button" id="shareNow">Результат учителю ↗</button></div><div id="note"></div>
 </div>
 <dialog id="dialog" aria-labelledby="heading">
 <div class="head"><h2 id="heading"></h2><button id="close" aria-label="Закрыть">${icon('M6 6l12 12M6 18L18 6')}</button></div>
@@ -116,10 +125,20 @@ tr.me{background:#d7f8ec;color:#11565a}
 </section>
 <section id="board">
 <p id="game"></p>
+<div id="copyPart" hidden><b id="reportScore"></b>
+<p>Скопируй результат и отправь учителю в чат. Можно открыть почту и указать адрес учителя.</p>
+<div class="line"><button class="go" id="copyResult">Скопировать</button><button id="mailResult">Открыть почту</button></div>
+<textarea id="manualCopy" aria-label="Текст результата" rows="4" readonly hidden></textarea>
+<div role="status" id="copyFeedback"></div></div>
 <div class="line" id="tabs"><button id="everyone">Общий</button><button id="device">На устройстве</button></div>
 <p id="info" role="status"></p>
 <table id="table"><thead><tr><th>№</th><th>Игрок</th><th>Баллы</th><th>Время</th></tr></thead><tbody id="rows"></tbody></table>
 <button id="refresh">Обновить</button>
+<details id="importPart"><summary>Учителю · собрать результаты</summary>
+<p>Вставь один или несколько отчётов из чата. Добавятся только результаты этой игры с такими же настройками. Ручные записи сохраняются на этом устройстве. Проверь присланные баллы перед добавлением.</p>
+<textarea rows="4" id="paste" maxlength="24000" aria-label="Результаты из чата" placeholder="Вставь отчёт целиком"></textarea>
+<button id="addReports">Добавить в таблицу</button>
+<div role="status" id="importFeedback"></div></details>
 <p><small>До 50 лучших игроков. Сначала сравниваем долю верных ответов, затем баллы и скорость. У каждого игрока учитывается лучшая попытка.</small></p>
 </section>
 </dialog>`;
@@ -277,6 +296,55 @@ async function request(game,body){
   return data
  }finally{clearTimeout(timeout)}
 }
+function getReport(){
+ if(!current)return null;
+ const x=current.result||load('report.'+current.game+'.'+alias,null);
+ if(!x||!validRow(x)||(!current.result&&x.alias!==alias))return null;
+ const text=x.alias+' · '+scoreText(x)+' · '+timeText(x.seconds);
+ const rank=getList(current.game).findIndex(z=>z.alias===x.alias)+1;
+ const top=rank?'Лучшее место на устройстве · '+rank:'За пределами 50 мест';
+ const message=['🎯 '+current.game,text,top,'[Safari] '+JSON.stringify([current.game,x.alias,x.score,x.max,x.seconds])].join('\n');
+ return {text,message}
+}
+function setReport(){
+ const r=getReport();
+ $('copyPart').hidden=!r;
+ $('reportScore').textContent=r?.text||'';
+ $('manualCopy').hidden=true;$('copyFeedback').textContent='';
+ $('importPart').hidden=all;
+}
+function importReports(text,game){
+ let accepted=0,other=0,invalid=0;
+ const matches=String(text).slice(0,24000).split('[Safari] ').slice(1,101);
+ for(let line of matches){
+  try{
+   const data=JSON.parse(line.split(/\r?\n/)[0].trim());
+   if(!Array.isArray(data)||data.length!==5)throw 0;
+   const [label,alias,score,max,seconds]=data,row={alias,score,max,seconds};
+   if(!validRow(row)||seconds<1)throw 0;
+   if(label!==game){other++;continue}
+   addLocal(game,row);accepted++
+  }catch{invalid++}
+ }
+ return {accepted,other,invalid}
+}
+$('copyResult').onclick=async()=>{
+ const r=getReport();if(!r)return;
+ try{await navigator.clipboard.writeText(r.message);$('copyFeedback').textContent='Готово! Вставь в сообщение учителю.'}
+ catch{$('manualCopy').value=r.message;$('manualCopy').hidden=false;$('manualCopy').select();$('copyFeedback').textContent='Скопируй выделенный текст.'}
+};
+$('mailResult').onclick=()=>{
+ const r=getReport();if(!r)return;
+ location.href='mailto:?subject='+encodeURIComponent('Результат · '+current.game)+'&body='+encodeURIComponent(r.message);
+ $('copyFeedback').textContent='Укажи адрес учителя и отправь письмо. Если почта не открылась, скопируй результат.'
+};
+$('addReports').onclick=()=>{
+ const t=$('paste').value;
+ const {accepted,other,invalid}=importReports(t,current.game);
+ if(accepted){drawRows(getList(current.game),'На этом устройстве');if(!invalid&&!other)$('paste').value=''}
+ $('importFeedback').textContent=accepted+other+invalid?'Принято отчётов · '+accepted+(other?' · Для другой игры или настроек · '+other:'')+(invalid?' · Повреждено · '+invalid:''):'Вставь весь отчёт, включая последнюю строку с [Safari].';
+};
+$('shareNow').onclick=()=>{open(false);leaderboard(false)};
 function drawRows(list,place){
  $('rows').replaceChildren();$('table').hidden=!list.length;
  $('info').textContent=place+(list.length?' · Участников в таблице '+list.length:'. Пока нет результатов.');
@@ -292,7 +360,7 @@ function drawRows(list,place){
 async function leaderboard(remote){
  const ticket=++viewSequence,g=current.game;
  all=remote&&online();
- $('game').textContent=g;
+ $('game').textContent=g;setReport();
  $('tabs').hidden=!online();
  $('refresh').hidden=!online();
  $('everyone').setAttribute('aria-pressed',String(all));
@@ -315,6 +383,7 @@ function start(title,options={}){
  if(dialog.open)dialog.close();
  stop();
  if(!host.isConnected)document.body.prepend(host);
+ $('shareBar').hidden=true;$('importFeedback').textContent='';$('paste').value='';$('importPart').open=false;
  current={game,options:options||{},start:Date.now(),run:random(),done:false,message:''};
  for(const [id,label,span] of [['prev',options?.prevLabel||'Назад','back'],['next',options?.nextLabel||'Дальше','ahead']]){
   $(span).textContent=label;labelled(id,label)
@@ -329,6 +398,7 @@ function finish(title,score,max=0){
  run.done=true;
  const elapsed=Math.max(0,Date.now()-run.start);
  const row={alias,score,max,seconds:Math.min(100000,Math.max(1,Math.round(elapsed/1000)))};
+ run.result=row;save('report.'+game+'.'+alias,row);$('shareBar').hidden=false;
  const show=(rank,label)=>{
   run.message=row.alias+' · '+scoreText(row)+' · '+(rank>50?'вне первых 50':rank+' место')+' · '+label;
   if(current===run){status();measure()}
