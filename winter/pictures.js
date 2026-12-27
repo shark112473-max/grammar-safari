@@ -84,6 +84,34 @@ grow|hide|hit|hold|pay
 ring|sell|show|shut|teach
 wake|shake|spread|stick|lay
 parade|Christmas|New Year|Christmas Eve|New Year’s Eve`);
+sheet('pics/11.webp',5,`remote|accessible|deserted|reunion|hospitality
+gratitude|anticipation|atmosphere|occasion|appreciate
+memorable|festive|delighted|December|January
+start|funny|nice|magic|golden
+lucky|charity|donate|rehearse|traditional`);
+sheet('pics/12.webp',5,`joyful|unexpected|fundraiser|participate|transform
+spectacular|outstanding|sustainable|be|begin
+feel|have|know|say|become
+cost|fight|forget|hurt|keep
+lend|let|lose|mean|spend`);
+sheet('pics/13.webp',5,`understand|beat|learn|lead|set
+spell|steal|arise|seek|split
+strike|green|big|white|hot
+long|short|new|warm|small
+good|bright|silver|round|snowy`);
+sheet('pics/14.webp',5,`icy|windy|tasty|soft|full
+strong|exciting|busy|quiet|dark
+special|friendly|ready|shiny|colourful
+handmade|chilly|slippery|frozen|brave
+careful|proud|crowded|narrow|peaceful`);
+sheet('pics/15.webp',5,`generous|grateful|cosy|bargain|contribution
+personalise|precious|fragile|thoughtful|visibility
+approach|severe|unpredictable|breathtaking|texture
+flavour|savoury|delicate|rich|endurance
+tournament|opponent|maintain|attempt|competitive`);
+sheet('pics/16.webp',2,`determined|shortcut
+departure|postpone`);
+
 host.frostPicture=word=>{
  const en=typeof word==='string'?word:word?.en;
  return typeof en==='string'?tiles.get(en.trim().toLowerCase())||'':''
