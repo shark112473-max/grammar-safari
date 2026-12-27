@@ -227,3 +227,5 @@ dialog h2{padding:0 0 14px}dialog .lexicon{grid-template-columns:1fr 1fr}
  .plusWork .scene{width:min(195px,56%);margin:auto}
  .plusRack button{padding:9px 12px}.plusPhrase{margin-bottom:14px}
 }
+
+.photoWarm{border:1px solid #89eac650;background:linear-gradient(116deg,#184245,#11433c);padding:clamp(16px,2.4vw,27px);margin-top:16px;border-radius:20px}.photoWarm h2{font-size:clamp(21px,2.1vw,27px);margin:7px 0 12px}.photoWarm .row{margin:0;gap:8px}.photoWarm [role=status]:not(:empty){margin-top:10px;color:#a8f4d0;font-weight:650}.photoWarm button:disabled{text-decoration:line-through}

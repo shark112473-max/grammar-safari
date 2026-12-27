@@ -168,14 +168,15 @@ function morePractice(){
  }).join('')+'</div>'
 }
 function directory(){
- root.innerHTML=header()+'<section class="book"><div class="bookCopy"><span class="over">2-4 классы · 18 уроков</span><h1>Грамматические экспедиции</h1><p>Учи слова по картинкам, собирай фразы и раскрывай тайны команды.</p><div class="row"><a class="primary" href="'+link(lessons[0])+'">Первый урок →</a><a href="#gallery" class="ghost">Выбрать тему ↓</a></div></div>'+art('cover','Команда следопытов с картой и компасом',true)+'</section>'+
+ root.innerHTML=header()+'<section class="book"><div class="bookCopy"><span class="over">2-4 классы · 18 уроков</span><h1>Грамматические экспедиции</h1><p>Учи слова по картинкам, собирай фразы и раскрывай тайны команды.</p><div class="row"><a class="primary" href="'+link(lessons[0])+'">Первый урок →</a><a href="#gallery" class="ghost">Выбрать тему ↓</a><a href="art/" class="ghost">Говорим по картинкам</a></div></div>'+art('cover','Команда следопытов с картой и компасом',true)+'</section>'+
  '<div class="heading" id="gallery"><h2>Все уроки</h2><p>В каждом уроке 30 этапов, дополнительные задания и домашняя работа.</p></div><div class="catalog safariGrid">'+lessons.map((s,i)=>'<a href="'+link(s)+'"><div class="sceneFrame">'+art(s.id,s.story)+'<small>Урок '+pad(i+1)+'</small></div><div class="sceneCaption"><h2>'+s.title+'</h2><p>'+s.story+'</p><b aria-hidden="true">→</b></div></a>').join('')+'</div>'
 }
 function landing(){
  document.title=l.title+' · '+l.story;
  const scores=getScores(),next=tasks.findIndex((_,i)=>!scores[i]);
  root.innerHTML=header()+'<section class="book lessonBook"><div class="bookCopy"><span class="over">Урок '+pad(lessons.indexOf(l)+1)+' · '+l.story+'</span><h1>'+l.title+'</h1><p>'+l.goal+'</p><div class="row"><a class="primary" href="'+link(l,next>=0?next:0)+'">'+(next>0?'Продолжить':'К заданиям')+' →</a><a href="#route" class="ghost">Все 30 этапов ↓</a></div></div>'+art(l.id,l.story,true)+'</section>'+
- '<div class="lessonRule">'+theory()+'</div>'+morePractice()+'<div class="heading"><h2>Слова урока</h2><p>Послушай и повтори. Придумай движение для каждого слова.</p></div>'+mapWords()+'<div class="heading" id="route"><h2>Карта урока</h2><p>В этой вкладке пройдено '+Object.keys(scores).length+' из 30. Начать можно с любого этапа.</p></div>'+menu()+notes()
+ '<div id="photoWarm" class="photoWarm"></div><div class="lessonRule">'+theory()+'</div>'+morePractice()+'<div class="heading"><h2>Слова урока</h2><p>Послушай и повтори. Придумай движение для каждого слова.</p></div>'+mapWords()+'<div class="heading" id="route"><h2>Карта урока</h2><p>В этой вкладке пройдено '+Object.keys(scores).length+' из 30. Начать можно с любого этапа.</p></div>'+menu()+notes();
+ if(typeof runPhotoLesson==='function')runPhotoLesson(lessons.indexOf(l),'photoWarm')
 }
 let rounds,order,turn,checks,card,phase,answers,view,help,errors,showText,feedback,solution,typed,first,matched,opened,revealed,showKeys,usedTip,letters;
 const gameName=()=>l.title+' · '+pad(k+1)+' '+tasks[k][0];

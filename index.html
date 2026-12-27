@@ -172,7 +172,7 @@ dialog button.action{--accent:var(--sun)}
 .shelf a{background:#16383c;border:1px solid var(--line);border-radius:17px;display:flex;align-items:center;gap:14px;padding:10px;font-size:clamp(16px,1.66vw,22px);font-weight:770;line-height:1.26;letter-spacing:-.02em}
 .shelf .tile{width:clamp(52px,6.1vw,76px);border-radius:12px;flex-shrink:0}
 .shelf small{display:block;color:var(--stone);font-weight:540;font-size:14px;margin-top:3px;letter-spacing:0}
-.shelf a:hover{border-color:var(--sun)}
+.shelf .bookThumb:before{display:none}.shelf a:hover{border-color:var(--sun)}
 .tile.fleet:before,.tile.pencil:before{background-image:url('arena/expedition.webp');background-size:400% 300%;background-position:0 0}
 .tile.pencil:before{background-position:66.66667% 0}
 @media(min-width:1000px){.featured .spot{min-height:224px;padding:22px 24px}.spot h2{margin-top:9px}.spot .action{margin-top:16px}.heading{margin-top:20px;margin-bottom:12px}.lesson .tile{aspect-ratio:1.25}.lesson .tile:before{height:125%;top:-12.5%}}
@@ -221,9 +221,9 @@ dialog button.action{--accent:var(--sun)}
   </button>
 </header>
 <nav class="shelf" aria-label="Учебники и зимние задания">
-<a href="course/"><span class="tile" style="background:url(course/art/cover.jpg) center/cover"></span><span>Экспедиция →<small>18 тем · 30 этапов в каждой</small></span></a>
+<a href="course/"><span class="tile bookThumb" style="background:url(course/art/cover.jpg) center/cover"></span><span>Экспедиция →<small>18 тем · 30 этапов в каждой</small></span></a>
 <a href="../grammar-club-72/"><span class="tile" style="--sheet:url(arena/expedition.webp);--col:1;--row:0;background-size:400% 300%"></span><span>Grammar Club →<small>72 урока · 4–6 классы</small></span></a>
-<a href="winter/vocab.html"><span class="tile" style="--sheet:url(winter/snow.webp);--col:2;--row:0"></span><span>Зимние слова →<small>Собери свой набор · A1 / A2 / B1</small></span></a>
+<a href="winter/vocab.html"><span class="tile" style="--sheet:url(winter/snow.webp);--col:2;--row:0"></span><span>Зимние слова →<small>Собери свой набор · A1 / A2 / B1 / B2</small></span></a>
 </nav>
 <a href="course/art/" style="display:inline-block;color:#ffdc8a;font-size:17px;font-weight:800;margin:2px 0 15px">Говорим по картинкам · 19 сюжетов →</a>
 <nav class="featured" aria-label="Тренировки">
@@ -246,7 +246,12 @@ dialog button.action{--accent:var(--sun)}
     </div>
   </a>
 </nav>
-<a class="fest" href="winter/"><span class="tile"></span><div><h2>Рождество <b>и Новый год</b></h2><p>216 слов, поиск подарков, детективы, кроссворды и 15 тестов</p></div><span class="action">В снежный город <svg class="icon"><use href="#arrow"/></svg></span></a>
+<a class="fest" href="winter/"><span class="tile"></span><div><h2>Рождество <b>и Новый год</b></h2><p>420 слов, поиск подарков, детективы, кроссворды и 20 тестов</p></div><span class="action">В снежный город <svg class="icon"><use href="#arrow"/></svg></span></a>
+<nav class="shelf" aria-label="Игры и слова на зиму">
+<a style="background:#293c66" href="winter/extra.html"><span class="tile" style="--sheet:url(winter/story.webp);--col:2;--row:1"></span><span>Полярная аркада →<small>10 новых игр · настройки раундов и баллов</small></span></a>
+<a style="background:#273c53" href="winter/vocab.html?game=table"><span class="tile" style="--sheet:url(winter/story.webp);--col:0;--row:2"></span><span>103 неправильных глагола →<small>Три формы, перевод и произношение</small></span></a>
+<a style="background:#253851" href="winter/hunt.html?game=test&amp;level=B2"><span class="tile" style="--sheet:url(winter/story.webp);--col:1;--row:0"></span><span>Рождественский B2 →<small>5 вариантов · по 12 вопросов</small></span></a>
+</nav>
 <nav class="shelf" aria-label="Ещё тренировки">
 <a href="bank/index.html"><span class="tile sheet4" style="--col:2;--row:3"></span><span>Банк заданий<small>8 232 задания по 18 темам</small></span></a>
 <a href="play/index.html"><span class="tile" style="--col:3;--row:2"></span><span>Сафари-экспресс<small>Пары, лото, вагоны и ремонт</small></span></a>

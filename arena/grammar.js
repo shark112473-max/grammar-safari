@@ -45,7 +45,7 @@ function deck(s,c,condition){
 }
 function deal(s,c){
  const r=bank(s,c);
- s.answers=c.shuffle([r.a,...r.d]);s.bad=[];s.unlocked=false
+ s.answers=c.shuffle([r.a,...(c.difficulty==='easy'?r.d.slice(0,1):r.d)]);s.bad=[];s.unlocked=false
 }
 function quizStart(s,c){
  deck(s,c,r=>r.type==='choice'&&r.d&&r.d.length&&r.q.includes('___'));

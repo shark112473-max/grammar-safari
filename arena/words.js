@@ -39,7 +39,7 @@ function mode(id,name,desc,art,make,view,act){
 }
 function tray(c,w){
  const letters=unique(w);
- return c.shuffle(letters.concat(take(c,chars(abc).filter(l=>!w.includes(l)),3)))
+ return c.shuffle(letters.concat(take(c,chars(abc).filter(l=>!w.includes(l)),c.difficulty==="easy"?0:c.difficulty==="hard"?7:3)))
 }
 // Across and down share actual cells. Side words are separated by an empty column.
 function crossword(c){

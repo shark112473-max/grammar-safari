@@ -2,14 +2,14 @@
 'use strict';
 const $=id=>document.getElementById(id),root=$('mission'),dialog=$('hunt-dialog');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rank=['A1','A2','B1'],M={
+const rank=['A1','A2','B1','B2'],M={
  gifts:['Поиск подарков',5,'Отыщи шесть свёртков по английским запискам. Чтобы открыть подарок, ответь на вопрос.','Поиск и вопросы'],
  detective:['Дело о трёх посылках',2,'Сверь показания друзей и выясни, кто куда ходил и что принёс.','Логика и чтение'],
  safe:['Сейф часовщика',13,'Считай предметы, выполняй команды и подбирай код к замку.','Числа и логика'],
  editor:['Мастерская открыток',1,'Верни слова на место и восстанови праздничные открытки.','Порядок слов'],
  verbs:['Ледяная машина времени',8,'Подбери недостающую форму неправильного глагола.','Три формы глагола'],
  prep:['Секреты маршрута',3,'Ищи предметы на полках и уточняй время встреч.','Предлоги места и времени'],
- test:['Рождественские тесты',15,'Выбери один из пяти вариантов. Ответы и объяснения появятся после сдачи.','15 тестов · по 12 вопросов']
+ test:['Рождественские тесты',15,'Выбери один из пяти вариантов. Ответы и объяснения появятся после сдачи.','20 тестов · по 12 вопросов']
 };
 const kinds=Object.keys(M),params=new URLSearchParams(location.search);
 function shuffle(a,rng=Math.random){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
@@ -21,7 +21,7 @@ const levelIndex=x=>Math.max(0,rank.indexOf(x));
 const range=n=>Array.from({length:n},(_,i)=>i);
 const collect=s=>s.trim().split('\n').map(l=>l.trim().split('|'));
 const str=(q,a,wrong,why,i)=>({text:q,answer:a,options:[a,...wrong],why,img:i});
-const grammar=[[],[],[]];
+const grammar=[[],[],[],[]];
 function group(l,tip,rows){
  const x=collect(rows);
  if(x.length!==5)throw Error('Проверь пятёрку: '+tip);
@@ -245,6 +245,80 @@ h('В косвенном вопросе сначала ставим подлеж
 13|Do you know what time ___?|it is|is it|it are
 1|I wonder why ___.|Mia is writing|is Mia writing|does Mia write`);
 
+const advanced=(tip,rows)=>group(3,tip,rows);
+advanced('Представь другой исход в прошлом. После if нужно had и третья форма, а в результате would have и третья форма.',`
+0|If I ___ the card earlier, it would have arrived by Christmas.|had posted|would post|have posted
+3|We would have missed the sleigh if Jo ___ us up.|had not woken|would not wake|has not woken
+4|If we had packed the matches, we ___ a fire last night.|could have lit|can light|had lit
+8|If Dan ___ his skates at home, he could have joined us yesterday.|had not left|would not leave|has not left
+5|They would have opened the right box if I ___ the labels.|had checked|have checked|would check`);
+advanced('Свяжи прошлое с настоящим. Если прошлое изменить уже нельзя, после if поставь Past Perfect. Для результата сейчас нужен would и начальная форма.',`
+9|If we had kept the snowball indoors, it ___ gone by now.|would be|will be|has been
+3|If I had taken that bus, I ___ at the festival now.|would be|had been|will have been
+0|If we ___ the map yesterday, we would know the route now.|had studied|would study|have studied
+10|If I ___ my pocket money last week, I could buy a mug now.|had saved|would have saved|have saved
+5|If she had kept the receipt, she ___ exchange the gloves now.|could|can|had to`);
+advanced('После wish или if only поставь had и третью форму, когда жалеешь о прошлом.',`
+13|I wish I ___ the alarm last night. We missed the lights.|had set|have set|would set
+2|If only we ___ the gift on the train yesterday!|had not left|have not left|do not leave
+14|I wish I ___ the tree before the wind blew it down.|had photographed|would photograph|have photographed
+1|If only I ___ her name correctly on that card yesterday!|had written|write|have written
+10|I wish I ___ all the biscuits before the guests arrived.|had not eaten|have not eaten|will not eat`);
+advanced('Действие завершится к указанному моменту в будущем. Выбери will have и третью форму.',`
+0|By noon tomorrow the post team ___ all 400 cards.|will have sorted|will sorting|has sorted
+2|By the time the children wake up tomorrow, we ___ every present.|will have wrapped|will have wrap|had wrapped
+15|By this time next week the winter fair ___ its final day.|will have reached|will reaching|had reached
+8|By next Christmas Ella ___ on every rink in our town.|will have skated|will have skate|was skating
+4|By Friday our guests ___ a whole week in the cabin.|will have spent|will have spend|had spent`);
+advanced('Важен процесс до момента в прошлом. Подсказка о длительности помогает выбрать had been и форму с -ing.',`
+8|Our legs ached because we ___ for two hours before lunch yesterday.|had been skating|have been skating|will be skating
+1|Her hands were covered in ink. She ___ cards all morning before I arrived.|had been writing|has been writing|had been write
+10|By the time the fair opened yesterday, we ___ cocoa for an hour.|had been making|have been making|had been make
+13|He was shivering when I arrived. He ___ outside since dawn.|had been waiting|has been waiting|had been wait
+4|When we got to the cabin, our boots were wet. We ___ through snow for hours.|had been walking|have been walking|were walk`);
+advanced('После отрицательного выражения в начале предложения вспомогательный глагол ставим перед подлежащим.',`
+15|Never before ___ such bright fireworks.|had I seen|I had seen|I saw
+5|Only after we opened the box ___ the note.|did we notice|we noticed|we did notice
+3|Hardly ___ the station when the sleigh arrived.|had we reached|we had reached|we reached
+8|Not until I reached the rink ___ I had forgotten my skates.|did I realise|I realised|I did realise
+13|No sooner ___ midnight than the bells rang.|had the clock struck|the clock had struck|the clock struck`);
+advanced('Для уверенного вывода о прошлом используй must have или can’t have и третью форму. Выбери по смыслу.',`
+2|The only key was with me. It was impossible for Ben to get in. He ___ the presents inside.|can’t have hidden|must have hidden|can’t hiding
+0|Only Jo knew the secret address. The writer knew it too. Jo ___ the note.|must have written|can’t have written|must writing
+9|I saw Lee in London all day. He ___ this snowman in Tokyo that morning.|can’t have built|must have built|can’t building
+10|I was the only person here and I ate nothing. The cat was the only other creature. It ___ the fish.|must have eaten|can’t have eaten|must eating
+3|The last train left at six. We arrived at seven. We ___ it.|can’t have caught|must have caught|can’t catching`);
+advanced('В be used to и get used to слово to является предлогом. После него подходит существительное или форма с -ing.',`
+8|It took me a month to get used to ___ on outdoor ice.|skating|skate|have skated
+0|Our postman is used to ___ heavy bags in the snow.|carrying|carry|be carried
+4|At first we could not get used to ___ in such a quiet cabin.|sleeping|sleep|slept
+13|Are you used to ___ up before sunrise in December?|getting|get|got
+3|The reindeer are used to ___ the sleigh up steep hills.|pulling|pull|have pulled`);
+advanced('Если называешь исполнителя после would rather, используй Past Simple для пожелания о настоящем или будущем.',`
+2|I would rather you ___ my gift until tomorrow.|did not open|not to open|will not open
+4|Mia would rather we ___ at the cabin tonight.|stayed|to stay|will stay
+8|Would you rather I ___ your skates back tomorrow?|brought|to bring|will bring
+0|We would rather he ___ the letter himself this evening.|posted|to post|will post
+13|I would rather they ___ the music down now.|turned|to turn|will turn`);
+advanced('Предлог перед относительным местоимением помогает его выбрать. Для людей бери whom, для предметов which.',`
+3|The sleigh in ___ we travelled had silver bells.|which|that|whom
+1|The friend to ___ I sent the card lives in Leeds.|whom|which|that
+4|The cabin outside ___ we met is now a café.|which|that|whom
+10|The baker from ___ we bought the cake won a prize.|whom|which|that
+15|The bridge from ___ we watched the lights is closed today.|which|what|whom`);
+advanced('После despite и in spite of подходит существительное или форма с -ing. После although нужна часть предложения с подлежащим и глаголом.',`
+8|___ the thick fog, the skating race went ahead.|Despite|Although|Even though
+3|___ the sleigh was heavy, the team reached the village.|Although|Despite|In spite of
+10|___ spilling some milk, I managed to finish the cocoa.|In spite of|Even though|Although
+4|We stayed outside ___ it was getting dark.|even though|despite|in spite of
+0|The parcel arrived on time ___ the heavy snowfall.|despite|although|even though`);
+advanced('Сочетай фразовый глагол со смыслом. Вспомни, что произошло с запасами, планами или найденной вещью.',`
+10|There is no sugar left. We have ___ sugar.|run out of|looked up to|caught up with
+15|The show will take place next week instead. They have ___ the show until Friday.|put off|taken after|worn out
+4|We found an old snow globe by chance. We ___ it while cleaning the attic.|came across|looked up to|ran out of
+3|The runners were far ahead. We sped up to ___ them.|catch up with|run out of|put up with
+2|I admire my older sister for making all these gifts. I really ___ her.|look up to|run out of|put off`);
+
 const parcels=[
  [22,76,'Find the gift on the armchair.','Take the parcel on the seat, next to the blanket.','Look for the box resting on the piece of furniture you can sit on.','На сиденье кресла.'],
  [65,84,'Find the gift on the table.','Find the parcel on the low wooden table.','The parcel you need is on a low surface where you might put a cup.','На деревянном столике.'],
@@ -418,9 +492,9 @@ function series(id,l,v,useWords){
     let q=pool[k];
     if(useWords&&chosen.length>=3){
      const w=chosen[k%chosen.length],wrong=mix([...new Set(chosen.map(t=>t.ru))].filter(t=>t!==w.ru)).slice(0,2);
-     if(wrong.length===2)q={...str(w.en,w.ru,wrong,w.en+' · '+w.ru,5),translation:true}
+     if(wrong.length===2)q={...str(w.en,w.ru,wrong,w.en+' · '+w.ru,5),translation:true,word:w}
     }
-    return {...qpick(q),place,clue:parcels[place][l+2],hint:parcels[place][5]}
+    return {...qpick(q),place,clue:l===3?['Look for a parcel tucked into the seat where a reader might curl up with a blanket.','Find the gift on the low wooden surface where you might set down your mug.','Choose the package almost concealed by the lowest evergreen branches.','Check the ledge above the flames, beyond the stockings on the left.','Search the narrow space beside the glass between the hearth and the fir tree.','Spot the parcel lying on the soft floor covering directly in front of the hearth.'][place]:parcels[place][l+2],hint:parcels[place][5]}
    })
   }
   case 'detective':return mix(range(8)).map(i=>qpick(detective(l,i,rand)));
@@ -446,7 +520,7 @@ function url(id=mode){
  const path=new URL(location.href);
  ['game','level','v','time','words','set'].forEach(k=>path.searchParams.delete(k));path.hash='';
  if(id){
-  path.searchParams.set('game',id);path.searchParams.set('level',rank[l]);
+  path.searchParams.set('game',id);path.searchParams.set('level',rank[Math.min(l,levelFor(id).length-1)]);
   path.searchParams.set('v',v);
   if(seconds)path.searchParams.set('time',seconds);
   if(id==='gifts'&&useWords){path.searchParams.set('words','1');path.searchParams.set('set',window.SnowWords.token())}
@@ -467,10 +541,11 @@ function speak(t){
 function resetVoice(){try{window.speechSynthesis?.cancel()}catch{}}
 function clockText(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function toTop(){if(root.getBoundingClientRect().top<-10)root.scrollIntoView({block:'start',behavior:'instant'})}
-function park(){clearInterval(clock);session=null;resetVoice()}
+function park(){window.SafariPlayer?.hide?.();clearInterval(clock);session=null;resetVoice()}
 function dashboard(){
+ if(l===3)l=2;
  document.title='Бюро зимних тайн · Grammar Safari';
- root.innerHTML='<section class="paper"><div class="left"><div class="tag">Снежный город · Зимние задания</div><h1>Бюро зимних тайн</h1><p class="subtitle">Найди спрятанные свёртки, открой сейф или проверь показания свидетелей. Можно играть без таймера.</p><div class="row">'+btn('config:gifts','Искать подарки →','primary')+btn('config:test','Открыть тесты','bare')+'</div></div><div class="cover">'+pic(5)+'</div></section><div class="bar"><h2>Выбери дело</h2><div class="tools">'+rank.map((s,i)=>btn('level:'+i,s,(i===l?'active ':'')+'slim',false,'aria-pressed="'+(l===i)+'"')).join('')+'</div></div><section class="tiles">'+kinds.map(id=>{
+ root.innerHTML='<section class="paper"><div class="left"><div class="tag">Снежный город · Зимние задания</div><h1>Бюро зимних тайн</h1><p class="subtitle">Найди спрятанные свёртки, открой сейф или проверь показания свидетелей. Можно играть без таймера.</p><div class="row">'+btn('config:gifts','Искать подарки →','primary')+btn('config:test','Открыть тесты','bare')+'<a class="bare" href="?game=test&amp;level=B2">B2 · 5 вариантов →</a>'+'</div></div><div class="cover">'+pic(5)+'</div></section><div class="bar"><h2>Выбери дело</h2><div class="tools">'+rank.slice(0,3).map((s,i)=>btn('level:'+i,s,(i===l?'active ':'')+'slim',false,'aria-pressed="'+(l===i)+'"')).join('')+'</div></div><section class="tiles">'+kinds.map(id=>{
  const [name,img,desc,caption]=M[id];
  return '<a class="tile" href="'+esc(url(id))+'">'+pic(img)+'<div class="txt"><h3>'+name+'</h3><p>'+desc+'</p><div class="spread">'+caption+'<b>→</b></div></div></a>'
  }).join('')+'</section><div class="row"><a href="./">← К другим зимним играм</a></div>';
@@ -487,12 +562,16 @@ const lessons={
 };
 const size={gifts:6,detective:8,safe:6,editor:12,verbs:12,prep:16,test:12};
 const back=()=>btn('menu','← Все дела','bare slim');
+lessons.test.push('Инверсия, смешанные условия, модальные выводы, фразовые глаголы и времена Perfect.');
+lessons.gifts.push('Разгадай шесть описаний и выбери подходящую форму по контексту.');
+function levelFor(id){return id==='test'||id==='gifts'?rank:rank.slice(0,3)}
 function config(){
+ l=Math.min(l,levelFor(mode).length-1);
  const [name,img,desc]=M[mode],words=SW(),canWords=new Set(words.map(w=>w.ru)).size>=3;
  if(!canWords)useWords=false;
  document.title=name+' · Бюро зимних тайн';sync();
  const vocab=mode==='gifts'?'<div class="stack"><div class="form">'+options('hunt-bank','Вопросы в подарках',canWords?[[0,'Грамматика'],[1,'Мой словарь · '+words.length]]:[[0,'Грамматика']],+useWords)+'</div><p class="hint"><a class="gold" href="vocab.html">Выбрать слова →</a> '+(canWords?(useWords?'Уровень меняет только подсказки. Слова берём из твоего набора.':'Можно заменить вопросы словами из своего списка.'):'Отметь слова хотя бы с тремя разными переводами.')+'</p></div>':'';
- root.innerHTML='<div class="bar">'+back()+btn('share','Ссылка на этот вариант','bare slim')+'</div><section class="panel config">'+pic(img)+'<div class="stack"><div class="tag">'+size[mode]+' '+(mode==='prep'||mode==='test'||mode==='editor'||mode==='verbs'?'заданий':mode==='detective'?'расследований':mode==='safe'?'замков':'подарков')+' · '+rank[l]+'</div><h1>'+name+'</h1><p class="subtitle">'+desc+'</p><div class="form">'+options('hunt-level','Уровень',rank.map((s,i)=>[i,s]),l)+options('hunt-variant','Вариант',range(5).map(i=>[i+1,'№ '+(i+1)]),v)+options('hunt-time','На всю игру',timeslots.map(s=>[s,s?s/60+' мин':'Без таймера']),seconds)+'</div>'+vocab+'<div class="notice">'+lessons[mode][l]+(seconds?' По сигналу игра завершится, ответы сохранятся в разборе.':'')+'</div><div class="row">'+btn('begin',mode==='test'?'Начать тест →':'Начать игру →','primary big')+'<span class="hint">'+(mode==='test'?'Ответ можно изменить до сдачи.':'Балл за ответ с первой попытки.')+'</span></div></div></section>'
+ root.innerHTML='<div class="bar">'+back()+btn('share','Ссылка на этот вариант','bare slim')+'</div><section class="panel config">'+pic(img)+'<div class="stack"><div class="tag">'+size[mode]+' '+(mode==='prep'||mode==='test'||mode==='editor'||mode==='verbs'?'заданий':mode==='detective'?'расследований':mode==='safe'?'замков':'подарков')+' · '+rank[l]+'</div><h1>'+name+'</h1><p class="subtitle">'+desc+'</p><div class="form">'+options('hunt-level','Уровень',levelFor(mode).map((s,i)=>[i,s]),l)+options('hunt-variant','Вариант',range(5).map(i=>[i+1,'№ '+(i+1)]),v)+options('hunt-time','На всю игру',timeslots.map(s=>[s,s?s/60+' мин':'Без таймера']),seconds)+'</div>'+vocab+'<div class="notice">'+lessons[mode][l]+(seconds?' По сигналу игра завершится, ответы сохранятся в разборе.':'')+'</div><div class="row">'+btn('begin',mode==='test'?'Начать тест →':'Начать игру →','primary big')+'<span class="hint">'+(mode==='test'?'Ответ можно изменить до сдачи.':'Балл за ответ с первой попытки.')+'</span></div></div></section>'
 }
 function label(){return M[mode][0]+' · '+rank[l]+' · '+v+(mode==='gifts'&&useWords?' · Слова':'')+(seconds?' · '+seconds/60+' мин':'')}
 function readCurrent(){
@@ -551,7 +630,7 @@ function challenge(q,p){
  
  if(mode==='gifts'){
   left=room(q,p);
-  right=!p.opened?'<div class="tag">Найди свёрток · '+(session.index+1)+'</div><h2 lang="en">'+esc(q.clue)+'</h2><p>Нажми на нужный свёрток в комнате.</p><div class="row">'+say(q.clue)+btn('hint','Подсказка','bare slim')+'</div>'+(p.hint?'<p>'+q.hint+'</p>':''):'<div class="tag">Свёрток найден</div><p>'+(q.translation?'Выбери перевод.':'Вставь пропущенное слово.')+'</p><h2 lang="en">'+esc(q.text)+'</h2><div>'+voice+'</div>'+answerButtons(q,p)
+  right=!p.opened?'<div class="tag">Найди свёрток · '+(session.index+1)+'</div><h2 lang="en">'+esc(q.clue)+'</h2><p>Нажми на нужный свёрток в комнате.</p><div class="row">'+say(q.clue)+btn('hint','Подсказка','bare slim')+'</div>'+(p.hint?'<p>'+q.hint+'</p>':''):'<div class="tag">Свёрток найден</div>'+(q.word?'<div style="width:min(106px,23vw);margin:8px auto;border-radius:16px">'+(window.SnowWords?.picture?.(q.word)||'')+'</div>':'')+'<p>'+(q.translation?'Выбери перевод.':'Вставь пропущенное слово.')+'</p><h2 lang="en">'+esc(q.text)+'</h2><div>'+voice+'</div>'+answerButtons(q,p)
  }
  if(mode==='test')right='<div class="tag">Вариант '+v+' · Вопрос '+(session.index+1)+'</div><h2 lang="en">'+esc(q.text)+'</h2><div>'+voice+'</div>'+answerButtons(q,p)+'<p class="hint">Можно вернуться к любому номеру и исправить ответ.</p>';
  if(mode==='detective'){

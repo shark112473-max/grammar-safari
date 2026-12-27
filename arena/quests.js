@@ -57,9 +57,9 @@ return {turn:0,score:[0,0],done:false,fleets:[fleet(c),fleet(c)],shots:[[],[]],p
  if(/^aim\d{1,2}$/.test(a)&&s.pick===null){
  const i=+a.slice(3);if(i>24||s.shots[s.turn].includes(i))return;
  const idx=s.names[i],group=k=>k<32?0:k<43||k>57?1:2;
- s.pick=i;s.options=c.shuffle([idx,...c.shuffle(words.map((_,i)=>i).filter(k=>k!==idx&&group(k)===group(idx))).slice(0,2)]);s.note='';return
+ s.pick=i;s.options=c.shuffle([idx,...c.shuffle(words.map((_,i)=>i).filter(k=>k!==idx&&group(k)===group(idx))).slice(0,c.difficulty==="easy"?1:c.difficulty==="hard"?3:2)]);s.note='';return
  }
- if(!/^fire[012]$/.test(a)||s.pick===null)return;
+ if(!/^fire[0123]$/.test(a)||s.pick===null||+a[4]>=s.options.length)return;
  const i=s.pick,p=s.turn,idx=s.names[i];
  s.note=(c.duo?(p?'Учитель • ':'Ученик • '):'')+words[idx][0]+' = '+words[idx][1]+'. '+(s.options[+a[4]]===idx?strike(s,p,i):'Выстрел пропущен.');
  s.pick=null;s.options=[];

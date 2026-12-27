@@ -264,3 +264,71 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 87% 1%,#145
 #vocabApp .vGame:last-child:nth-child(odd){grid-column:1/-1}
 @media(min-width:781px) and (max-height:800px){.vSolo:has(.vExample)>.vPic{width:min(100px,16vh)}.vSolo:has(.vExample){gap:9px}}
 @media(max-width:670px){.vExample{gap:6px;max-width:100%}.vSolo:has(.vExample)>.vPic{width:85px}.vSolo:has(.vExample){gap:10px}}
+
+/* Scalable artwork and individual pronunciation controls. */
+.vPresets{flex-wrap:wrap}
+.vToolbar,.vToolbar .vRow{flex-wrap:wrap}
+#vocabApp .vMore{display:inline-flex;align-items:center;color:var(--ice);font-weight:770;padding:8px 6px}
+.vIllustration{display:block;flex-shrink:0;overflow:hidden;border-radius:12px;aspect-ratio:1;width:52px;isolation:isolate;line-height:1}
+.vIllustration>span,.vIllustration>svg{display:block;width:100%;height:auto;max-width:100%}
+.vWord .vIllustration{width:clamp(42px,4.2vw,56px)}
+.vSolo .vIllustration{width:min(155px,35vw,22vh);border-radius:18px}
+.vPrompt .vIllustration{width:clamp(65px,10vw,110px)}
+#vocabApp .vReview .vIllustration{width:48px;margin:0 12px 0 0}
+#vocabApp .vReview .vIllustration span{margin:0}
+.vReview article>div{flex:1}
+#vocabApp .vPair .vBtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px}
+.vPair .vIllustration{width:40px;border-radius:9px}
+.vVerbHead{display:flex;align-items:center;justify-content:space-between;margin:16px 0 5px;flex-wrap:wrap;gap:9px}
+.vTable{margin:12px 0;border-spacing:0 6px;width:100%;text-align:left;border-collapse:separate;table-layout:fixed}
+.vTable tr{background:#102e4c}
+.vTable th{font-weight:750;color:var(--ice);padding:11px 6px;font-size:14px;line-height:1.2}
+.vTable th:first-child{width:32%;padding-left:12px}
+.vTable th:last-child{width:44px}
+.vTable tr>:first-child{border-radius:12px 0 0 12px}
+.vTable tr>:last-child{border-radius:0 12px 12px 0}
+.vTable td{padding:3px 1px;vertical-align:middle;border-bottom:1px solid var(--edge)}
+.vTable tr:has(input:checked){background:#194469}
+.vTable label{display:flex;align-items:center;gap:9px;padding:10px;cursor:pointer;font-size:14px;font-weight:650;min-width:0;overflow-wrap:anywhere;line-height:1.28}
+.vTable .vIllustration{width:clamp(33px,3.8vw,52px)}
+.vTable label small,.vTable button small{display:block;margin-top:3px;color:var(--ice)}
+#vocabApp .vTable .vFormSound{display:block;border-radius:10px;text-align:left;padding:8px 4px;line-height:1.26;width:100%;overflow-wrap:anywhere;min-height:54px}
+#vocabApp .vTable .vFormSound:hover{background:#276188}
+#vocabApp .vTable .vSpeak{padding:7px;min-width:33px;min-height:38px;border:0;background:transparent}
+.vFormSound strong{font-size:clamp(14px,1.3vw,17px)}
+.vFormSound small{font-size:13px;font-weight:500;letter-spacing:.015em}
+#vocabApp .vOptions{gap:12px 20px}
+#vocabApp .vOptions>span{flex:1 1 100%}
+#vocabApp .vOptions label{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+@media(min-width:861px) and (max-width:1180px){
+ .vCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:740px){
+ .vTable,.vTable tbody{display:block}
+ .vTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .vTable tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;padding:6px;border-radius:15px;margin-bottom:9px}
+ .vTable td{display:block;padding:0;border-bottom:0}
+ .vTable td:first-child{grid-column:1/-1;padding-right:42px}
+ .vTable label{padding:3px;font-size:15px}
+ .vTable label small{display:inline;margin-left:8px;font-size:12px}
+ .vTable td:last-child{position:absolute;right:9px;top:7px}
+ #vocabApp .vTable .vFormSound{height:100%;text-align:center;line-height:1.18}
+ #vocabApp .vTable .vFormSound:before{display:block;font-size:11px;color:var(--gold);font-weight:800;margin:3px auto 5px}
+ .vTable td:nth-child(2) button:before{content:'V1'}
+ .vTable td:nth-child(3) button:before{content:'V2'}
+ .vTable td:nth-child(4) button:before{content:'V3'}
+ .vTable button small{font-size:12px}
+ .vToolbar .vRow{gap:4px;justify-content:flex-start}
+ .vPair .vIllustration{width:33px}
+}
+@media(max-width:520px){
+ .vWord .vIllustration{width:45px}
+ .vWord label>span.vIllustration{grid-column:2/3}
+ #vocabApp .vPair .vBtn{flex-direction:column;gap:4px}
+ .vTable .vFormSound strong{font-size:14px}
+ .vToolbar{position:relative;top:0}
+ #vocabApp .vMore{font-size:14px}
+}
+
+#vBefore{margin-top:14px;text-align:left}#vBefore summary{cursor:pointer;color:var(--ice);font-weight:720;padding:8px 0}#vocabApp #vBefore .vOptions{padding:10px 12px;gap:12px}.vReady>div{min-width:0}
+@media(max-width:670px){.vWord label>span.vIllustration{grid-column:2/3;width:45px}}
