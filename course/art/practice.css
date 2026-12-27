@@ -1,0 +1,127 @@
+/* Both activities keep the media in place while a learner works through the steps. */
+#practice {scroll-margin-top:12px}
+#practice svg {width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+#practice button:disabled {cursor:default}
+.pr-layout {display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.4vw,36px);align-items:start}
+.pr-media,.pr-task {min-width:0;border-radius:24px;overflow:hidden;border:1px solid var(--border);background:var(--paper);box-shadow:0 4px 0 #d5e5d7,0 13px 22px -17px #12443c38}
+.pr-photo {position:relative;background:#123d34}
+.pr-photo img {width:100%;display:block;aspect-ratio:1.505;object-fit:contain}
+.pr-photo a:first-child span,.pr-photo a:last-child:not(:first-child) {position:absolute;display:grid;place-items:center;top:12px;right:13px;width:42px;height:42px;border-radius:50%;background:#092c2bde;color:white;border:1px solid #fff9}
+.pr-photo a:last-child:not(:first-child) {right:64px}
+.pr-photo a:focus-visible {outline:none}
+.pr-photo a:focus-visible span,.pr-photo a:last-child:not(:first-child):focus-visible {outline:3px solid white;outline-offset:2px}
+.pr-player {background:#0e3c35;color:white;padding:19px 22px 13px}
+.pr-buttons,.pr-row,.pr-take,.pr-timeline,.pr-recorder,.pr-feedback,.pr-steps,.pr-steps>div {display:flex;align-items:center;gap:10px}
+.pr-buttons,.pr-row,.pr-recorder {flex-wrap:wrap}
+.pr-buttons button,.pr-primary,.pr-link,.pr-record,.pr-take button,.pr-step {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  padding:10px 15px;border-radius:14px;font-weight:850;font-size:16px;line-height:1.25
+}
+.pr-play {color:#352c10;background:#ffda61;box-shadow:0 3px 0 #db9824}
+.pr-buttons :is(.pr-rate,.pr-rewind) {background:#174d42;border:1px solid #669488}
+.pr-buttons .pr-rewind {padding:8px;min-width:44px}
+.pr-buttons .pr-rate {margin-left:auto;font-size:15px}
+.pr-rate[aria-pressed=true] {color:#10372f;background:#adf1d7}
+.pr-timeline {margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums;color:#e6fff6}
+.pr-timeline input {height:29px;min-width:0;flex:1;margin:0;accent-color:#74ebc3;cursor:pointer}
+.pr-notice:not(:empty) {font-size:15px;font-weight:700;margin:5px 0}
+.pr-player :focus-visible {outline-color:#ffdc76!important}
+#practice summary {cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:10px;color:#0b644f;list-style:none;padding:9px 14px}
+#practice summary::-webkit-details-marker {display:none}
+#practice summary::after {content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 auto}
+#practice details[open] summary::after {transform:rotate(225deg);margin-top:4px}
+#practice summary:focus-visible {outline-offset:-3px;border-radius:13px}
+#practice details p {margin:0;padding:0 16px 14px;font-size:19px;line-height:1.55}
+#practice .pr-script summary {padding:12px 22px}
+#practice .pr-script p {padding:0 22px 19px}
+.pr-task {padding:clamp(18px,2.4vw,32px);overflow-wrap:anywhere}
+.pr-steps {justify-content:space-between;color:var(--teal);font-weight:800}
+.pr-steps>div {gap:7px}
+.pr-step {background:#ecf3eb;color:#37594e;padding:0;border-radius:50%;width:41px;min-height:41px;position:relative}
+.pr-step.pr-pass {background:#cff3e1;color:#075b45}
+.pr-step[aria-current=step] {background:#105648;color:white}
+#practice .pr-step svg {position:absolute;bottom:-2px;right:-2px;border-radius:50%;color:white;background:#06735b;border:2px solid white;width:19px;height:19px;stroke-width:3}
+.pr-task h2 {font-size:clamp(24px,2.1vw,30px);margin:18px 0 6px;font-weight:900;letter-spacing:-.03em;line-height:1.15;outline:none}
+.pr-note {font-size:16px;color:var(--muted);margin:0;line-height:1.35}
+.pr-answers {display:grid;gap:10px;padding:20px 0 4px}
+.pr-answer,.pr-check label {display:flex;align-items:center;gap:12px;cursor:pointer}
+.pr-answer {min-height:55px;border-radius:15px;border:2px solid #d6e5d9;background:#fff;padding:11px 16px;font-size:19px;font-weight:750}
+.pr-answer:has(input:checked) {border-color:#087a61;background:#e6f9f0}
+.pr-answer:has(input:disabled) {cursor:default}
+.pr-answer input,.pr-check input {height:22px;width:22px;accent-color:var(--teal);margin:0;flex:none;cursor:inherit}
+.pr-response:not(:empty) {margin:15px 0 0;color:#056047;font-weight:800}
+.pr-feedback {align-items:flex-start;padding:12px 15px;border-radius:14px;font-weight:600;line-height:1.36}
+.pr-feedback strong {font-weight:900}
+.pr-good {background:#dcf7e9}
+.pr-retry,.pr-answer.pr-retry:has(input:checked) {background:#fff1d2;color:#74410c;border-color:#eaa837}
+#practice .pr-retry summary {padding:7px 0 0;min-height:34px;color:#75430f}
+.pr-row {margin-top:18px}
+.pr-primary {background:#08745e;color:white;box-shadow:0 3px 0 #064d40;padding:12px 22px;font-size:18px}
+.pr-primary:disabled {color:#506a60;background:#e0eae4;box-shadow:0 3px 0 #c6d9cf}
+.pr-link {color:var(--teal);background:none}
+.pr-instruction {font-size:19px;line-height:1.36;margin:10px 0 19px}
+.pr-example,.pr-hint {border-radius:13px;background:#edf6ed;margin-top:8px;overflow:hidden}
+.pr-example .pr-player {padding:13px 14px 8px}
+.pr-example .pr-buttons {gap:6px}
+.pr-example .pr-play {padding-inline:10px}
+.pr-check {padding:0;border:0;margin:20px 0 0;min-width:0}
+.pr-check legend {font-size:18px;font-weight:850;margin:0 0 4px;padding:0}
+.pr-check label {padding:6px 0;min-height:39px;line-height:1.34}
+.pr-check label:has(input:checked) {color:#06664d}
+.pr-recorder {padding:18px 20px;gap:12px;background:#fffefa}
+.pr-recorder .pr-note {flex:1 1 200px;font-size:14px}
+.pr-recorder .pr-notice,.pr-take {flex-basis:100%}
+.pr-recorder .pr-notice:empty {display:none}
+.pr-record,.pr-take button {color:#0a5847;background:#d9f4e7}
+.pr-record.pr-live {background:#a93027;color:white}
+.pr-take audio {flex:1;width:100%;min-width:0}
+.pr-take button {padding:10px;color:#932d19;background:#feecdf}
+@media (hover:hover) {
+  .pr-answer:has(input:not(:disabled)):hover {border-color:#087a61}
+  .pr-primary:not(:disabled):hover,.pr-play:hover,.pr-record:hover,.pr-buttons button:hover {filter:brightness(1.09)}
+  .pr-step:not([aria-current]):hover,.pr-link:hover,#practice summary:hover {background:#dff3e6}
+}
+@media (min-width:851px) {
+  .pr-media {position:sticky;top:14px}
+}
+@media (max-width:1000px) {
+  .pr-player {padding:14px 15px 8px}
+  .pr-buttons {gap:6px}
+  .pr-buttons button {font-size:15px;padding-inline:10px}
+  .pr-buttons .pr-rate {font-size:14px}
+}
+@media (max-width:850px) {
+  .pr-layout {grid-template-columns:minmax(0,1fr);gap:14px;max-width:640px;margin:auto}
+  .pr-task,.pr-media {border-radius:20px}
+  .pr-listen .pr-photo img {height:auto;aspect-ratio:2.26;object-fit:cover;object-position:50% 30%}
+  .pr-recorder {padding:0 0 7px;gap:8px}.pr-speak .pr-task {display:flex;flex-direction:column}.pr-speak .pr-instruction {margin-bottom:13px}
+  .pr-task {padding:15px 18px 19px}
+  .pr-task h2 {margin-top:14px}
+  .pr-answers {padding-top:15px;gap:8px}
+  .pr-answer {min-height:48px;padding:9px 13px}
+  .pr-row {margin-top:15px}
+  #practice .pr-script summary {padding:9px 16px}
+  .pr-buttons .pr-play {flex:1}
+  .pr-recorder .pr-note {flex-basis:180px}
+}
+@media (max-width:475px), (min-width:851px) and (max-width:980px) {
+  .pr-buttons {display:grid;grid-template-columns:minmax(0,1fr) 44px auto}
+  .pr-buttons .pr-rate {max-width:95px;line-height:1.1;padding:5px}
+  .pr-buttons .pr-play {padding:7px;line-height:1.1}
+  .pr-steps>div {gap:5px}
+  .pr-step {min-height:38px;width:38px}
+  .pr-instruction {font-size:18px}
+  .pr-primary {flex-grow:1}
+  .pr-recorder .pr-note {flex-basis:100%;font-size:14px}
+}
+@media (max-width:370px) {
+  .pr-buttons .pr-rate {max-width:82px;font-size:13px;padding:3px}
+  .pr-task {padding-inline:13px}
+  .pr-buttons button {font-size:14px}
+  .pr-example .pr-buttons {display:flex}
+  .pr-example .pr-buttons .pr-rate {max-width:none;flex-basis:100%}
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-motion=on] .pr-feedback {animation:pr-arrive .18s ease-out}
+}
+@keyframes pr-arrive {from{opacity:.15;transform:translateY(4px)}to{opacity:1;transform:none}}

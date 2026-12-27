@@ -1,0 +1,172 @@
+:root {
+  --ink:#123b32; --teal:#07755e; --base:#f5f8ef; --amber:#ffce3c;
+  --mint:#daf4e7; --border:#cfe2d7; --muted:#49675e; --paper:#fffefa;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {
+  margin:0; color:var(--ink); font:17px/1.45 var(--sf-font,system-ui,sans-serif);
+  min-height:100vh; background:radial-gradient(ellipse 52vw 76vh at 97% 5%,#fff0c49c,transparent),
+    radial-gradient(ellipse 62vw 85vh at 0 15%,#d1eee1ae,transparent),var(--base);
+}
+a,button,select {font:inherit; color:inherit; cursor:pointer; touch-action:manipulation}
+a {text-decoration:none}
+button {border:0}
+#artApp {width:min(92%,1200px); margin:auto; padding-bottom:env(safe-area-inset-bottom)}
+:where(#artGallery) :is(h1,h2,h3,p),#artTitle {margin:0; text-wrap:pretty}
+#artGallery :is(h1,h2,h3),#artTitle {line-height:1.08; letter-spacing:-.032em; font-weight:900}
+#artGallery :is(h1,h2):focus,#artTitle:focus {outline:none}
+.artHeader,.artLogo,.artLink,.artGo,.artHint,.artStart,#example,.artFooter,.artCatalogHeading,.artTools,
+.artSkill,.artPicker,.artDownload,.artSceneHeading,.artPager {display:flex; align-items:center; gap:9px}
+.artHeader,.artFooter,.artCatalogHeading,.artSceneHeading,.artPager {justify-content:space-between}
+:is(.artHeader,.artFooter,.artIntro,.artPicker,.artPager,.artSkill,.artLink) svg {
+  display:block; flex:none; width:21px; height:21px; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+}
+.artHeader {padding:15px 0}
+.artLogo {font-size:26px; font-weight:900; letter-spacing:-.05em; gap:0}
+.artLogo img {margin-right:9px}
+.artLogo span {color:var(--teal); margin-left:.21em}
+.artLink {min-height:44px; color:var(--teal); font-weight:800; gap:7px; line-height:1.2}
+.artLink:hover {text-decoration:underline; text-underline-offset:4px}
+.artFooter {padding:22px 0 26px}
+.artIntro {
+  display:grid; grid-template-columns:47% 53%; border-radius:27px; color:#fffdf1;
+  background:radial-gradient(ellipse at 2% 20%,#256550,transparent 58%),#0e3834;
+  overflow:hidden; box-shadow:0 5px 0 #103832,0 16px 27px -15px #053c3557;
+}
+.artIntroCopy {padding:clamp(23px,3vw,40px) 0 clamp(23px,3vw,40px) clamp(23px,3vw,40px); align-self:center}
+.artIntro h1 {font-size:clamp(30px,3.8vw,48px)}
+.artIntro em {display:block; font-style:normal; color:#ffda50}
+.artIntro p {max-width:38ch; font-size:clamp(16px,1.45vw,19px); color:#e4f6ed}
+.artIntroCopy>p {margin-top:16px}
+.artIntro strong {color:#b0f6dd}
+.artCover {position:relative; min-height:260px}
+.artCover img {display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; mask-image:linear-gradient(90deg,transparent 0,#000 17%)}
+.artDownload {position:absolute; bottom:14px; right:14px; width:44px; height:44px; justify-content:center; background:#0b3739e0; border-radius:50%; color:white}
+.artDownload:hover {background:#0b3739}
+.artStart,#example {margin-top:20px; gap:12px; flex-wrap:wrap}
+.artGo,.artHint {min-height:45px; font-weight:850; border-radius:14px; padding:9px 16px; font-size:16px}
+.artGo {background:linear-gradient(#ffda68,#ffcb4d); color:#30270e; box-shadow:inset 0 2px #ffffff57,0 3px 0 #d39316}
+.artGo span {font-size:20px; line-height:1}
+.artHint {background:#e5fff014; border:1px solid #e1fff247; gap:6px}
+.artHint[aria-expanded=true] svg {transform:rotate(180deg)}
+.artIntro :focus-visible {outline-color:var(--amber)!important}
+.artCover>a:first-child:focus-visible img {outline:4px solid var(--amber); outline-offset:-6px}
+#example {color:var(--mint); font-weight:800; font-size:19px; margin-top:15px}
+#example .artHint {color:var(--mint)}
+#gallery {scroll-margin-top:14px}
+.artCatalogHeading {margin:35px 0 18px; flex-wrap:wrap; gap:14px}
+.artCatalogHeading h2 {font-size:clamp(25px,2.4vw,32px)}
+.artCatalogHeading p,.artCaption p {color:var(--muted); font-weight:600; font-size:16px}
+.artCatalogHeading p {margin-top:5px}
+.artTools {flex-wrap:wrap; gap:7px 16px}
+.artPicker {position:relative; min-width:0; max-width:100%; width:191px; border-radius:14px; background:var(--paper); box-shadow:0 2px 0 #d0e3d6}
+.artPicker select,.artPager .artPicker {
+  padding:10px 40px 10px 15px; border:1px solid var(--border); border-radius:14px;
+  min-height:45px; font-size:16px; color:var(--ink); font-weight:800;
+}
+.artPicker select {width:100%; min-width:0; appearance:none; background:none}
+.artPicker svg {position:absolute; right:13px; pointer-events:none; width:18px}
+#artCards {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:23px}
+.artCard {border-radius:22px; background:var(--paper); box-shadow:0 3px 0 #d0e3d6,0 11px 22px -14px #0f42352b; border:1px solid var(--border); container-type:inline-size}
+.artPicture {position:relative; display:block; overflow:hidden; border-radius:21px 21px 0 0; border-bottom:4px solid #56cfaa}
+.artCard:nth-child(3n+2) .artPicture {border-color:#ffce3c}
+.artCard:nth-child(3n+3) .artPicture {border-color:#72c6e7}
+.artPicture img {width:100%; aspect-ratio:1.64; height:auto; object-fit:cover; display:block}
+.artPicture>span {position:absolute; top:12px; left:12px; color:#fff3b7; background:#103f38; box-shadow:0 2px 0 #072d26; padding:5px 12px; font-weight:850; border-radius:30px; font-size:14px}
+.artCaption {padding:15px 17px 18px}
+.artCaption h3 {font-size:23px}
+.artCaption p {margin-top:4px}
+.artActions,#artSkills {display:grid; grid-template-columns:1.12fr 1fr; gap:8px}
+.artActions {margin-top:15px}
+.artSkill {justify-content:center; min-height:46px; gap:6px; border-radius:13px; padding:8px 7px; font-size:16px; font-weight:800; line-height:1.2; color:#075745; background:#d9f5e8; box-shadow:0 2px 0 #acdfc8}
+.artSkill[data-mode=speak] {color:#794600; background:#ffedbf; box-shadow:0 2px 0 #f1d58c}
+.artSkill small {font-size:.85em; font-weight:800; font-variant-numeric:tabular-nums}
+.artSkill svg {width:19px; height:19px}
+@container(max-width:365px) {
+  .artCaption {padding:14px}
+  .artSkill {font-size:15px; gap:5px; padding-inline:4px}
+  .artSkill svg {width:16px; height:16px}
+}
+@container(max-width:320px) {
+  .artCaption {padding:12px}
+  .artSkill svg {display:none}
+}
+#artScene .artHeader {padding:9px 0; border-bottom:1px solid var(--border)}
+.artSceneHeading {margin:20px 0; gap:16px; flex-wrap:wrap}
+#artTitle {font-size:clamp(27px,3vw,36px)}
+#artTitle small {display:block; margin-top:6px; font-size:17px; color:var(--muted); font-weight:700; letter-spacing:0}
+#artSkills {border-radius:18px; border:1px solid #c8ded2; padding:5px; background:var(--paper); gap:3px}
+#artSkills .artSkill {font-size:17px; padding-inline:15px; color:var(--muted); background:none; box-shadow:none}
+#artSkills .artSkill[aria-current] {color:white; background:#105648; box-shadow:0 2px 0 #073d32}
+#artSkills .artSkill[aria-current] small {color:#ffdc76}
+.artPager {max-width:640px; margin:18px auto 28px}
+.artPager .artPicker {width:auto; min-width:109px}
+.artPager select {position:absolute; inset:0; opacity:0}
+.artPager .artPicker:focus-within {outline:3px solid #08745c; outline-offset:3px}
+.artPager .artLink {min-width:110px}
+.artPager .artLink:last-child {justify-content:flex-end}
+@media (hover:hover) {
+  .artHint:hover {background:#e5fff02b}
+  .artGo:hover {background:#ffde76}
+  .artActions .artSkill[data-mode=listen]:hover {background:#b4efd4}
+  .artActions .artSkill[data-mode=speak]:hover {background:#ffdf87}
+  #artSkills .artSkill:not([aria-current]):hover {background:var(--mint)}
+  .artPicture:hover img {filter:brightness(1.05)}
+}
+@media (max-width:1030px) {
+  #artCards {grid-template-columns:repeat(2,minmax(0,1fr)); gap:19px}
+  .artIntroCopy {padding:23px 0 23px 23px}
+  .artGo,.artHint {font-size:15px; padding-inline:12px}
+  .artStart {gap:9px}
+}
+@media (max-width:810px) {
+  .artIntro {grid-template-columns:50% 50%}
+  #artSkills .artSkill {padding-inline:10px; font-size:16px}
+}
+@media (max-width:730px) {
+  .artHeader {padding:9px 0}
+  .artLogo {font-size:21px}
+  .artLogo img {width:35px; height:35px; margin-right:6px}
+  .artLink {font-size:16px}
+  .artIntro {grid-template-columns:1fr; border-radius:21px}
+  .artCover {grid-row:1; min-height:0; aspect-ratio:2; max-height:285px}
+  .artCover img {mask-image:none}
+  .artDownload {bottom:10px; right:10px}
+  .artIntroCopy {padding:18px 20px 21px}
+  .artIntro h1 {font-size:clamp(25px,6.6vw,32px)}
+  .artIntro p {max-width:none; margin-top:10px}
+  .artStart {margin-top:15px}
+  .artCatalogHeading {margin:27px 0 15px; gap:10px}
+  .artTools {width:100%; justify-content:space-between}
+  .artSceneHeading {gap:12px; margin:12px 0 17px}
+  #artTitle small {font-size:16px; margin-top:4px}
+  #artSkills {width:100%}
+  .artPager .artLink {min-width:0}
+}
+@media (max-width:650px) {
+  #artCards {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:400px) {
+  .artLink {gap:5px; font-size:15px}
+  .artLink svg {width:18px; height:18px}
+  .artLogo {font-size:19px}
+  .artIntroCopy {padding:16px}
+  .artGo,.artHint {font-size:14px; padding-inline:9px; gap:4px}
+  .artHint svg {width:17px}
+  #artSkills .artSkill {font-size:15px; padding-inline:5px; gap:5px}
+  #artSkills svg {width:17px; height:17px}
+  .artPager {gap:4px}
+  .artPager .artPicker {min-width:0; padding:10px 32px 10px 10px; font-size:15px}
+  .artPager .artPicker svg {right:8px}
+}
+@media (max-width:355px) {
+  .artLogo {font-size:17px}
+  .artLogo img {width:30px; height:30px}
+  .artStart {gap:6px}
+  .artStart button {padding-inline:6px}
+  #artSkills svg {display:none}
+  .artPager .artLink {font-size:14px; gap:3px}
+  .artPager .artLink svg {width:15px}
+}
