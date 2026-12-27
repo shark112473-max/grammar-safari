@@ -18,6 +18,31 @@ const say=(t,label='')=>'<button class="vSpeak" data-say="'+t+'" aria-label="П�
 const wordImage=w=>'<span class="vIllustration" aria-hidden="true">'+W.picture(w)+'</span>';
 const sayForms=w=>w.forms?w.forms.map((_,i)=>W.voice(w,i)).join(', '):W.voice(w);
 const verbList=list.filter(w=>w.forms).sort((a,b)=>a.en.localeCompare(b.en,'en'));
+const coreVerbs=[
+ ['Старт','be have do go come make get take give see'],
+ ['Мой день','eat drink sleep wake run swim ride drive fly fall'],
+ ['В школе','read write speak say tell hear know think learn understand'],
+ ['В городе','buy sell pay cost spend bring send meet leave find'],
+ ['События','sing begin break forget choose grow draw throw catch blow'],
+ ['Люди и игры','sit stand wear feel keep hold win lose hide teach'],
+ ['За дело','put cut shut let hit hurt set spread build feed']
+].map(([label,seq])=>[label,seq.split(' ').map(en=>verbList.find(w=>w.en===en))]);
+function useCore(i){
+ const deck=i===0?coreVerbs.flatMap(d=>d[1]):coreVerbs[i-1]?.[1];
+ if(!deck?.length)return;
+ irregular=true;query='';only=true;
+ filters={level:new Set(levels),pos:new Set(['verb']),theme:new Set(themes)};
+ chosen=new Set(deck.map(w=>w.id));exclude=new Set(verbList.filter(w=>!chosen.has(w.id)).map(w=>w.id));
+ wordsPage()
+}
+function coreMenu(){
+ const on=deck=>deck.length===chosen.size&&deck.every(w=>chosen.has(w.id));
+ const buttons=[['Все 70',coreVerbs.flatMap(d=>d[1])],...coreVerbs].map(([label,deck],i)=>{
+  const active=on(deck);
+  return btn('core:'+i,(i?i+'. ':'')+label,active?'prime':'clear',false,'aria-pressed="'+active+'"')
+ });
+ return '<div class="vSets"><h3>70 основных глаголов</h3><p>Выбери все 70 или один набор из 10. Убери лишние слова галочками и нажми <b>В игры</b>.</p><div class="vPresets">'+buttons.join('')+'</div></div>'
+}
 const groupKey={level:levels,pos:positions,theme:themes};
 const labels={level:'Уровни',pos:'Части речи',theme:'Темы'};
 const games={
@@ -108,6 +133,7 @@ function verbTable(words){
  '<table class="vTable"><thead><tr><th>Значение</th><th>V1 · Infinitive</th><th>V2 · Past Simple</th><th>V3 · Participle</th><th aria-label="Озвучка"></th></tr></thead><tbody>'+words.sort((a,b)=>a.en.localeCompare(b.en,'en')).map(row).join('')+'</tbody></table>'
 }
 function drawList(){
+ if($('vCoreBox'))$('vCoreBox').innerHTML=irregular?coreMenu():'';
  const pool=visible(),vis=pool.filter(w=>chosen.has(w.id));
  $('vShown').textContent='На экране · '+pool.length;
  $('markVisible').disabled=!pool.length;
@@ -137,9 +163,9 @@ function recalc(){
 }
 function wordsPage(){
  clear();resetScroll();replace('');
- root.innerHTML='<section class="vHero"><div class="vMicro">'+list.length+' слов · '+levels.join(' / ')+'</div><h1>Зимний словарь</h1><p>Отметь нужные слова. Игры возьмут их из твоего набора.</p><div class="vPresets">'+levels.map(l=>btn('level:'+l,'Только '+l,'clear')).join('')+btn('allVerbs','Таблица · '+verbList.length+' глагола','prime')+'</div></section>'+
+ root.innerHTML='<section class="vHero"><div class="vMicro">'+list.length+' слов · '+levels.join(' / ')+'</div><h1>Зимний словарь</h1><p>Отметь нужные слова. Игры возьмут их из твоего набора.</p><div class="vPresets">'+levels.map(l=>btn('level:'+l,'Только '+l,'clear')).join('')+btn('core:0','Основные 70','prime')+btn('allVerbs','Все '+verbList.length+' глагола','clear')+'</div></section>'+
  '<div class="vToolbar"><div><b>Выбрано · <span id="vCount">'+chosen.size+'</span> из '+list.length+'</b><small id="vStatus"></small></div><div class="vRow">'+'<a class="vMore" data-extra href="'+extraUrl()+'">Ещё 10 игр ↗</a>'+btn('share','Ссылка ученику')+btn('games','В игры →','prime')+'</div></div>'+
- '<div class="vLayout"><aside class="vSide"><div class="vRow">'+btn('all','Выбрать всё','asLink')+btn('none','Снять всё','asLink')+'</div><div id="vGroups"></div><p class="vFine">Уровни примерные. Меняй группы, а затем убирай отдельные слова галочками.</p></aside><div class="vSheet"><div class="vSearch"><input id="vFind" type="search" aria-label="Найти слово" placeholder="Слово, перевод или форма">'+check('only','Только выбранные',0,only)+'</div><div class="vRow vAll"><label class="vCheck"><input id="markVisible" type="checkbox" data-vk="visible"><span>Все на экране</span></label><span id="vShown"></span></div><div id="vList"></div></div></div>';
+ '<div id="vCoreBox"></div><div class="vLayout"><aside class="vSide"><div class="vRow">'+btn('all','Выбрать всё','asLink')+btn('none','Снять всё','asLink')+'</div><div id="vGroups"></div><p class="vFine">Уровни примерные. Меняй группы, а затем убирай отдельные слова галочками.</p></aside><div class="vSheet"><div class="vSearch"><input id="vFind" type="search" aria-label="Найти слово" placeholder="Слово, перевод или форма">'+check('only','Только выбранные',0,only)+'</div><div class="vRow vAll"><label class="vCheck"><input id="markVisible" type="checkbox" data-vk="visible"><span>Все на экране</span></label><span id="vShown"></span></div><div id="vList"></div></div></div>';
  $('vFind').value=query;save();drawFilter();drawList()
 }
 function mark(id,yes){
@@ -290,6 +316,7 @@ function pregame(mode,seed,subset=null,series=null){
   s.pool=s.board.placed.map(it=>it.w);
   s.filled=new Map();s.locks=new Set();s.at=0
  }
+ s.ranking=[s.name,difficulties[difficulty],s.pool.length+' слов',time?time/60+' мин':'Без таймера'].join(' · ');
  state=s;
  for(const w of s.pool)s.series.seen.set(w.id,1+(s.series.seen.get(w.id)||0));
  replace(mode,seed);
@@ -304,7 +331,7 @@ function begin(){
  else prepare();
  const available=Object.keys(games).filter(mode=>!blocked(mode));
  const switchGame=d=>pregame(available[(available.indexOf(s.mode)+d+available.length)%available.length]);
- window.SafariPlayer?.start(s.name,{
+ window.SafariPlayer?.start(s.ranking,{
   prev:()=>switchGame(-1),next:()=>switchGame(1),
   prevLabel:'Предыдущая игра',nextLabel:'Следующая игра',
   read:()=>{
@@ -365,7 +392,7 @@ function finish(timeout){
   root.innerHTML='<div class="vResult"><div class="vMicro">'+s.name+' · Раунд '+series.index+' / '+series.max+'</div><h1>'+(timeout?'Время вышло!':'Раунд завершён')+'</h1><h2>За раунд · '+s.correct.size+' из '+s.pool.length+'</h2><p>Сумма баллов · '+correct+' из '+total+'</p><div class="vRow">'+btn('continue','Следующий раунд →','prime')+btn('games','К выбору игр')+'</div></div>';
   resetScroll();return
  }
- window.SafariPlayer?.finish(s.name,correct,total);
+ window.SafariPlayer?.finish(s.ranking,correct,total);
  const more=pick(Object.keys(games).filter(k=>!blocked(k)),Object.keys(games).filter(k=>!blocked(k)).indexOf(s.mode)+1);
  root.innerHTML='<div class="vResult"><div class="vMicro">'+s.name+' · '+difficulties[difficulty]+' · Раундов '+series.max+' · '+fmt(series.elapsed)+'</div><h1>'+(timeout?'Время вышло!':correct===total?'Все слова собраны!':'Раунд завершён')+'</h1><h2>'+correct+' из '+total+' с первой попытки</h2><p>'+(missed.length?'Слова для повторения можно прослушать ниже.':'Отличная работа! Попробуй другую игру с этими же словами.')+'</p><div class="vRow">'+(missed.length?btn('errors','Повторить трудные','prime'):'')+btn('new','Новый раунд',missed.length?'':'prime')+btn('play:'+more,'Следующая игра →')+btn('games','Все игры')+'</div></div>'+
  (missed.length?'<div class="vReview">'+missed.map(w=>'<article>'+wordImage(w)+'<div><b>'+w.en+'</b><span>'+w.ru+'</span>'+(w.forms?'<small>'+w.forms.join(' · ')+'</small>':'')+'</div>'+say(sayForms(w))+'</article>').join('')+'</div>':'');
@@ -549,6 +576,7 @@ function navigate(action){
   }catch{$('copyNote').textContent='Скопируй выделенную ссылку вручную.'}
   return
  }
+ if(verb==='core'){useCore(n);return}
  if(verb==='allVerbs'){allVerbs();return}
  if(verb==='words'){wordsPage();return}
  if(verb==='games'){gamesPage();return}
@@ -627,7 +655,8 @@ document.addEventListener('keydown',ev=>{
 });
 setupGroups();
 const entry=params.get('game');
-if(entry==='table'&&!params.has('set'))allVerbs();
+if(entry==='core'&&!params.has('set'))useCore(/^[1-7]$/.test(params.get('pack'))?+params.get('pack'):0);
+else if(entry==='table'&&!params.has('set'))allVerbs();
 else if(entry==='menu')gamesPage();
 else if(Object.hasOwn(games,entry))pregame(entry,params.has('seed')&&/^\d{1,10}$/.test(params.get('seed'))?+params.get('seed')>>>0:undefined);
 else wordsPage();
