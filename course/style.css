@@ -229,3 +229,13 @@ dialog h2{padding:0 0 14px}dialog .lexicon{grid-template-columns:1fr 1fr}
 }
 
 .photoWarm{border:1px solid #89eac650;background:linear-gradient(116deg,#184245,#11433c);padding:clamp(16px,2.4vw,27px);margin-top:16px;border-radius:20px}.photoWarm h2{font-size:clamp(21px,2.1vw,27px);margin:7px 0 12px}.photoWarm .row{margin:0;gap:8px}.photoWarm [role=status]:not(:empty){margin-top:10px;color:#a8f4d0;font-weight:650}.photoWarm button:disabled{text-decoration:line-through}
+
+.morePractice a{overflow:hidden;padding-top:0}
+.morePractice>a>img.scene{display:block;width:calc(100% + 71px);height:clamp(120px,15vw,206px);object-fit:cover;object-position:center 45%;margin:0 -52px 15px -19px;border-radius:0}
+.morePractice a b{top:auto;bottom:15px}
+.closeup details{margin-top:9px;font-size:15px;line-height:1.45;color:#dfeeed}
+.closeup summary{cursor:pointer;color:#a6f5dd;font-weight:730}
+.closeup p{margin:8px 0}
+.closeup details details summary{color:#ffdc94}
+.closeup details p[lang=en]{font-weight:680}
+@media(max-width:550px){.morePractice>a>img.scene{height:auto;aspect-ratio:1.8}.closeup .scene{object-fit:contain;max-height:210px}}
