@@ -14,18 +14,34 @@
   const time = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
   const memory = new Map();
   const key = id => 'safari.art.v1.' + (window.SafariPlayer?.profileKey() || 'guest') + '.' + id;
-  const indices = [0,1,2];
+  const indices = [0,1,2], listeningItems=[...indices,3];
+  const totals={listen:listeningItems.length,speak:indices.length};
+  function newRack(id){
+    const rack=ArtExtras[id].game.pieces.map((_,n)=>n);
+    for(let i=rack.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [rack[i],rack[j]]=[rack[j],rack[i]];
+    }
+    const answer=rack.filter(n=>n<rack.length-1);
+    if(answer.every((n,i)=>n===i))[rack[0],rack[2]]=[rack[2],rack[0]];
+    return rack;
+  }
   function load(id) {
     const k=key(id);
     if(memory.has(k))return memory.get(k);
     let s;
     try {s=JSON.parse(localStorage.getItem(k))} catch {}
     // Selections and the last open step survive refresh even on an unfinished topic.
+    const game=ArtExtras[id].game, size=game.pieces.length-1;
+    const valid=n=>Number.isInteger(n)&&n>=0&&n<=size;
+    const parts=Array.isArray(s?.parts)?s.parts:[];
     const state = {
+      rack:Array.isArray(s?.rack)&&s.rack.length===size+1&&new Set(s.rack).size===size+1&&s.rack.every(valid)?s.rack:newRack(id),
+      parts:game.kind==='pairs'?indices.map(i=>valid(parts[i])?parts[i]:null):
+        parts.length<=size&&new Set(parts).size===parts.length&&parts.every(valid)?parts:[],
       answers:indices.map(i=>indices.includes(s?.answers?.[i])?s.answers[i]:null),
-      marked:indices.map(i=>s?.marked?.[i]===true),
+      marked:listeningItems.map(i=>s?.marked?.[i]===true),
       checks:indices.map(i=>[0,1].map(n=>s?.checks?.[i]?.[n]===true)),
-      listen:indices.includes(s?.listen)?s.listen:0,
       speak:indices.includes(s?.speak)?s.speak:0
     };
     memory.set(k,state);
@@ -37,18 +53,19 @@
   }
   function done(id,mode,i) {
     const s=load(id);
+    if(mode==='listen'&&i===3)return s.marked[3]&&s.parts.length===ArtExtras[id].game.pieces.length-1&&s.parts.every((n,j)=>n===j);
     return mode==='listen'?s.marked[i]&&s.answers[i]===ArtListening[id].questions[i].correct:s.checks[i].every(Boolean);
   }
-  const count = (id,mode) => indices.filter(i=>done(id,mode,i)).length;
+  const count = (id,mode) => (mode==='listen'?listeningItems:indices).filter(i=>done(id,mode,i)).length;
   const progress = id => ({listen:count(id,'listen'),speak:count(id,'speak')});
   let dispose=()=>{};
   function unmount(){ dispose();dispose=()=>{};window.SafariPlayer?.stop() }
 
-  function levels(id,mode,index) {
-    const type=mode==='listen'?'Вопрос':'Кадр';
+  function levels(id,index) {
+    const type='Кадр';
     return `<div class="pr-steps"><strong>${type} ${index+1} из 3</strong>
-      <div role="group" aria-label="${mode==='listen'?'Вопросы':'Кадры'}">${indices.map(i=>{
-        const complete=done(id,mode,i);
+      <div role="group" aria-label="Кадры">${indices.map(i=>{
+        const complete=done(id,'speak',i);
         return `<button type="button" class="pr-step ${complete?'pr-pass':''}" data-step="${i}"
           aria-label="${type} ${i+1}${complete?', выполнено':''}" ${index===i?'aria-current="step"':''}>${i+1}${complete?icon('tick'):''}</button>`;
       }).join('')}</div></div>`;
@@ -117,66 +134,142 @@
 
   function listening(root, topic) {
     const {id}=topic, story=ArtListening[id], state=load(id);
+    const {kind,pieces,labels}=ArtExtras[id].game;
+    const pair=kind==='pairs', size=pieces.length-1, all=listeningItems;
+    const text=kind==='sequence'?['По порядку','Нажми на три карточки в том порядке, в котором слышишь их в записи. Одна карточка лишняя.']:
+      pair?['Найди пары','Подбери к каждой строке одну карточку по смыслу рассказа. Одна карточка лишняя.']:
+      ['Верни реплику','Собери фразу точно как в записи. Один фрагмент лишний.'];
+    const right=()=>count(id,'listen');
+    const full=()=>right()===totals.listen;
+    const completed=i=>done(id,'listen',i);
+    const filled=i=>i===3?state.parts.length===size&&state.parts.every(Number.isInteger):state.answers[i]!==null;
+    const focus=node=>{
+      node.focus({preventScroll:true});
+      node.scrollIntoView({block:'start'});
+    };
     root.innerHTML=`<div class="pr-layout pr-listen">
       <div class="pr-media">
         ${picture(id,ArtFirst[id].alt,false)}
         ${audioPanel(id,true)}
         <details class="pr-script"><summary>Текст рассказа</summary><p lang="en">${esc(story.script)}</p></details>
-      </div><div class="pr-task"></div></div>`;
-    const task=root.querySelector('.pr-task');
+      </div>
+      <div class="pr-task pr-sheet">
+        <div class="pr-steps"><strong></strong><div role="group" aria-label="Перейти к заданию">${all.map(i=>
+          `<button type="button" class="pr-step" data-go="${i}">${i+1}</button>`).join('')}</div></div>
+        <p class="pr-note pr-intro">Ищи ответы в записи и листай вниз. До общей проверки ответы можно менять. Картинка пригодится для говорения.</p>
+        ${all.map(i=>`<section class="pr-item" aria-labelledby="pr-q${i}">
+          <div class="pr-item-head"><span>Задание ${i+1}</span><button type="button" data-hear>${icon('play')}Слушать</button></div>
+          <h2 tabindex="-1" id="pr-q${i}">${esc(i===3?text[0]:story.questions[i].prompt)}</h2>
+          ${i===3?`<p class="pr-note">${text[1]}${pair?'':' Чтобы вернуть карточку, нажми на неё в ответе.'}</p><div class="pr-game"></div>`:
+          `<div class="pr-answers" role="radiogroup" aria-labelledby="pr-q${i}">${story.questions[i].options.map((o,n)=>
+              `<label class="pr-answer"><input type="radio" name="choice${i}" value="${n}" ${state.answers[i]===n?'checked':''}>
+              <span lang="en">${esc(o)}</span></label>`).join('')}</div>`}
+          <div class="pr-response"></div></section>`).join('')}
+        <p class="pr-result" role="status" tabindex="-1"></p>
+        <div class="pr-row"></div>
+      </div></div>`;
+    const task=root.querySelector('.pr-task'), items=[...task.querySelectorAll('.pr-item')];
+    const game=task.querySelector('.pr-game'), status=task.querySelector('.pr-result');
     const disposePlayer=wirePlayer(root.querySelector('.pr-player'),story.script,true);
-    function draw(i,focus=false) {
-      const q=story.questions[i], correct=done(id,'listen',i);
-      const marked=state.marked[i], answer=state.answers[i];
-      const next=[1,2].map(n=>(i+n)%3).find(n=>!done(id,'listen',n));
-      const finished=correct&&next===undefined;
-      const feedback=correct?
-        `<div class="pr-feedback pr-good">${icon('tick')}<div><strong>${finished?'Все три ответа верны!':'Верно!'}</strong> ${esc(q.explanation)}</div></div>`:
-        marked?`<div class="pr-feedback pr-retry"><div><strong>Попробуй ещё раз.</strong> Послушай рассказ и выбери другой ответ.
-          <details><summary>Разобрать ответ</summary>${esc(q.explanation)}</details></div></div>`:'';
-      task.innerHTML=`${levels(id,'listen',i)}
-        <h2 tabindex="-1">${esc(q.prompt)}</h2>
-        <p class="pr-note">Выбери ответ по записи.</p>
-        <div class="pr-answers" role="radiogroup" aria-label="Варианты ответа">
-          ${q.options.map((o,n)=>`<label class="pr-answer ${marked&&answer===n?(correct?'pr-good':'pr-retry'):''}">
-            <input type="radio" name="choice" value="${n}" ${answer===n?'checked':''} ${correct?'disabled':''}>
-            <span lang="en">${esc(o)}</span></label>`).join('')}
-        </div>
-        <div class="pr-response" role="status">${feedback}</div>
-        <div class="pr-row">${finished?`<a class="pr-primary" href="#${id}/speak">К говорению</a><button type="button" class="pr-link" data-reset>Пройти ещё раз</button>`:
-          `<button type="button" class="pr-primary" data-confirm ${!correct&&(answer===null||marked)?'disabled':''}>${correct?'Следующий вопрос':'Проверить'}</button>`}</div>`;
-      task.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>jump(+b.dataset.step));
-      task.querySelectorAll('input').forEach(input=>input.onchange=()=>{
-        state.answers[i]=Number(input.value);
-        state.marked[i]=false;
-        task.querySelector('.pr-response').replaceChildren();
-        task.querySelector('.pr-retry')?.classList.remove('pr-retry');
-        task.querySelector('[data-confirm]').disabled=false;
-        save(id);
-      });
-      const confirm=task.querySelector('[data-confirm]');
-      if(confirm)confirm.onclick=()=>{
-        if(correct){jump(next);return}
-        state.marked[i]=true;
-        save(id);
-        draw(i);
-        const box=task.querySelector('.pr-feedback');
-        box.tabIndex=-1;
-        box.focus({preventScroll:true});
-        box.scrollIntoView({block:'nearest'});
-      };
-      const reset=task.querySelector('[data-reset]');
-      if(reset)reset.onclick=()=>{
-        state.answers.fill(null);state.marked.fill(false);
-        root.querySelector('details').open=false;
-        const a=root.querySelector('audio');a.pause();a.currentTime=0;
-        jump(0);
-      };
-      if(focus)task.querySelector('h2').focus();
+    const playAudio=root.querySelector('.pr-play');
+    const track=root.querySelector('audio');
+    const move=i=>focus(items[i].querySelector('h2'));
+    const buttons=[...task.querySelectorAll('[data-go]')];
+    buttons.forEach((b,i)=>b.onclick=()=>move(i));
+    const replays=task.querySelectorAll('[data-hear]');
+    replays.forEach(b=>b.onclick=()=>playAudio.click());
+    function playback(){
+      const playing=!track.paused&&!track.ended;
+      replays.forEach(b=>b.innerHTML=playing?icon('pause')+'Пауза':icon('play')+(track.ended?'Ещё раз':track.currentTime?'Продолжить':'Слушать'));
     }
-    function jump(i){state.listen=i;save(id);draw(i,true)}
-    draw(state.listen);
-    return disposePlayer;
+    for(const event of ['play','pause','ended','seeked'])track.addEventListener(event,playback);
+    function update(){
+      buttons.forEach((b,i)=>{
+        const ok=completed(i), checked=state.marked[i], chosen=filled(i);
+        b.className='pr-step '+(ok?'pr-pass':checked?'pr-retry':chosen?'pr-ready':'');
+        b.setAttribute('aria-label','Задание '+(i+1)+(ok?', верно':checked?', исправь':chosen?', заполнено':', без ответа'));
+        b.innerHTML=(i+1)+(ok?icon('tick'):'');
+      });
+      task.querySelector('.pr-steps strong').textContent=state.marked.every(Boolean)?'Верно '+right()+' из 4':'Готово '+all.filter(filled).length+' из 4';
+      const row=task.querySelector('.pr-row');
+      row.innerHTML=full()?`<a class="pr-primary" href="#${id}/speak">К говорению</a><button type="button" class="pr-link" data-reset>Пройти ещё раз</button>`:
+        `<button type="button" class="pr-primary" data-confirm>${right()?'Проверить оставшиеся':'Проверить все ответы'}</button>`;
+      row.querySelector('button').onclick=full()?reset:submit;
+    }
+    function feedback(i){
+      const box=items[i], correct=completed(i), marked=state.marked[i];
+      box.querySelectorAll('input').forEach(el=>{
+        el.disabled=correct;
+        el.closest('label').classList.toggle('pr-retry',el.checked&&marked&&!correct);
+      });
+      const solution=i<3?story.questions[i].explanation:pieces.slice(0,size).map((w,j)=>pair?labels[j]+' — '+w:w).join(kind==='phrase'?' ':' · ');
+      const clue=i<3?'Переслушай нужное место.':pair?'Проверь, к какой строке подходит каждый ответ.':'Верни лишние карточки из ответа и проверь порядок.';
+      box.querySelector('.pr-response').innerHTML=!marked?'':correct?
+        `<div class="pr-feedback pr-good">${icon('tick')}<div><strong>Верно!</strong> ${esc(solution)}</div></div>`:
+        `<div class="pr-feedback pr-retry"><div><strong>Нужно исправить.</strong> ${clue}
+          <details><summary>Разобрать ответ</summary>${esc(solution)}</details></div></div>`;
+    }
+    function change(i){
+      state.marked[i]=false;status.textContent='';
+      save(id);feedback(i);update();
+    }
+    function drawGame(){
+      const locked=completed(3), values=state.parts;
+      if(pair){
+        game.innerHTML=labels.map((v,i)=>`<label class="pr-pair"><span lang="en">${esc(v)}</span>
+          <select ${locked?'disabled':''}><option value="">Выбери пару</option>${state.rack.map(n=>
+            `<option lang="en" value="${n}" ${values[i]===n?'selected':''}>${esc(pieces[n])}</option>`).join('')}</select></label>`).join('');
+        game.querySelectorAll('select').forEach((el,i)=>el.onchange=()=>{
+          values[i]=el.value===''?null:Number(el.value);
+          change(3);
+        });
+        return;
+      }
+      const chip=(n,i,picked)=>`<button type="button" lang="en" class="pr-piece" ${picked?'data-pop':'data-add'}="${i}"
+        ${locked||!picked&&(values.includes(n)||values.length===size)?'disabled':''}>${picked?`<b>${i+1}</b>`:''}${esc(pieces[n])}</button>`;
+      game.innerHTML=`<div class="pr-picked" role="group" aria-label="Твой ответ">${values.map((n,i)=>chip(n,i,true)).join('')||
+        `<span class="pr-note">Выбери ${size} карточки</span>`}</div>
+        ${locked?'':`<div class="pr-pool">${state.rack.map(n=>chip(n,n,false)).join('')}</div>`}`;
+      game.querySelectorAll('button').forEach(el=>el.onclick=()=>{
+        const remove=el.hasAttribute('data-pop');
+        if(remove)values.splice(Number(el.dataset.pop),1);
+        else values.push(Number(el.dataset.add));
+        change(3);drawGame();
+        const next=game.querySelector('[data-add]:not(:disabled)')||game.querySelector('[data-pop]');
+        next?.focus({preventScroll:true});
+      });
+    }
+    function submit(){
+      const missing=all.find(i=>!filled(i));
+      if(missing!==undefined){
+        status.textContent='Осталось задание '+(missing+1)+'. Ответы сохранены.';
+        items[missing].querySelector('.pr-response').textContent='Закончи это задание для общей проверки.';
+        move(missing);return;
+      }
+      state.marked.fill(true);save(id);
+      all.forEach(feedback);drawGame();update();
+      status.textContent=full()?'Все четыре задания выполнены!':'Верно '+right()+' из 4. Исправь ответы и проверь ещё раз.';
+      if(full())focus(status);
+      else move(all.find(i=>!completed(i)));
+    }
+    function reset(){
+      state.answers.fill(null);state.marked.fill(false);
+      state.parts=pair?[null,null,null]:[];state.rack=newRack(id);
+      task.querySelectorAll('input').forEach(el=>el.checked=false);
+      root.querySelector('details').open=false;
+      window.SafariPlayer?.stop();track.pause();track.currentTime=0;
+      status.textContent='';save(id);drawGame();all.forEach(feedback);update();
+      root.scrollIntoView({block:'start'});root.querySelector('.pr-play').focus({preventScroll:true});
+    }
+    indices.forEach(i=>items[i].querySelectorAll('input').forEach(el=>el.onchange=()=>{
+      state.answers[i]=Number(el.value);change(i);
+    }));
+    drawGame();all.forEach(feedback);update();
+    if(full())status.textContent='Все четыре задания выполнены!';
+    return ()=>{
+      for(const event of ['play','pause','ended','seeked'])track.removeEventListener(event,playback);
+      disposePlayer();
+    };
   }
 
   // A take lives in this panel only. Stop tracks even if permission resolves after navigation.
@@ -295,9 +388,10 @@
           </div>
         </div>
         <div class="pr-task">
-          ${levels(id,'speak',i)}
+          ${levels(id,i)}
           <h2 tabindex="-1">${i===0?'Опиши картинку':esc(card.title)}</h2>
           <p class="pr-instruction">${esc(card.prompt)}</p>
+          <details class="pr-secret"><summary>Секретное условие · по желанию</summary><p>${esc(ArtExtras[id].twist[i])}</p></details>
           <details class="pr-hint"><summary>Как начать</summary><p lang="en">${esc(card.support)}</p></details>
           <details class="pr-example"><summary>Пример ответа</summary><p lang="en">${esc(card.model)}</p>
             ${audioPanel(id+'-'+(i+1),false)}</details>
@@ -333,7 +427,7 @@
         const row=root.querySelector('.pr-row');
         if(full){
           const nextTopic=ArtTopics[ArtTopics.indexOf(topic)+1];
-          const link=count(id,'listen')<3?['#'+id+'/listen','К аудированию']:
+          const link=count(id,'listen')<totals.listen?['#'+id+'/listen','К аудированию']:
             nextTopic?['#'+nextTopic.id+'/listen','Следующая тема']:['#gallery','Все сюжеты'];
           row.innerHTML=`<a class="pr-primary" href="${link[0]}">${link[1]}</a>
             <button type="button" class="pr-link" data-reset>Повторить кадры</button>`;
@@ -349,7 +443,7 @@
         state.checks[i][n]=el.checked;
         save(id);
         const steps=root.querySelector('.pr-steps');
-        steps.outerHTML=levels(id,'speak',i);
+        steps.outerHTML=levels(id,i);
         linkSteps();update();
       });
       function linkSteps(){
@@ -369,7 +463,7 @@
     unmount();
     dispose=mode==='listen'?listening(el,topic):speaking(el,topic);
   }
-  window.ArtPractice={mount,unmount,progress};
+  window.ArtPractice={mount,unmount,progress,totals};
   const pauseMedia=()=>document.querySelectorAll('#practice audio').forEach(a=>a.pause());
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMedia()});
   window.addEventListener('pagehide',unmount);

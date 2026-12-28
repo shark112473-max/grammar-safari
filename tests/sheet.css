@@ -1,0 +1,149 @@
+/* The twelve tasks share a single scroll position and a sticky navigator. */
+@media screen {
+  .testpage {display:grid;grid-template-columns: minmax(0,1fr) clamp(225px,23vw,279px);gap:clamp(18px,2.1vw,30px);align-items:start}
+  .sheet {grid-row:1;grid-column:1;display:grid;gap:21px;min-width:0}
+  .testpage .tracker {position:sticky;top:calc(var(--toolbar,54px) + 12px);display:grid;grid-column:2;align-content:start;gap:14px;min-width:0;background:#fffefa;
+     padding:18px;border:1px solid #cfe2d7;border-radius:22px;box-shadow:var(--zone-shadow);z-index:4}
+  .tracker-head,.end-sheet {display:flex;align-items:center;justify-content:space-between;font-weight:850;font-size:17px;gap:9px}
+  [data-zone=tests] .tracker-head strong {display:block;font-size:16px;box-shadow:none;background:none;border:0;padding:0;min-width:0;color:#00674f}
+  #meter {appearance:none;height:9px;width:100%;border:0;border-radius:8px;overflow:hidden;background:#d9ebe1;color:#08765e}
+  #meter::-webkit-progress-bar {background:#d9ebe1}
+  #meter::-webkit-progress-value {background:#08775f;border-radius:8px}
+  #meter::-moz-progress-bar {background:#08775f}
+  .testpage .steps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  [data-zone=tests] .steps button {max-width:none;min-height:43px;width:100%;border-radius:11px}
+  [data-zone=tests] .steps .done::after {content:'✓';position:absolute;top:-3px;right:-2px;border-radius:50%;background:#066145;color:white;font-size:11px;line-height:16px;width:16px}
+  .sheet-actions {display:grid;gap:9px;margin:6px 0}
+  #unanswered,.end-sheet .quiet {color:#116550;background:#fffefa;border:1px solid #b1d5c6}
+  #unanswered[hidden] {display:none}
+  .tracker p {font-size:15px;line-height:1.35}
+  .end-sheet {margin:3px 0 15px}
+  .end-sheet button {min-height:48px}
+  [data-zone=tests] .sheet .task {
+    --ink:#103f38;--muted:#43635e;--stone:var(--muted);--amber:#91490e;--mint:#066c56;--edge:#dce7dc;--panel2:#ebf4eb;
+    background:#fffefa;border:1px solid #cfdfd2;color:var(--ink);color-scheme:light;box-shadow:var(--zone-shadow);
+    padding:0 clamp(16px,2vw,26px);min-width:0;overflow-wrap:anywhere;scroll-margin-block-start:12px
+  }
+  .sheet .task:focus-visible {outline:3px solid #0a765f;outline-offset:3px}
+  [data-zone=tests] .sheet .task :focus-visible {outline-color:#116c59}
+  .sheet .taskhead {min-height:59px}
+  .sheet .taskhead .status {font-size:17px;letter-spacing:-.01em;line-height:1.2;color:#176450}
+  .sheet .no {display:grid;place-items:center;min-width:34px;height:34px;background:#d8f0e2;border-radius:10px;font-weight:900;color:#095945}
+  .sheet .answered .no {background:#12624f;color:white}
+  .sheet .taskbody {min-height:0;padding:18px 0 23px;text-align:left;justify-items:stretch}
+  .sheet .taskbody.split {grid-template-columns:clamp(128px,17vw,187px) minmax(0,1fr);gap:25px}
+  .sheet .instruction {color:#436158;font-weight:650;font-size:17px}
+  .sheet .question {font-size:clamp(21px,2vw,27px);line-height:1.27;margin-top:8px;font-weight:830}
+  .sheet .question em {color:#946112;letter-spacing:.035em}
+  .sheet :is(.options,.pool,.compose,.fix-line) {justify-content:flex-start;gap:9px;margin-top:15px}
+  .sheet .compose {padding:9px 10px 12px;background:#edf5ee;border:1px dashed #9ab8a7;border-radius:14px;min-height:62px}
+  .sheet .compose>span {padding:6px}
+  .sheet :is(.answer-btn,.token) {color:#14473d;background:white;border-color:#bdd7c8;box-shadow:0 2px 0 #cee2d5;
+    font-size:18px;font-weight:780;padding:10px 14px;line-height:1.22}
+  .sheet .letter {color:#1f6255;background:#e7f2eb}
+  .sheet .token {padding:8px 13px}
+  .sheet button:disabled.token {background:#edf4ee;color:#526c60;opacity:.56;box-shadow:none}
+  .sheet .compose .token,.sheet button[aria-pressed=true]:not([data-act=slow]) {background:#0b6554;color:#fffefa;border-color:#0b6554;box-shadow:0 2px 0 #034032}
+  .sheet .pictures {width:min(100%,560px);margin-inline:0;gap:14px}
+  .sheet .pictures .answer-btn {padding:4px;box-shadow:none;border-width:2px}
+  .sheet .pictures .letter {background:#fffaf0;color:#153a30;top:9px;left:9px}
+  .sheet .pictures [aria-pressed=true] .letter {background:#0a6653;color:white}
+  .sheet .taskbody .art {font-size:30px}
+  .sheet .podium {justify-self:center;gap:10px;width:min(100%,480px)}
+  .sheet .podium>div {background:#133e35}
+  .sheet .podium .shot {width:min(100%,108px)}
+  .sheet .spell {gap:5px}
+  .sheet .spell :is(.token,span) {font-size:21px;min-width:36px;padding:7px 8px;line-height:1.1;display:grid;place-items:center;height:42px}
+  .sheet .spell span {border-bottom:2px solid #629784}
+  .sheet .fix-line {display:flex;flex-wrap:wrap}
+  .sheet .replacements {margin-top:15px;padding:12px 14px;background:#f8f2e3;border-radius:12px;color:#764d16}
+  .sheet .replacements .options {margin-top:9px}
+  .sheet .replacements p {font-size:19px;font-weight:800;margin-top:13px}
+  .matching {margin-top:17px;display:grid;gap:10px}
+  .matching label {display:grid;gap:12px;align-items:center;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);font-weight:770}
+  .matching select {width:100%;min-width:0;font:inherit;font-size:16px;padding:10px 9px;border-radius:11px;border:1px solid #b7d0c0;background:#f1f7f0;color:#20564b;min-height:46px;cursor:pointer}
+  .matching .paired {color:#0a594b;border-color:#74bba6;background:#dcf6e8}
+  .pair-note:not(:empty) {margin-top:12px;font-size:15px}
+  .matching+.pair-note {color:#933609}
+  .sheet .task.kind-radio .radio-bar {display:flex;gap:10px;align-items:center;background:#113f38;padding:12px 16px;border-radius:18px;margin:15px 0 4px;flex-wrap:wrap}
+  .radio-bar audio {min-width:0;flex:1 1 260px;height:45px}
+  .radio-bar button {color:#fffefa;border-color:#70a395;background:#225749}
+  .radio-bar button[aria-pressed=true] {background:#ffdf8b;color:#393003}
+  [data-zone=tests] .radio-bar :focus-visible {outline-color:#ffdc76!important}
+  .transcript summary {width:fit-content;cursor:pointer;padding:7px 0;color:#156452;font-weight:750}
+  .transcript p {margin-bottom:10px}
+  .dispatch,.casegrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:14px}
+  .dispatch .answer-btn {justify-content:flex-start;text-align:left;font-size:17px;min-height:58px}
+  .casegrid .answer-btn {display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:6px 12px;font-size:16px;padding:14px}
+  .casegrid b {font-weight:900;font-size:20px;display:flex;align-items:center;gap:5px;width:100%}
+  .casegrid span {padding:5px 8px;background:#e7f3ed;color:#175649;border-radius:8px}
+  .casegrid span:last-child {color:#644518;background:#fff0c8}
+  .casegrid button[aria-pressed=true] span {color:#fff;background:#ffffff20}
+  .source-text {padding:5px 0 9px;line-height:1.45}
+  .detail .detail-body>div {overflow-wrap:anywhere}
+  @media(hover:hover) {
+    .sheet :is(.token,.answer-btn):not(:disabled):hover,#unanswered:hover {border-color:#087960;box-shadow:0 2px #087960}
+    .sheet .text-btn:not(:disabled):hover {background:#e5f1e7}
+  }
+  @media(max-width:900px),(max-height:510px) {
+    .testpage {display:block}
+    .testpage .tracker {display:flex;flex-flow:row wrap;gap:6px 10px;border-radius:15px;padding:9px 11px 11px;top:calc(var(--toolbar,53px) + 3px);margin-bottom:14px;box-shadow:0 4px 6px #244c3921}
+    .tracker-head {gap:6px;font-size:14px}
+    [data-zone=tests] .tracker-head strong {font-size:15px;padding:0}
+    .testpage .steps {flex-basis:100%;grid-template-columns:repeat(12,minmax(0,1fr));order:5;gap:5px}
+    [data-zone=tests] .testpage .steps button {padding:0;min-width:0;border-radius:8px;font-size:15px;min-height:34px}
+    #meter {flex:1}
+    .tracker p {display:none}
+    .sheet-actions {margin:0 0 0 auto;display:flex}
+    .tracker .sheet-actions button {min-height:35px;font-size:14px;padding:7px 12px}
+    .sheet .taskbody.split {grid-template-columns:clamp(115px,20vw,170px) minmax(0,1fr)}
+  }
+  @media(max-width:620px) {
+    .sheet {gap:15px}
+    #meter {display:none}
+    .tracker-head span {display:none}
+    .testpage .steps {grid-template-columns:repeat(6,minmax(0,1fr))}
+    [data-zone=tests] .testpage .steps button {min-height:31px}
+    .tracker .sheet-actions {gap:7px}
+    .tracker .sheet-actions button {font-size:14px;padding:5px 10px}
+    .sheet .taskhead {padding:6px 0;min-height:50px}
+    .sheet .taskhead .status {font-size:16px;gap:7px}
+    .sheet .taskhead .text-btn {padding:5px;min-width:33px;height:37px}
+    .sheet .taskhead .text-btn span {display:none}
+    .sheet .taskhead .text-btn svg {display:block;height:19px;width:19px}
+    .sheet .taskbody.split {grid-template-columns:minmax(0,1fr);gap:14px}
+    .sheet .taskbody .scene {width:min(48vw,166px);justify-self:center}
+    .sheet .instruction {font-size:16px}
+    .sheet .taskbody {padding:13px 0 18px}
+    .sheet .question {font-size:21px}
+    .sheet :is(.answer-btn,.token) {font-size:17px;padding:8px 11px}
+    .sheet .pictures {gap:7px}
+    .sheet .pictures .answer-btn {padding:3px}
+    .sheet .letter {display:inline-flex}
+    .sheet .dispatch {grid-template-columns:1fr}
+    .sheet .dispatch .answer-btn {min-height:48px}
+    .matching label {grid-template-columns:1fr;gap:6px}
+    .matching select {font-size:16px}
+    .casegrid .answer-btn {padding:10px;align-content:flex-start;gap:5px}
+    .casegrid span {padding:4px;font-size:15px}
+    .sheet .task.kind-radio .radio-bar {padding:10px;gap:4px}
+    .radio-bar audio {flex-basis:200px}
+    .radio-bar button {min-height:39px}
+  }
+  @media(max-width:390px) {
+    .tracker .sheet-actions button {padding-inline:7px;font-size:13px}
+    .sheet :is(.options,.pool,.compose) {gap:6px}
+    .sheet .answer-btn .letter {display:none}
+    .sheet .pictures .letter,.sheet .dispatch .letter {display:inline-flex}
+    .sheet .taskhead .status {font-size:15px}
+    .sheet .taskhead .actions {gap:1px}
+    .sheet .no {min-width:29px;height:30px}
+  }
+  @media(max-height:510px){.testpage .tracker {position:static}}
+}
+@media print{
+  .source-text {font-size:10pt;line-height:1.3}
+  .paper-row ol {padding-left:20px;margin-block:3px}
+  safari-player {display:none!important}
+  .paper-row,.detail {overflow-wrap:anywhere}
+}

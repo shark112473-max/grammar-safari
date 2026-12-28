@@ -283,22 +283,53 @@ mode('domino','Домино','Присоединяй картинки и сло�
 });
 const wagons=['Животные','Предметы','Действия'];
 function cargo(c){return {list:c.shuffle(groups.slice(0,3).flatMap(g=>take(c,g,3))),loaded:[[],[],[]],pick:-1,help:false}}
-mode('sort','Грузовой поезд','Загрузи слова в вагоны по темам.',46,c=>model({i:0,...cargo(c)}),(s,c)=>{
+// The three live orders are independent. Choose which queue to advance.
+const deliveries=[
+ ['UMBRELLA','Open me in the rain.','Раскрой меня под дождём.'],
+ ['BOOK','Read my pages.','Прочитай мои страницы.'],
+ ['CHAIR','Sit on me at your desk.','Сядь на меня за партой.'],
+ ['KITE','Fly me on a string.','Запусти меня на верёвочке.'],
+ ['GUITAR','I have six strings.','У меня шесть струн.'],
+ ['DRUM','Play me with two sticks.','Играй на мне двумя палочками.'],
+ ['BALL','Kick me into the goal.','Забей меня в ворота.'],
+ ['BAG','Put your books in me.','Положи в меня учебники.'],
+ ['ELEPHANT','My nose is very long.','У меня очень длинный нос.'],
+ ['FROG','I jump and say ribbit.','Я прыгаю и квакаю.'],
+ ['LION','I have a mane and I roar.','У меня есть грива, и я рычу.'],
+ ['CAMEL','I have a hump on my back.','У меня на спине горб.'],
+ ['MOUSE','I am small and I squeak.','Я маленькая и пищу.'],
+ ['TORTOISE','I carry my house on my back.','Я ношу свой дом на спине.'],
+ ['MONKEY','I swing from tree to tree.','Я раскачиваюсь на ветках деревьев.']
+];
+function dispatch(c){
+ const orders=take(c,deliveries,9);
+ return {orders,list:c.shuffle(orders.map(o=>o[0])),loaded:[[],[],[]],pick:-1,help:false}
+}
+mode('sort','Грузовой поезд','Разложи груз по темам, затем расшифруй заказы трёх станций.',46,c=>model({i:0,...cargo(c)}),(s,c)=>{
  const w=s.list[s.pick],loaded=s.loaded.flat();
- const train=wagons.map((t,i)=>btn('v'+i,'<b>'+t+'</b><span>'+s.loaded[i].map(w=>'<small>'+w.toLowerCase()+'</small>').join('')+'</span><i></i><i></i>','wx-wagon wx-v'+i,!w||s.loaded[i].length===3)).join('');
+ const stations=['A','B','C'];
+ const orders=s.orders?'<div class="wx-orders">'+stations.map((letter,j)=>{
+  const left=s.loaded[j].length<3,order=s.orders[j*3+s.loaded[j].length];
+  return '<div><b>'+letter+'</b>'+(left?'<span lang="en">'+order[1]+(s.help||c.difficulty==='easy'?'<small lang="ru">'+order[2]+'</small>':'')+'</span>'+play(order[1],''):'Вагон полон ✓')+'</div>'
+ }).join('')+'</div>':'';
+ const train=(s.orders?stations:wagons).map((t,i)=>btn('v'+i,'<b>'+t+'</b><span>'+s.loaded[i].map(w=>'<small>'+w.toLowerCase()+'</small>').join('')+'</span><i></i><i></i>','wx-wagon wx-v'+i,!w||s.loaded[i].length===3)).join('');
  const crates=s.list.map((t,i)=>loaded.includes(t)?'<div class="wx-unpacked">✓</div>':btn('p'+i,t.toLowerCase(),'wx-crate '+(s.pick===i?'wx-focus':''))).join('');
  const inspect=w?'<div class="wx-line">'+play(w,w.toLowerCase())+(s.help?pic(c,w)+ru(w):btn('tip','Посмотреть картинку','wx-link'))+'</div>':'';
- return page(s,'Нажми слово и выбери для него вагон. Можно послушать слово и заглянуть в ящик.',tag('Рейс '+(s.i+1)+' из 2')+field(3,train,'wx-train')+field(3,crates,'wx-crates')+inspect+(loaded.length===9&&!s.done?btn('next','Следующий рейс','wx-focus'):''))
+ return page(s,s.orders?'Найди слово по описанию, нажми на него и выбери вагон с той же буквой, что и у заказа. Начни с любого заказа.':'Нажми слово и выбери для него вагон. Можно послушать слово и заглянуть в ящик.',tag('Рейс '+(s.i+1)+' из 2')+orders+field(3,train,'wx-train')+field(3,crates,'wx-crates')+inspect+(loaded.length===9&&!s.done?btn('next','Следующий рейс','wx-focus'):''))
 },(s,a,c)=>{
  if(s.loaded.flat().length===9){
-  if(a==='next'){s.i++;Object.assign(s,cargo(c));note(s,'')}return
+  if(a==='next'){s.i++;Object.assign(s,c.legacy?cargo(c):dispatch(c));note(s,'')}return
  }
  const i=choose(a,'p',s.list);
  if(i>=0&&!s.loaded.flat().includes(s.list[i])){s.pick=i;s.help=false;note(s,'Теперь нажми на вагон.');return}
  if(s.pick<0)return;
  if(a==='tip'){s.help=true;return}
  const j=choose(a,'v',wagons),w=s.list[s.pick];if(j<0||s.loaded[j].length===3)return;
- if(!groups[j].includes(w)){s.help=true;fail(s,c,w+' · '+ru(w)+'. Выбери другой вагон.');return}
+ if(s.orders&&s.orders[j*3+s.loaded[j].length][0]!==w){
+  s.help=c.difficulty!=='hard';s.pick=-1;
+  fail(s,c,'Для этого заказа '+w.toLowerCase()+' не подходит. Проверь другие описания или отложи ящик.');return
+ }
+ if(!s.orders&&!groups[j].includes(w)){s.help=true;fail(s,c,w+' · '+ru(w)+'. Выбери другой вагон.');return}
  s.loaded[j].push(w);s.pick=-1;s.help=false;win(s,c,w+' · '+ru(w));
  if(s.loaded.flat().length===9&&s.i===1)finish(s,'Все ящики загружены. Поезд отправляется!')
 });

@@ -125,3 +125,45 @@
   html[data-motion=on] .pr-feedback {animation:pr-arrive .18s ease-out}
 }
 @keyframes pr-arrive {from{opacity:.15;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* One recording stays available while a learner scrolls through all four tasks. */
+.pr-sheet .pr-steps {flex-wrap:wrap;row-gap:8px}
+.pr-sheet .pr-intro {margin:14px 0 0}
+.pr-sheet .pr-step.pr-ready {background:#15584e;color:white}
+.pr-sheet .pr-step.pr-retry {color:#783e07;background:#ffdea0}
+.pr-sheet .pr-item {border-top:1px solid var(--border);margin-top:22px;padding-top:18px}
+.pr-item-head {display:flex;justify-content:space-between;align-items:center;color:var(--teal);font-weight:850;font-size:16px}
+.pr-item-head button {display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 11px;background:#edf6ed;border-radius:13px;font-size:15px}
+.pr-item-head button:hover {background:#dcf4e3}
+.pr-sheet h2 {scroll-margin-top:78px;margin:6px 0 9px;font-size:clamp(21px,1.9vw,27px)}
+.pr-sheet .pr-answers {padding-top:6px}
+.pr-game {margin-top:16px}
+.pr-pool,.pr-picked {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pr-picked {min-height:70px;border-radius:15px;background:#e8f4ec;padding:10px;border:1px dashed #7baca0}
+.pr-pool {margin-top:10px}
+.pr-piece {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:45px;padding:9px 13px;border:2px solid #c5dbd1;border-radius:13px;color:#0b533f;background:white;font-size:18px;font-weight:800;line-height:1.28}
+.pr-pool .pr-piece[disabled] {background:#f3f5f2;color:#64736c;border-color:#e1e9e3}
+.pr-picked .pr-piece {background:#105548;color:#fffefa;border-color:#105548}
+.pr-piece:not(:disabled):hover {border-color:#129276}
+.pr-piece b {font-size:15px;color:#ffdb73}
+.pr-pair {display:grid;grid-template-columns:2fr 3fr;gap:12px;align-items:center;margin-top:10px;font-weight:750}
+.pr-pair select {min-width:0;width:100%;border:2px solid var(--border);border-radius:13px;background:white;min-height:47px;padding:7px;color:var(--ink)}
+.pr-pair select:disabled {opacity:1;color:#075b45;background:#edfcf2}
+.pr-sheet .pr-result {font-size:18px;font-weight:850;color:#075e48;outline:none;scroll-margin-top:90px}
+.pr-sheet .pr-result:empty {display:none}
+.pr-secret {margin-top:8px;background:#fff2c9;border-radius:13px}
+#practice .pr-secret summary {color:#764809}
+#practice .pr-secret p {font-size:18px;line-height:1.44}
+@media (max-width:560px), (min-width:851px) and (max-width:1140px) {
+  .pr-pair {grid-template-columns:1fr;gap:4px}
+  .pr-sheet .pr-steps {font-size:16px}
+  .pr-sheet .pr-piece {font-size:17px}
+}
+@media (max-width:365px) {
+  .pr-sheet .pr-step {min-height:36px;width:36px}
+  .pr-sheet .pr-steps>div {gap:4px}
+  .pr-item-head button {font-size:14px}
+}
+@media (min-width:851px) {
+  .pr-listen .pr-media:has(.pr-script[open]) {position:static}
+}

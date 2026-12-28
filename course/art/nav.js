@@ -26,6 +26,7 @@ window.ArtTopics = [
   const $ = id => document.getElementById(id);
   const gallery = $('artGallery'), stage = $('artScene'), cards = $('artCards');
   const galleryTitle = document.title, modes = {listen:'Аудирование', speak:'Говорение'};
+  const {totals} = window.ArtPractice;
   const number = i => String(i + 1).padStart(2, '0');
   const paths = {
     listen:'M3 15v-3a9 9 0 0 1 18 0v3M3 15a2 2 0 0 1 2-2h3v8H6a3 3 0 0 1-3-3zM21 15a2 2 0 0 0-2-2h-3v8h2a3 3 0 0 0 3-3z',
@@ -111,8 +112,8 @@ window.ArtTopics = [
   function paintProgress(row, topic, progress) {
     for (const link of row.querySelectorAll('.artSkill')) {
       const mode = link.dataset.mode, n = progress[mode];
-      link.setAttribute('aria-label', modes[mode] + ' · ' + topic.title + (mode === 'listen' ? ' · верно ' : ' · выполнено устно ') + n + ' из 3');
-      link.querySelector('small').textContent = n === 3 ? '✓' : n + '/3';
+      link.setAttribute('aria-label', modes[mode] + ' · ' + topic.title + (mode === 'listen' ? ' · верно ' : ' · выполнено устно ') + n + ' из ' + totals[mode]);
+      link.querySelector('small').textContent = n === totals[mode] ? '✓' : n + '/' + totals[mode];
     }
   }
 
@@ -132,7 +133,7 @@ window.ArtTopics = [
     for (let offset = 0; offset < topics.length; offset++) {
       const i = (start + offset) % topics.length;
       const order = offset === 0 && skill === 'speak' ? ['speak', 'listen'] : ['listen', 'speak'];
-      const next = order.find(m => progress[i][m] < 3);
+      const next = order.find(m => progress[i][m] < totals[m]);
       if (!next) continue;
       resume.href = '#' + topics[i].id + '/' + next;
       resume.innerHTML = icon(next) + 'Продолжить · ' + topics[i].title;
@@ -216,6 +217,12 @@ window.ArtTopics = [
   }
 
   addEventListener('art:progress', refresh);
+  addEventListener('safari-profile-change', () => {
+    last = '';
+    try { last = localStorage.getItem(lastKey()) || ''; } catch {}
+    if (active) route(true);
+    else refresh();
+  });
   addEventListener('hashchange', () => route());
   addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   route(true);

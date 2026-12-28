@@ -101,7 +101,7 @@ function restore(){
   if(r.id!==gameId||r.topic!==topic||!ok(r.seed)||!Array.isArray(r.log)||r.log.length>6000||
    !ok(d.partNo)||!d.partNo||d.partNo>seriesLength||!Array.isArray(d.previousPoints)||d.previousPoints.length!==2||
    !d.previousPoints.every(ok)||!ok(d.elapsed)||!ok(d.endsAt))throw Error();
-  start(r.seed);partNo=d.partNo;previousPoints=d.previousPoints;endsAt=d.endsAt;storedTime=d.elapsed;
+  start(r.seed,false,r.rules!==2);partNo=d.partNo;previousPoints=d.previousPoints;endsAt=d.endsAt;storedTime=d.elapsed;
   for(const a of r.log)if(!act(a))throw Error();
   if(d.timeout)expired();
   if(state.done&&partNo===seriesLength)throw Error();
@@ -159,10 +159,10 @@ function timeLeft(){
  if(node)node.textContent='⏱ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  if(left===0){expired();render()}
 }
-function start(seed=number(),continuing=false){
+function start(seed=number(),continuing=false,legacy=false){
  storedTime=continuing?duration():0;beganAt=Date.now();
  if(!continuing){previousPoints=[0,0];partNo=1}
- config=deck(gameId);topic=usable(config,topic);record={id:gameId,topic,seed,log:[]};ctx=context(seed);
+ config=deck(gameId);topic=usable(config,topic);record={id:gameId,topic,seed,log:[],rules:legacy?1:2};ctx=context(seed);ctx.legacy=legacy;
  if(runPractice&&!continuing)ctx.practiceWord='RUN';
  state=config.make(ctx);title(config.name);
  if(buzzer)clearInterval(buzzer);endsAt=0;
@@ -184,8 +184,19 @@ function readArena(){
  const local=()=>main.querySelector('.stage [data-say]')?.dataset.say;
  if(state.done)return state.note?.[1]||'Round complete.';
  if(['penalty','gravity','constellations','lagoon'].includes(gameId)){
+  const task=state.challenge;
+  if(task&&!state.unlocked){
+   if(task.kind==='duet')return Array.from(main.querySelectorAll('.gg-duet [data-say]'),b=>b.dataset.say).join(' ');
+   if(task.kind==='build')return (task.picks.length?task.picks.map(i=>task.tiles[i]):task.tiles).join(', ');
+   if(task.kind==='referee'&&!task.fix)return local()||'';
+  }
   const r=ctx.bank[ctx.topic][gameId==='lagoon'?state.id:state.deck[state.q]];
   return state.unlocked?r.q.replace('___',r.a==='∅'?'':r.a):r.q
+ }
+ if(gameId==='studio'){
+  if(state.role==='direct'&&state.target.length<2)return '';
+  if(state.role==='write'||state.role==='direct')return state.captions[state.film.length].join('. ');
+  return state.script
  }
  if(gameId==='express')return state.picked.length?state.picked.map(i=>state.tiles[i]).join(' '):state.tiles.join(', ');
  if(gameId==='editor')return state.words.join(' ').replace(/ ([.?!,])/g,'$1');
@@ -194,6 +205,7 @@ function readArena(){
   const action=main.querySelector('.stage .gg-label span')?.textContent?.match(/[a-z]+(?: [a-z]+)*/i)?.[0];
   return (action?action+'. ':'')+(state.now[state.i]?'Right now.':'Every day.')
  }
+ if(gameId==='sort'&&state.orders&&state.pick<0)return state.loaded.map((v,j)=>v.length<3?state.orders[j*3+v.length][1]:'').join(' ').trim()||'Good job.';
  if(gameId==='sort')return (state.list[state.pick]||state.list.filter(w=>!state.loaded.flat().includes(w)).join(', ')).toLowerCase()||'Good job.';
  if(gameId==='memory')return state.voice?.toLowerCase()||(state.face.length?'Find the matching card.':'Turn over a card.');
  if(gameId==='sack'&&state.hidden&&!state.feedback)return 'Which gift is missing?';
@@ -218,7 +230,7 @@ function act(a){
 function importRound(r,force=false){
  if(!r||!games.has(r.id)||!Number.isInteger(r.seed)||r.seed<0||r.seed>4294967295||!Array.isArray(r.log)||r.log.length>6000||usable(deck(r.id),r.topic)!==r.topic)return false;
  if(force||!record||record.seed!==r.seed||r.id!==record.id||record.topic!==r.topic){
- gameId=r.id;topic=r.topic;start(r.seed);
+ gameId=r.id;topic=r.topic;start(r.seed,false,r.rules!==2);
  }
  if(r.log.length<record.log.length)return false;
  for(let i=record.log.length;i<r.log.length;i++)if(!act(r.log[i]))return false;

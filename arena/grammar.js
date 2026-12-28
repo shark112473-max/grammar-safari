@@ -53,12 +53,87 @@ function deck(s,c,condition){
  s.deck=c.shuffle(c.bank[c.topic].map((r,i)=>condition(r)?i:-1).filter(i=>i!==-1)).slice(0,48);
  s.q=0;s.back=[];s.missed=false
 }
+// Challenge type belongs to a turn, not to an answer. A missed phrase comes back
+// in another form. All random choices happen in make/act, never while rendering.
+const tactics={
+ penalty:['choice','referee','build','spell','duet'],
+ gravity:['build','duet','choice','referee','spell'],
+ constellations:['duet','spell','referee','build','choice']
+};
+const wordLabel=w=>w==='∅'?'Без слова':esc(w);
+const insert=(r,w)=>complete({...r,a:w});
+function practice(s,c){
+ if(!s.tactics)return;
+ const r=bank(s,c),plan=tactics[s.tactics];
+ let kind=plan[s.q%plan.length];
+ if(c.difficulty==='easy'&&kind==='spell')kind='choice';
+ if(kind==='duet'){
+  // Both words must be genuine distractors for the other line. A second
+  // unrelated stem would let a child match by noun instead of applying a rule.
+  const mates=c.bank[c.topic].map((x,i)=>x.type==='choice'&&x.q!==r.q&&x.q.includes('___')&&
+    x.d.includes(r.a)&&r.d.includes(x.a)&&!x.podium&&!Number.isInteger(x.img)?i:-1).filter(i=>i>=0);
+  if(mates.length&&!r.podium&&!Number.isInteger(r.img)){
+   const mate=pick(c,mates);
+   s.challenge={kind,mate,words:c.shuffle([r.a,c.bank[c.topic][mate].a]),picks:[]};return
+  }
+  kind='build'
+ }
+ if(kind==='spell'){
+  // For short articles and auxiliaries, editing gives a better task than a one-letter keyboard.
+  if(/^[a-zA-Z]{3,9}$/.test(r.a)){
+   const letters=[...new Set(r.a.toLowerCase())];
+   const distractors=c.shuffle([...new Set(r.d.join('').toLowerCase())].filter(x=>/[a-z]/.test(x)&&!letters.includes(x)));
+   s.challenge={kind,letters:c.shuffle([...letters,...distractors.slice(0,c.difficulty==='hard'?4:2)]),word:''};return
+  }
+  kind='referee'
+ }
+ if(kind==='build'){
+  const sentence=complete(r),words=sentence.replace(/[.?!]$/,'').split(' ');
+  // Short, movable groups keep prepositions with their nouns. The opening
+  // and closing fragments are anchored when time phrases could also lead.
+  if(words.length>=3&&!/[?!.]/.test(words.join(' '))){
+   const n=Math.min(words.length,c.difficulty==='easy'?3:c.difficulty==='hard'?5:4);
+   const blocks=range(n).map(i=>words.slice(Math.floor(i*words.length/n),Math.floor((i+1)*words.length/n)).join(' '));
+   const extra=[];
+   if(c.difficulty!=='easy'&&/^[a-zA-Z’']+$/.test(r.a)){
+    const pos=r.q.split('___')[0].trim().split(' ').filter(Boolean).length;
+    const k=range(n).find(i=>Math.floor((i+1)*words.length/n)>pos);
+    const alt=r.d.find(d=>/^[a-zA-Z’']+$/.test(d));
+    if(k>0&&alt){
+     const chunk=blocks[k].split(' ');
+     chunk[pos-Math.floor(k*words.length/n)]=alt;
+     if(!blocks.includes(chunk.join(' ')))extra.push(chunk.join(' '))
+    }
+   }
+   const tiles=c.shuffle([...blocks,...extra]);
+   if(tiles.join(' ')===blocks.join(' '))tiles.push(tiles.shift());
+   s.challenge={kind,blocks,tiles,picks:[],punctuation:sentence.match(/[.?!]$/)?.[0]||''};return
+  }
+  kind='referee'
+ }
+ if(kind==='referee'){
+  const shown=c.rnd(2)?r.a:pick(c,r.d);
+  s.challenge={kind,shown,fix:false};return
+ }
+ s.challenge={kind:'choice'}
+}
 function deal(s,c){
  const r=bank(s,c);
- s.answers=c.shuffle([r.a,...(c.difficulty==='easy'?r.d.slice(0,1):r.d)]);s.bad=[];s.unlocked=false
+ s.answers=c.shuffle([r.a,...(c.difficulty==='easy'?r.d.slice(0,1):r.d)]);s.bad=[];s.unlocked=false;
+ practice(s,c)
 }
-function quizStart(s,c){
+function quizStart(s,c,id){
+ if(!c.legacy)s.tactics=id;
  deck(s,c,r=>r.type==='choice'&&r.d&&r.d.length&&r.q.includes('___'));
+ if(s.tactics){
+  // Mix adjacent answers and stem patterns in a theme instead of dealing several
+  // interchangeable examples of "is" or "does" together.
+  for(let i=1;i<s.deck.length;i++){
+   const prev=c.bank[c.topic][s.deck[i-1]];
+   const at=s.deck.findIndex((k,j)=>j>=i&&c.bank[c.topic][k].a!==prev.a&&c.bank[c.topic][k].q!==prev.q);
+   if(at>i)[s.deck[i],s.deck[at]]=[s.deck[at],s.deck[i]]
+  }
+ }
  deal(s,c)
 }
 function evidence(r,c){
@@ -66,22 +141,83 @@ function evidence(r,c){
  if(Number.isInteger(r.img))return '<div class="gg-stats">'+c.pic(r.img)+'</div>';
  return ''
 }
+function mission(title,help){
+ return '<div class="gg-mission"><strong>'+title+'</strong><span>'+help+'</span></div>'
+}
 function quizView(s,c){
- const r=bank(s,c);
+ const r=bank(s,c),task=s.challenge||{};
  if(s.unlocked)return '<div class="gg-solved">'+prompt(complete(r))+'</div>';
- return evidence(r,c)+'<div class="gg-card">'+(r.art?'<em>'+esc(r.art)+'</em>':'')+'<div><div class="gg-ru">'+esc(r.ru)+'</div>'+prompt(r.q)+'</div></div>'+
- row(s.answers.map((w,i)=>btn('q'+i,w==='∅'?'Без слова':esc(w),'gg-option',s.bad.includes(i))).join(''))
+ const card=(x,body)=>evidence(x,c)+'<div class="gg-card">'+(x.art?'<em>'+esc(x.art)+'</em>':'')+'<div><div class="gg-ru">'+esc(x.ru)+'</div>'+body+'</div></div>';
+ const controls=length=>row(btn('undo','Убрать последнее','gg-small',!length)+btn('verify','Проверить','gg-main',!length));
+ if(task.kind==='duet'){
+  const second=c.bank[c.topic][task.mate];
+  const lines=[r,second].map((x,i)=>card(x,prompt((i<task.picks.length?insert(x,task.words[task.picks[i]]):x.q)))).join('');
+  return mission('Две реплики','Вставь слова по порядку. Каждое пригодится один раз.')+
+   '<div class="gg-duet">'+lines+'</div>'+row(task.words.map((w,i)=>btn('pick'+i,wordLabel(w),'gg-option',task.picks.includes(i))).join(''))+
+   row(btn('undo','Убрать последнее','gg-small',!task.picks.length)+btn('verify','Проверить','gg-main',task.picks.length!==2))
+ }
+ if(task.kind==='build'){
+  const line=task.blocks.map((_,i)=>i<task.picks.length?esc(task.tiles[task.picks[i]]):'<i>'+String(i+1)+'</i>').join(' ');
+  return mission('Монтаж фразы','Расставь части по порядку. Начни с «'+esc(task.blocks[0])+'».'+(task.tiles.length>task.blocks.length?' Одна часть лишняя.':''))+
+   card(r,'<div class="gg-stack" lang="en">'+line+esc(task.punctuation)+'</div>')+
+   row(task.tiles.map((w,i)=>btn('pick'+i,esc(w),'gg-option',task.picks.includes(i)||task.picks.length===task.blocks.length)).join(''))+
+   row(btn('undo','Убрать последнее','gg-small',!task.picks.length)+btn('verify','Проверить','gg-main',task.picks.length!==task.blocks.length))
+ }
+ if(task.kind==='spell'){
+  return mission('По буквам','Собери слово из '+r.a.length+' букв. Буквы можно брать повторно.')+
+   card(r,prompt(r.q)+'<div class="gg-stack gg-spell" lang="en">'+esc(task.word)+'<i>…</i></div>')+
+   row(task.letters.map((l,i)=>btn('key'+i,l,'gg-letter',task.word.length>=r.a.length+2)).join(''))+controls(task.word.length)
+ }
+ if(task.kind==='referee'&&!task.fix){
+  return mission('Проверка судьи','Верна ли фраза по смыслу и грамматике?')+card(r,prompt(insert(r,task.shown)))+
+   row(btn('accept','Всё верно','gg-option')+btn('fix','Нужно исправить','gg-option'))
+ }
+ return (task.fix?mission('Замена','Подбери исправление.'):s.challenge?mission('Пропуск','Выбери подходящее слово или фразу.'):'')+
+  card(r,prompt(r.q))+row(s.answers.map((w,i)=>btn('q'+i,wordLabel(w),'gg-option',s.bad.includes(i)||task.fix&&w===task.shown)).join(''))
 }
 function unlock(s,a,c){
- const i=index(a,'q',s.answers.length);
- if(i<0||s.unlocked||s.bad.includes(i))return false;
- const r=bank(s,c);
- if(s.answers[i]!==r.a){
-  s.bad.push(i);no(s,c.difficulty==='hard'?'Сверь форму с подлежащим и смыслом фразы.':r.hint);
+ if(s.unlocked)return false;
+ const r=bank(s,c),task=s.challenge||{};
+ const miss=(help)=>{
+  no(s,c.difficulty==='hard'?'Ещё раз сверь форму и смысл.':help);
   if(!s.missed&&s.q+3<s.deck.length&&!s.back.includes(s.deck[s.q])){
    s.back.push(s.deck[s.q]);s.deck.splice(s.q+3,0,s.deck[s.q])
   }
   s.missed=true;return false
+ };
+ if(task.kind==='duet'||task.kind==='build'){
+  const list=task.tiles||task.words,k=index(a,'pick',list.length);
+  if(k>=0&&!task.picks.includes(k)&&task.picks.length<(task.blocks||task.words).length){task.picks.push(k);s.note=null;return false}
+  if(a==='undo'){task.picks.pop();s.note=null;return false}
+  if(a!=='verify'||task.picks.length!==(task.blocks||task.words).length)return false;
+  const correct=task.blocks||[r.a,c.bank[c.topic][task.mate].a];
+  const j=task.picks.findIndex((n,i)=>list[n]!==correct[i]);
+  if(j>=0){
+   task.picks.length=j;
+   return miss(task.blocks?'Попробуй иначе с части '+(j+1)+'. '+r.hint:r.hint)
+  }
+ }else if(task.kind==='spell'){
+  const k=index(a,'key',task.letters.length);
+  if(k>=0&&task.word.length<r.a.length+2){task.word+=task.letters[k];s.note=null;return false}
+  if(a==='undo'){task.word=task.word.slice(0,-1);s.note=null;return false}
+  if(a!=='verify'||!task.word)return false;
+  if(task.word!==r.a.toLowerCase()){
+   let j=0;while(j<task.word.length&&task.word[j]===r.a[j]?.toLowerCase())j++;
+   task.word=task.word.slice(0,j);
+   return miss('Проверь слово с буквы '+(j+1)+'. '+r.hint)
+  }
+ }else if(task.kind==='referee'&&!task.fix){
+  if(!['accept','fix'].includes(a))return false;
+  if(task.shown!==r.a){
+   task.fix=true;
+   if(a==='accept')return miss(r.hint);
+   s.note=null;return false
+  }
+  if(a!=='accept')return miss('Проверь фразу ещё раз. '+r.hint)
+ }else{
+  const i=index(a,'q',s.answers.length);
+  if(i<0||s.bad.includes(i))return false;
+  if(s.answers[i]!==r.a){s.bad.push(i);return miss(r.hint)}
  }
  s.unlocked=true;s.note=null;return true
 }
@@ -144,8 +280,8 @@ mode('streams','Развилка времени','Веди лодку по фр�
   round(s,c,12,'Лодка добралась до берега.',placePearl,i===t.bonus?2:1)
  });
 // Серия пенальти. Зона удара скрыта от второго игрока до выбора вратаря.
-mode('penalty','Серия пенальти','Собери фразу и пробей по воротам. Соперник попробует отбить мяч.',20,topics,
- (s,c)=>{quizStart(s,c);s.shot=-1;s.striker=0;s.last=null},
+mode('penalty','Серия пенальти','Проверь фразу судьи, собери пас по словам и пробей по воротам.',20,topics,
+ (s,c)=>{quizStart(s,c,'penalty');s.shot=-1;s.striker=0;s.last=null},
  (s,c)=>{
   const defending=s.shot>=0,waiting=s.unlocked&&!s.done;
   let board='<div class="gg-goal">'+['Слева','По центру','Справа'].map((t,i)=>{
@@ -231,11 +367,11 @@ function blockColumn(s,c){
  });
  if(open.length)drop(s,pick(c,threats.length?threats:open),3)
 }
-mode('gravity','Четыре в ряд','Открой фишку и выбери колонку. Собери линию раньше соперника.',43,topics,
- (s,c)=>{quizStart(s,c);s.cells=range(30).map(()=>0);s.line=[]},
+mode('gravity','Четыре в ряд','Собери фразу, открой фишку и построй сразу две угрозы сопернику.',43,topics,
+ (s,c)=>{quizStart(s,c,'gravity');s.cells=range(30).map(()=>0);s.line=[]},
  (s,c)=>{
   return instructions(s,c,'За ответ с первого раза даётся очко. Собери четыре фишки в ряд или по диагонали. '+(c.duo?'За линию получишь три очка.':'Камень закрывает готовую линию. Подготовь два пути к победе.'))+
-   label(s.done?'Финал':s.unlocked?'Выбери колонку':'Закончи фразу для хода',s.turn?'🟡 Жёлтые':'🔵 Голубые')+
+   label(s.done?'Финал':s.unlocked?'Выбери колонку':'Получи фишку',s.turn?'🟡 Жёлтые':'🔵 Голубые')+
    (s.done?'':quizView(s,c))+
    '<div class="gg-gravity">'+range(6).map(j=>btn('d'+j,'<small>↓ '+(j+1)+'</small>'+range(5).map(r=>{
     const i=6*r+j;return '<span class="gg-chip gg-chip'+s.cells[i]+(s.line.includes(i)?' gg-ring':'')+'">'+['','','','◆'][s.cells[i]]+'</span>'
@@ -294,31 +430,69 @@ const marks=[
 ];
 const directions=[[-5,'above','над'],[5,'below','под'],[-1,'to the left of','слева от'],[1,'to the right of','справа от']];
 const near=(x,y,n=5)=>Math.abs(x%n-y%n)+Math.abs(Math.floor(x/n)-Math.floor(y/n))===1;
+const compass=['up','down','left','right'], compassRu=['вверх','вниз','влево','вправо'];
+// Enumerate short paths backwards from each destination. A player can walk
+// across a landmark or an old coin. Only the last cell awards the next coin.
+function itinerary(c,goal,length){
+ const routes=[];
+ function walk(cells,steps){
+  if(steps.length===length){
+   const m=marks.findIndex(x=>x[0]===cells[0]);
+   if(m>=0)routes.push({m,cells,steps});
+   return
+  }
+  directions.forEach(([delta],d)=>{
+   const prev=cells[0]-delta;
+   if(prev>=0&&prev<25&&near(prev,cells[0])&&!cells.includes(prev))walk([prev,...cells],[d,...steps])
+  })
+ }
+ walk([goal],[]);
+ return routes.length?pick(c,routes):itinerary(c,goal,length+1)
+}
+function routeOf(s){return s.routes?.[Math.min(s.i,s.path.length-1)]}
 function clue(s){
- const [,m,d]=s.path[Math.min(s.i,s.path.length-1)];
+ const [,m,d]=s.path[Math.min(s.i,s.path.length-1)],trip=routeOf(s);
+ if(trip){
+  return ['Start at the '+marks[trip.m][2]+'. Go '+trip.steps.map(x=>compass[x]).join(', then ')+'.',
+   'Старт • '+marks[trip.m][3]+'. Шаг '+(s.step+1)+' • '+compassRu[trip.steps[s.step]]+'.']
+ }
  return ['The coin is just '+directions[d][1]+' the '+marks[m][2]+'.',directions[d][1]+' значит '+directions[d][2]+'. '+marks[m][2]+' • '+marks[m][3]+'.']
 }
-mode('island','Остров сокровищ','Находи монеты по карте. Ориентируйся по английским подсказкам.',32,null,
+mode('island','Остров сокровищ','Находи монеты по карте. Затем проходи маршруты по английским командам.',32,null,
  (s,c)=>{
   const possible=[];
   for(let m=0;m<marks.length;m++)for(let d=0;d<4;d++){
    const idx=marks[m][0]+directions[d][0];
    if(idx>=0&&idx<25&&near(idx,marks[m][0])&&!marks.some(t=>t[0]===idx))possible.push([idx,m,d])
   }
-  s.path=c.shuffle(possible).filter((t,i,all)=>all.findIndex(v=>v[0]===t[0])===i).slice(0,12);s.coins=[]
+  s.path=c.shuffle(possible).filter((t,i,all)=>all.findIndex(v=>v[0]===t[0])===i).slice(0,12);s.coins=[];s.step=0;
+  if(!c.legacy)s.routes=s.path.map(([goal],i)=>i<3?null:itinerary(c,goal,(i<8||c.difficulty==='easy'?2:3)+(c.difficulty==='hard'?1:0)))
  },
- (s,c)=>instructions(s,c,'Нажми на соседнюю с ориентиром клетку. Сверху и снизу считай по вертикали. Диагонали не нужны.')+
-  label('Монеты '+s.i+' / '+s.path.length)+prompt(clue(s)[0])+
-  '<div class="gg-map">'+range(25).map(i=>{
-   const m=marks.find(t=>t[0]===i);
-   if(m)return '<span>'+m[1]+'<small>'+m[2]+'</small></span>';
-   if(s.coins.includes(i))return '<span class="gg-coin">'+(s.done&&i===s.coins.at(-1)?'🏆':'🪙')+'</span>';
-   return btn('x'+i,'<span class="gg-cellnum">'+(i+1)+'</span>')
-  }).join('')+'</div>'+row(btn('clue','Подсказка','gg-small')),
+ (s,c)=>{
+  const trip=routeOf(s),pos=trip?.cells[s.step];
+  return instructions(s,c,trip?'Найди старт по названию. Нажми каждую следующую клетку пути по порядку. Можно идти через картинки и монеты.':'Нажми на соседнюю с ориентиром клетку. Сверху и снизу считай по вертикали. Диагонали не нужны.')+
+   label('Монеты '+s.i+' / '+s.path.length,trip&&!s.done?'Шаг '+(s.step+1)+' из '+trip.steps.length:'')+prompt(clue(s)[0])+
+   '<div class="gg-map">'+range(25).map(i=>{
+    const m=marks.find(t=>t[0]===i),coin=s.coins.includes(i);
+    const text=m?m[1]+'<small>'+m[2]+'</small>':coin?s.done&&i===s.coins.at(-1)?'🏆':'🪙':'<span class="gg-cellnum">'+(i+1)+'</span>';
+    if((!trip||s.done)&&(m||coin))return '<span class="'+(coin?'gg-coin':'')+'">'+text+'</span>';
+    return btn('x'+i,text+'<span class="gg-sr">Ряд '+(1+Math.floor(i/5))+', столбец '+(1+i%5)+'</span>',
+     (m?'gg-mark ':coin?'gg-saved ':'')+(s.step&&pos===i?'gg-here':''),!!s.step&&pos===i)
+   }).join('')+'</div>'+(s.done?'':row(btn('clue','Подсказка','gg-small')+(s.step?btn('retrace','Вернуться к старту','gg-small'):'')))
+ },
  (s,a,c)=>{
   if(a==='clue')return no(s,clue(s)[1]);
-  const x=index(a,'x',25);if(x<0||marks.some(m=>m[0]===x)||s.coins.includes(x))return;
-  if(x!==s.path[s.i][0])return no(s,c.difficulty==='hard'?'Проверь ориентир и направление. Выбери соседнюю клетку.':clue(s)[1]);
+  if(a==='retrace'){s.step=0;s.note=null;return}
+  const x=index(a,'x',25),trip=routeOf(s);
+  if(x<0)return;
+  if(trip){
+   if(x!==trip.cells[s.step+1])return no(s,c.difficulty==='hard'?'Сверь свой шаг с командой.':clue(s)[1]);
+   if(++s.step<trip.steps.length){tell(s,'Верный путь. Следуй дальше от отмеченной клетки.');return}
+   s.step=0
+  }else{
+   if(marks.some(m=>m[0]===x)||s.coins.includes(x))return;
+   if(x!==s.path[s.i][0])return no(s,c.difficulty==='hard'?'Проверь ориентир и направление. Выбери соседнюю клетку.':clue(s)[1])
+  }
   s.coins.push(x);tell(s,'Монета найдена!',clue(s)[0]);round(s,c,s.path.length,'Все монеты собраны. Остров исследован!')
  });
 const items=[['🎒','a bag','рюкзак'],['🍎','an apple','яблоко'],['⚽','a ball','мяч'],['🪁','a kite','воздушный змей'],['📘','a book','книга'],['🌸','a flower','цветок'],['📷','a camera','фотоаппарат'],['🍌','a banana','банан']];
@@ -482,32 +656,99 @@ function reel(s,c){
  s.takes[s.reels[s.i]]=s.target.slice();
  const [x,y]=s.target;
  s.script=c.rnd(2)?a[0]+' usually '+a[x][1]+', but now '+a[1]+' is '+a[y][2]+'.':a[0]+' is '+a[y][2]+' now, but '+a[1]+' usually '+a[x][1]+'.'
+
+ s.role=c.legacy?'shoot':['shoot','write','edit','direct','shoot','edit','write','direct'][s.i];
+ if(s.role==='direct'){s.target=[];s.script=''}
+ if(s.role==='write')directing(s,a,c);
+ if(s.role==='edit'){
+  s.fixed=false;s.montage=s.target.slice();s.fault=c.rnd(2);
+  s.montage[s.fault]=s.frames.find(v=>!s.target.includes(v))
+ }
 }
-mode('studio','Фотостудия','Сними два кадра одной истории. Что герой делает обычно и что сейчас?',62,null,
+function filmstrip(line,films,c,active,select=false){
+ return '<div class="gg-film">'+['Обычно','Сейчас'].map((l,i)=>{
+  const shot=films[i],image=shot?c.pic(line[shot][0])+'<span class="gg-sr">'+esc(line[shot][3])+'</span>':'<span>?</span>';
+  return select?btn('fault'+i,image+l,'gg-frame'):'<div class="'+(active===i?'gg-focus':'')+'">'+image+l+'</div>'
+ }).join('')+'</div>'
+}
+function nextFilm(s,c){
+ const line=studio[s.reels[s.i]];
+ tell(s,'Сцена готова!',s.script);s.i++;
+ if(s.i===s.reels.length)end(s,'Восемь историй готовы!');
+ else{turn(s,c);reel(s,c)}
+}
+function captions(s,line){
+ // No extra clues from the narrator. The learner supplies the caption.
+ const n=s.film.length;
+ return '<div class="gg-model">'+esc(line[0])+' usually '+(n?esc(line[s.target[0]][1]):'<mark>…</mark>')+
+  ', but now '+line[1]+' '+(n?'<mark>…</mark>':'…')+'.</div>'+
+  row(s.captions[n].map((x,i)=>btn('cap'+i,esc(x),'gg-option')).join(''))
+}
+function directing(s,line,c){
+ const [x,y]=s.target;
+ s.script=line[0]+' usually '+line[x][1]+', but now '+line[1]+' is '+line[y][2]+'.';
+ s.captions=[c.shuffle([line[x][1],line[x][2],'is '+line[y][2]]),c.shuffle(['is '+line[y][2],line[y][1],'is '+line[x][2]])];
+ if(c.difficulty==='easy')s.captions.forEach((v,i)=>v.splice(v.findIndex(w=>w===(i?'is '+line[x][2]:'is '+line[y][2])),1))
+}
+mode('studio','Фотостудия','Сними сцену, исправь перепутанный кадр и придумай свою историю.',62,null,
  (s,c)=>{
   s.takes=[];s.reels=[...c.shuffle(range(4)),...c.shuffle(range(4))];
   if(s.reels[3]===s.reels[4])[s.reels[4],s.reels[5]]=[s.reels[5],s.reels[4]];
   reel(s,c)
  },
  (s,c)=>{
-  const line=studio[s.reels[Math.min(s.i,7)]];
-  return label('Съёмка '+Math.min(s.i+1,8)+' из 8')+
-   instructions(s,c,'Подбери два кадра. Сначала покажи привычку, затем действие сейчас. В тексте они могут поменяться местами.')+
-   prompt(s.script)+
-   '<div class="gg-film">'+['Обычно','Сейчас'].map((l,i)=>'<div class="'+(s.film.length===i?'gg-focus':'')+'">'+(s.film[i]?c.pic(line[s.film[i]][0]):'<span>?</span>')+l+'</div>').join('')+'</div>'+
-   '<div class="gg-reel">'+s.frames.map((v,i)=>btn('f'+i,c.pic(line[v][0])+'<b>'+(i+1)+'</b>','',s.film.includes(v))).join('')+'</div>'
+  const line=studio[s.reels[Math.min(s.i,7)]],direct=s.role==='direct'&&s.target.length<2;
+  const title=label('Съёмка '+Math.min(s.i+1,8)+' из 8',({shoot:'Фотограф',edit:'Монтажёр',direct:'Режиссёр',write:'Сценарист'})[s.role]);
+  if(s.done)return title+filmstrip(line,s.target,c,-1);
+  if(s.role==='edit'&&!s.fixed){
+   return title+instructions(s,c,'Один кадр не совпадает с рассказом. Нажми на него, затем подбери замену.')+
+    prompt(s.script)+filmstrip(line,s.montage,c,-1,true)
+  }
+  if((s.role==='write'||s.role==='direct')&&!direct){
+   return title+instructions(s,c,'Озвучь сцену. Подбери начало по первому кадру, затем дополни вторую часть.')+
+    filmstrip(line,s.target,c,s.film.length)+captions(s,line)
+  }
+  const editing=s.role==='edit',films=direct?s.target:editing?s.montage:s.film;
+  const tip=direct?'Сними свою сцену. Выбери любые два разных действия для '+line[0]+'. Потом составь подпись к ним.':
+   editing?'Найди кадр для замены. Второй кадр оставь на месте.':
+   'Подбери два кадра. Сначала покажи привычку, затем действие сейчас. В тексте они могут поменяться местами.';
+  return title+instructions(s,c,tip)+(direct?'':prompt(s.script))+
+   filmstrip(line,films,c,editing?s.fault:films.length)+
+   '<div class="gg-reel">'+s.frames.map((v,i)=>btn('f'+i,c.pic(line[v][0])+'<b>'+(i+1)+'</b><span class="gg-sr">'+esc(line[v][3])+'</span>','',films.includes(v))).join('')+'</div>'
  },
  (s,a,c)=>{
-  const i=index(a,'f',4);if(i<0||s.film.includes(s.frames[i]))return;
-  const n=s.film.length,t=s.target[n],line=studio[s.reels[s.i]];
-  if(s.frames[i]!==t)return no(s,c.difficulty==='hard'?'Сопоставь время и действие в нужной части фразы.':(n?'Сейчас • now. ':'Обычно • usually. ')+line[t][n+1]+' • '+line[t][3]+'.');
+  const line=studio[s.reels[s.i]],n=s.film.length;
+  if(s.role==='edit'&&!s.fixed){
+   const f=index(a,'fault',2);if(f<0)return;
+   if(f!==s.fault)return no(s,'Этот кадр подходит. Проверь другую часть истории.');
+   s.montage[f]=null;s.fixed=true;earn(s);turn(s,c);s.note=null;return
+  }
+  if(s.role==='write'||s.role==='direct'&&s.target.length===2){
+   const j=index(a,'cap',s.captions[n].length);if(j<0)return;
+   const reply=s.captions[n][j],answer=(n?'is ':'')+line[s.target[n]][n+1];
+   if(reply!==answer)return no(s,c.difficulty==='hard'?'Сопоставь действие на фото и форму глагола.':n?'Для действия сейчас нужны is и глагол с -ing. Сверь действие со вторым кадром.':'Для привычки после имени нужна форма на -s или -es. Проверь первый кадр.');
+   s.film.push(s.target[n]);s.note=null;earn(s);turn(s,c);
+   if(s.film.length===2)nextFilm(s,c);
+   return
+  }
+  const i=index(a,'f',4);if(i<0)return;
+  const shot=s.frames[i];
+  if(s.role==='direct'){
+   if(s.target.includes(shot))return;
+   s.target.push(shot);turn(s,c);s.note=null;
+   if(s.target.length===2)directing(s,line,c);
+   return
+  }
+  const stage=s.role==='edit'?s.fault:n,t=s.target[stage];
+  if(s.film.includes(shot)||s.role==='edit'&&s.montage.includes(shot))return;
+  if(shot!==t)return no(s,c.difficulty==='hard'?'Сопоставь время и действие в нужной части фразы.':(stage?'Сейчас • now. ':'Обычно • usually. ')+line[t][stage+1]+' • '+line[t][3]+'.');
   s.film.push(t);s.note=null;earn(s);turn(s,c);
-  if(s.film.length===2){tell(s,'Оба кадра на месте!',s.script);s.i++;if(s.i===8)end(s,'Восемь историй готовы!');else{turn(s,c);reel(s,c)}}
+  if(s.role==='edit'||s.film.length===2)nextFilm(s,c)
  });
 const bars=range(49).filter(i=>(i%7+Math.floor(i/7))%2===1);
 const spaces=range(49).filter(i=>i%7%2&&Math.floor(i/7)%2);
-mode('constellations','Созвездия','Соединяй звёзды. Замкни квадрат и получи ещё один ход.',30,topics,
- (s,c)=>{quizStart(s,c);s.lines=range(49).map(()=>0)},
+mode('constellations','Созвездия','Разгадай две реплики, соедини звёзды и забери ход за квадрат.',30,topics,
+ (s,c)=>{quizStart(s,c,'constellations');s.lines=range(49).map(()=>0)},
  (s,c)=>instructions(s,c,'За ответ с первого раза получишь очко. Соедини звёзды одной чертой. Последняя сторона квадрата даёт очко и ещё один ход.')+
   label(s.done?'Финал':s.unlocked?'Поставь черту':'Открой ход','Квадраты '+spaces.filter(i=>s.lines[i]).length+' / 9')+
   (s.done?'':quizView(s,c))+

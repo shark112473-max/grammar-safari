@@ -312,3 +312,63 @@ dialog h2{padding:0 0 14px}dialog .lexicon{grid-template-columns:1fr 1fr}
 @media(max-width:950px){.filmGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.filmStrip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.filmSetup,.storySpeak,.filmPuzzle{grid-template-columns:1fr}.filmSetup{margin:5px auto}.filmSetup .filmCast{max-width:530px;margin:auto}.filmChoices,.storySpeak .storyText{gap:11px}.filmGrid{gap:9px}.filmItem b{font-size:17px}.filmItem>span+span{padding:11px}.filmPromo{grid-template-columns:31% 1fr;gap:12px;padding:11px}.filmPromo strong{display:none}.filmPromo b{font-size:18px}.filmPromo .stillScene{aspect-ratio:1.6}.filmPromo .stillScene b,.filmItem .stillScene b{display:none}.filmSetupBody{gap:10px}.filmQuad{gap:6px}.filmListen{gap:8px}.filmListen p{text-align:center}.filmBottom .row{flex-grow:1;justify-content:end}.filmHead{gap:10px}.filmHead h2{font-size:22px}.filmHead span{padding:4px 12px}.filmQuad .stillScene>b,.filmCast .stillScene>b{font-size:11px;padding:3px 4px;line-height:1.12}.filmQuad button strong{font-size:13px;min-width:22px;top:2px;left:2px}.filmStrip{gap:6px}.filmStrip article{min-width:0;padding:5px;font-size:15px}.filmPuzzle .stillScene,.storySpeak>.stillScene{max-width:440px;margin:auto}.storySpeak{text-align:center}.storySpeak .storyText{justify-items:center}.filmBoard .row{gap:6px}.filmChoices button{padding:8px 11px}.filmModes button{font-size:16px}.filmModes small{font-size:12px}}
 @media(max-width:540px){.filmGrid{grid-template-columns:1fr}.filmPromo>span+span small:last-child{display:none}.filmItem>span+span{padding:14px}.filmItem b{font-size:21px}}
+
+/* Checkpoint and the evidence board */
+.evidence{width:min(650px,100%);display:grid;gap:12px}
+.evidence .options button{min-width:0}
+.evidence>button{padding:13px;font-size:18px;text-align:left}
+.evidence>b{display:block;color:var(--mint);font-size:20px}
+.trailSheet{margin:auto;max-width:860px}
+.trailSheet h2{margin:8px 0}
+.trailSheet .how{font-size:17px}
+.trailItem{padding:clamp(16px,2.4vw,25px) 0;border-top:1px solid var(--border);scroll-margin-top:96px}
+.trailItem:focus{outline:none}
+.trailItem h3{display:flex;align-items:baseline;gap:12px;font-size:clamp(17px,2vw,22px);line-height:1.32}
+.trailItem h3 b{display:inline-grid;flex:none;place-items:center;min-width:33px;height:33px;color:#07352d;background:#a5edd0;font-size:17px;border-radius:12px}
+.sheetBody{display:flex;align-items:center;gap:15px;margin-top:12px}
+.sheetBody>div{display:grid;flex:1;gap:11px;min-width:0}
+.sheetBody>.portrait{width:min(23vw,120px)}
+.sheetBody .sheetText,.sheetBody .sheetPhrase{color:var(--cream);font-size:21px;font-weight:770;line-height:1.35}
+.sheetChoices,.trailRack .row,.sheetIndex,.sheetResult,.filmSoundRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sheetChoices label{display:flex;gap:10px;align-items:center;flex:1 1 155px;min-height:50px;cursor:pointer;background:#173f45;border:2px solid #6d9793;border-radius:14px;padding:10px 15px;font-size:18px;line-height:1.35}
+.sheetChoices label:has(input:checked){background:#174d3d;border-color:#94edd5}
+.sheetChoices label:has(input:disabled){cursor:default}
+.sheetChoices input{width:20px;flex:none;padding:0;min-height:20px;margin:0;aspect-ratio:1;cursor:inherit;accent-color:#81e7c2}
+.sheetPics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px}
+.sheetPics label{position:relative;padding:4px;display:block}
+.sheetPics input{position:absolute;z-index:1;top:8px;left:8px}
+.sheetIndex{margin:16px 0;gap:7px}
+.sheetIndex button{min-width:40px;padding:8px}
+.sheetIndex .ready{background:#9de3cd;color:#103c37}
+.sheetIndex b{margin-left:auto;color:var(--gold);white-space:nowrap}
+.trailRack .drop{justify-content:flex-start;min-height:68px;margin-bottom:12px}
+.sheetResult{border-left:3px solid var(--mint);margin-top:12px;padding:8px 12px;color:#afffe5;background:#0a2b2f80}
+.sheetResult.missed{border-color:var(--gold);color:var(--gold)}
+.trailSheet .ends{border-top:1px solid var(--border);padding-top:18px}
+.filmSoundRow{border-bottom:1px solid var(--border);padding:10px 0;justify-content:space-between}
+.filmSoundRow:last-child{border-bottom:0}
+.filmSoundRow .voice{min-height:44px}
+.filmSoundRows{width:100%}
+.cutGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cutTile{position:relative;display:grid;align-content:center;aspect-ratio:1.55;border-radius:14px;background:#082c31;border:2px dashed #7ab5a8;padding:0;overflow:hidden;font-size:1.4em}
+.cutTile .stillScene{width:100%;height:100%;aspect-ratio:1.55;border-radius:12px}
+.cutTile.filledFrame{border-style:solid;border-color:var(--mint)}
+.cutTile.offFrame{opacity:.42}
+.cutTile strong{position:absolute;top:6px;left:6px;background:#092e29;color:#fff4d7;border-radius:8px;padding:3px 8px;font-size:16px}
+.cutTile.cutWrong{border-color:#ffbf69}
+.cutSound{display:grid;gap:7px;min-width:0}
+.cutSound .voice{min-height:44px;padding-inline:5px}
+.cutSound p{font-size:15px}
+.filmBoard .cutLine{margin:16px 0 10px}
+@media(max-width:650px){
+ .sheetPics,.cutGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sheetIndex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .sheetIndex b{grid-column:span 4;justify-self:end}
+ .sheetBody{flex-wrap:wrap}
+ .sheetBody>div{flex-basis:190px}
+ .sheetBody>.portrait{width:92px}
+ .trailSheet .ends button{width:100%}
+ .filmSoundRow{gap:6px}
+ .filmSoundRow>button{padding:7px 12px}
+ .cutGrid{gap:8px}
+}

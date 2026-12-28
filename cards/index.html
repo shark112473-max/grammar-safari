@@ -6,7 +6,7 @@
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px auto;width:min(100%,850px)}
 .board button{display:flex;align-items:center;justify-content:center;position:relative;padding:0;overflow:hidden;border:2px solid #375750;cursor:pointer;min-height:0;background:#1a3b3e;}
 .board button.focus{border-color:var(--sun)}
-.board button img{width:100%;height:auto;max-height:28vh;object-fit:cover;aspect-ratio:1;display:block}
+.board button img{width:100%;height:auto;max-height:max(185px,28vh);object-fit:cover;aspect-ratio:1;display:block}
 .board button b{position:absolute;bottom:0;left:0;right:0;display:block;font-size:clamp(16px,1.9vw,22px);background:#051f24e8;padding:9px;color:#fff}
 .board button small{position:absolute;top:7px;left:7px;border-radius:30px;font-weight:800;min-width:30px;background:#082324ea;color:white;padding:5px}
 #caption{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:12px;margin:14px 0}
@@ -19,14 +19,74 @@ h1{font-size:clamp(24px,3vw,34px)}
 .tools a{padding:9px 16px}
 .tools .active{background:var(--foam);color:#082324}
 #hint{font-size:clamp(15px,1.65vw,18px);color:var(--foam);font-weight:620}
-@media(max-width:620px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tools a{padding:8px 11px}.board button img{max-height:20vh}.topbar{flex-wrap:wrap}#caption{gap:7px;margin:9px auto}#caption button{font-size:14px;padding:8px}.board button small{min-width:24px;padding:2px}.board button b{padding:4px}}
+@media(max-width:620px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tools a{padding:8px 11px}.board button img{max-height:max(130px,20vh)}.topbar{flex-wrap:wrap}#caption{gap:7px;margin:9px auto}#caption button{font-size:14px;padding:8px}.board button small{min-width:24px;padding:2px}.board button b{padding:4px}}
+.variant{margin:12px 0}
+#mission{padding:14px 18px;background:#113337;border:1px solid var(--line);border-radius:20px;scroll-margin-top:115px}
+#stage{font-size:clamp(18px,2.4vw,25px);color:var(--foam);margin:0}
+#count{font-weight:770;color:var(--sun);min-width:3em;font-variant-numeric:tabular-nums}
+#guide{margin:6px 0 0;color:#e0efed}
+#controls,.tail{justify-content:center}
+#tip:not(:empty){text-align:center;margin-top:8px;font-size:15px;color:var(--foam);font-weight:680}
+#tip.warn{color:#ffcb98}
+#caption:empty,#guide:empty,.board[hidden],[hidden]{display:none}
+#caption .film,#caption .tray{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+#caption .film{width:100%}
+.film .slot{min-height:0;margin:0;display:grid;place-items:center;position:relative;padding:0;width:clamp(60px,10vw,90px);aspect-ratio:1;border:2px dashed #7cccb4;border-radius:12px;overflow:hidden;color:var(--foam)}
+.film .slot>*{grid-area:1/1}
+#album{font-size:15px;line-height:1.35;text-align:center}
+.film .slot img{display:block;width:100%;height:auto}
+.film .slot.full{border-style:solid;border-color:var(--sun)}
+.board button.marked{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun)}
+.board button.marked small{background:var(--sun);color:#082324}
+.board .focus:not(.marked){border-color:var(--foam)}
+.board button:disabled{opacity:1}
+#caption .tray button{min-width:44px;font-size:clamp(17px,2.1vw,22px);padding:7px 14px}
+#caption .tray .chosen{background:var(--sun);color:#082324}
+#caption .tray .piece{background:#d9f6ec;color:#103536}
+#caption .work{display:grid;grid-template-columns:minmax(108px,200px) minmax(0,1fr);align-items:center;gap:16px;max-width:680px;width:100%}
+#caption .work img{border-radius:15px;width:100%;height:auto;display:block}
+#caption .work>div{display:grid;gap:10px;justify-items:center;text-align:center}
+#caption .work strong{font-size:clamp(19px,2.5vw,27px);overflow-wrap:anywhere}
+#caption .work p{font-size:15px}
+#caption .script{width:100%;text-align:center}
+#caption .check{background:var(--sun);color:#322400}
+#hint{margin-top:5px;font-size:14px}
+.tail{margin-top:15px}
+@media(max-width:620px){
+ header{height:56px}header a:last-child{font-size:13px}
+ .tools{gap:6px}
+ .tools a{font-size:14px}
+ .variant{margin:7px 0}
+ .topbar{gap:6px}
+ #mission{padding:11px}
+ #caption .work{grid-template-columns:1fr;gap:9px}
+ #caption .work img{max-width:145px;margin:auto}
+ #caption .tray{gap:6px}
+ #caption .tray button{padding:6px 10px}
+ #caption strong{font-size:19px}
+ #guide,#hint{font-size:14px}
+ #controls{gap:6px}
+ #controls button{font-size:14px;padding:8px 10px}
+ .tail{flex-direction:column;align-items:stretch}
+ .board button b{font-size:14px}
+ .film .slot{width:56px}
+ #tip:not(:empty){font-size:14px}
+}
 </style><link rel="stylesheet" href="../ux/ui.css?v=392"><script src="../ux/ui.js?v=392"></script></head><body data-zone="cards" data-screen="index">
 <main><header><a class="brand" href="../index.html">Grammar <b>Safari</b></a><a href="../bank/index.html">Банк заданий →</a></header>
-<div class="topbar"><h1>Фотоохота</h1><nav class="tools" id="levels"></nav></div>
-<div id="caption"></div>
-<div class="row"><p id="hint"></p><span id="count"></span></div>
-<section class="board"></section>
-<div class="rowflex"><button id="say">▷ Послушать</button><button id="mode">Показать подписи</button><button id="new">Перемешать</button></div>
+<div class="topbar"><h1>Фотоохота</h1><nav class="tools" id="levels" aria-label="Уроки"></nav></div>
+<nav class="tools variant" aria-label="Правила игры" id="games"></nav>
+<section id="mission" tabindex="-1" aria-labelledby="stage">
+ <div class="row"><h2 id="stage"></h2><span id="count"></span></div>
+ <p id="guide"></p>
+ <p id="hint"></p>
+ <div id="caption"></div>
+ <p id="album" hidden></p>
+ <div id="controls" class="rowflex"><button id="say">▷ Послушать</button><button id="mode">Показать подписи</button></div>
+ <p id="tip" role="status"></p>
+</section>
+<section class="board" aria-label="Фотографии"></section>
+<div class="rowflex tail"><button id="new">Перемешать</button></div>
 </main><script src="../ux/voices-core0.js?v=392"></script><script type="text/javascript" src="../player.js?v=392"></script>
 <script>
 const decks=[
@@ -34,46 +94,247 @@ const decks=[
  [[67,'She is fast.'],[68,'He is happy.'],[69,'He is sad.'],[70,'He is tired.'],[5,'It is big.'],[6,'It is small.']],
  [[72,'We are ready.'],[74,'We are tired.'],[75,'We are sad.'],[77,'They are fast.'],[8,'It is red.'],[9,'It is blue.']]
 ];
-const hints=['Лёва говорит о себе и обращается к Мии.','Она, он или животное? Найди нужный кадр.','Ты в красной команде. Синяя команда играет против тебя.'];
+const hints=['Лёва говорит о себе и обращается к Мии.','Она, он или животное?','Мы у красного джипа, соперники в синем. Цвет опиши по фото пустого джипа.'];
 const $=id=>document.getElementById(id);
 const i=([1,2,3].includes(+new URLSearchParams(location.search).get('lesson'))?+new URLSearchParams(location.search).get('lesson'):1)-1;
 const mix=xs=>{let a=xs.slice();for(let n=a.length-1;n>0;n--){let j=Math.floor(Math.random()*(n+1));[a[n],a[j]]=[a[j],a[n]]}return a};
-let cards,queue,cleared,labels,tricky,tip,second;
-const gameTitle='Фотоохота · Урок '+(i+1);
-function play(){cards=mix(decks[i]);
- globalThis.SafariPlayer?.start(gameTitle,{
-  prev:()=>{if(canLeave())location.assign('?lesson='+((i+2)%3+1))},next:()=>{if(queue.length)$('say').click();else location.assign('?lesson='+((i+1)%3+1))},
-  prevLabel:'Урок назад',nextLabel:'Послушать',read:()=>queue?.[0]?.[1]||''
- });
- queue=mix(cards);cleared=new Set;tricky=new Set;labels=false;second=false;tip='';render()}
-function canLeave(){return !queue.length||!cleared.size&&!tricky.size||confirm('Оставить эту попытку и начать заново?')}
-function render(){
- globalThis.SafariPlayer?.setNav?.({nextLabel:queue.length?'Послушать':i===2?'Урок 1':'Следующий урок'});
- $('levels').innerHTML=decks.map((_,j)=>'<a class="btn '+(i===j?'active':'')+'" href="?lesson='+(j+1)+'">Урок '+(j+1)+'</a>').join('');
- $('caption').innerHTML=queue.length?'<strong lang="en">'+queue[0][1]+'</strong><span aria-live="polite">'+(tip||'Нажми на подходящую картинку')+'</span>':'<strong>Все шесть кадров найдены!</strong><a class="btn primary" href="../bank/index.html?topic=l'+(i+1)+'">Собрать фразы →</a>';
- $('count').textContent=cleared.size+' / 6';$('hint').textContent=hints[i];
- $('mode').disabled=second||!queue.length;$('mode').textContent=labels?'Скрыть подписи':'Показать подписи';$('say').disabled=!queue.length;$('say').hidden=!queue.length;
- document.querySelector('.board').innerHTML=cards.map(([id,text],j)=>'<button data-id="'+id+'" class="'+(!second&&cleared.has(id)?'focus':'')+'"><img src="frame-'+id+'.jpg" alt="Кадр '+(j+1)+'"><small>'+(j+1)+'</small>'+(!queue.length||!second&&cleared.has(id)||labels?'<b>'+text+'</b>':'')+'</button>').join('');
-}
-document.querySelector('.board').onclick=e=>{
- const b=e.target.closest('button');if(!b||!queue.length)return;const id=+b.dataset.id;
- if(labels&&!second)tricky.add(queue[0]);
- if(id!==queue[0][0]){tricky.add(queue[0]);tip='Попробуй ещё раз. '+['I • я, You • ты.','He • он, She • она, It • животное.','We • мы, They • они.'][i]}
- else{tip='Верно! Найди ещё один кадр.';cleared.add(id);queue.shift();
- if(!queue.length&&tricky.size&&!second){queue=mix([...tricky]);second=true;queue.forEach(([idx])=>cleared.delete(idx));cards=mix(cards);tip='Повтори трудные кадры.';labels=false}}
- if(!queue.length)globalThis.SafariPlayer?.finish(gameTitle,decks[i].length-tricky.size,decks[i].length);
- render()
+// Alt text describes visible details without giving away the English caption.
+const details={
+ 0:['Лев улыбается','I love this game!'],1:['У льва слеза на щеке','I want to cry.'],2:['Лев зевает','I need a nap.'],
+ 64:['Мия улыбается','You are smiling, Mia!'],65:['У Мии слеза на щеке','You are crying, Mia.'],66:['Мия зевает','You need a nap, Mia.'],
+ 67:['Девочка бежит','She can run like the wind!'],68:['Мальчик улыбается','He is smiling!'],69:['У мальчика слеза на щеке','He wants to cry.'],70:['Мальчик зевает','He needs a nap.'],
+ 5:['Слон с длинным хоботом','It has a long trunk.'],6:['Мышь в траве','It can hide under a leaf.'],
+ 72:['Дети у красной машины подняли большие пальцы','We have our bags. Let’s go!'],74:['Дети у красной машины зевают','We need a nap.'],75:['У детей у красной машины слёзы на щеках','We want to cry.'],
+ 77:['Лев и обезьяна мчатся на синей машине','They are winning the race!'],8:['Красная машина без пассажиров','Our jeep is the colour of a tomato.'],9:['Синяя машина без пассажиров','Their jeep is the colour of the sky on a sunny day.']
 };
-$('say').onclick=()=>{if(!queue.length)return;if(globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(queue[0][1]);if(!window.speechSynthesis){tip='Прочитай фразу вслух.';render();return}speechSynthesis.cancel();const v=new SpeechSynthesisUtterance(queue[0][1]);v.lang='en-GB';v.rate=.82;speechSynthesis.speak(v)};
-$('new').onclick=()=>{if(canLeave())play()};
+const stories=[
+ [[1,0],[2,0],[64,66],[65,64],[1,65],[2,66]],
+ [[69,68],[68,70],[70,68],[5,6],[67,70],[6,5]],
+ [[72,74],[72,75],[72,77],[8,9],[9,8],[74,72]]
+];
+const stages={find:'Поймай кадр',pair:'Два кадра',radio:'Радиосвязь',edit:'Исправь подпись',build:'Собери подпись'};
+const person=['Лёва говорит о себе (I) или обращается к Мии (you).','О девочке говорим she, о мальчике he, о животном it.','Дети у красной машины — we, соперники — they, сама машина — it.'];
+const quick=new URLSearchParams(location.search).get('mode')==='quick';
+const link=(lesson,simple=quick)=>'?lesson='+lesson+(simple?'&mode=quick':'');
+const menu=(href,text,active)=>'<a class="btn '+(active?'active':'')+'" '+(active?'aria-current="page" ':'')+'href="'+href+'">'+text+'</a>';
+$('levels').innerHTML=decks.map((_,j)=>menu(link(j+1),'Урок '+(j+1),i===j)).join('');
+$('games').innerHTML=menu(link(i+1,false),'Фотоквест',!quick)+menu(link(i+1,true),'Быстрый поиск',quick);
+const board=document.querySelector('.board'),deck=decks[i],card=id=>deck.find(c=>c[0]===id);
+const gameTitle='Фотоохота · Урок '+(i+1)+(quick?'':' · Фотоквест');
+const words=id=>card(id)[1].slice(0,-1).split(' ');
+const get=list=>list[Math.floor(Math.random()*list.length)];
+const alternatives=(id,pos)=>[...new Set(deck.map(([k])=>words(k)[pos]).filter(w=>w!==words(id)[pos]))];
+const image=id=>'<img src="frame-'+id+'.jpg" alt="'+details[id][0]+'">';
+const button=(key,text,cl='',off=false)=>'<button type="button" '+(/^(pick|fix|fault)/.test(key)?'lang="en" ':'')+'class="'+cl+'" data-act="'+key+'"'+(off?' disabled':'')+'>'+text+'</button>';
+const tray=html=>'<div class="tray">'+html+'</div>';
+let cards,queue,cleared,labels,tricky,tip,second,warning,task,history,narrate,listenId;
+function plan(){
+ if(quick)return mix(deck).map(([k])=>['find',k]);
+ const pair=get(stories[i]),other=mix(deck.filter(([k])=>!pair.includes(k))).map(([k])=>k);
+ // The pair is one planned shot sequence. A successful shot in one slot
+ // stays in place if its partner needs a retry.
+ return [['find',other[0]],['pair',...pair],['radio',other[1]],...mix(['edit','build']).map((kind,j)=>[kind,other[j+2]])]
+}
+function play(){
+ narrate=false;listenId=null;cards=mix(deck);queue=plan();cleared=new Set;tricky=new Set;history=new Map;labels=false;second=false;tip='';warning=false;
+ globalThis.SafariPlayer?.start(gameTitle,{
+  prev:()=>{if(canLeave())location.assign(link((i+2)%3+1))},next:()=>{if(task)$('say').click();else location.assign(link((i+1)%3+1))},
+  prevLabel:'Урок назад',nextLabel:'Послушать',read:audio
+ });
+ begin();render()
+}
+function begin(){
+ if(!queue.length){task=null;return}
+ const [kind,...ids]=queue[0],id=ids[0],answer=words(id);
+ task={kind,ids,id,answer,picks:[],shown:false};
+ for(const k of ids)history.set(k,kind);
+ if(kind==='pair')Object.assign(task,{picks:[null,null],locked:[false,false]});
+ if(kind==='edit'){
+  // Change one word only. Keep colours apart from feelings.
+  const pos=i===1?get([0,1]):id===77?1:get([1,2]),wrong=answer.slice();
+  const choices=pos===2&&i===2?deck.filter(([k])=>k!==id&&words(k)[0]===answer[0]).map(([k])=>words(k)[2]):alternatives(id,pos);
+  const options=pos===1?['am','is','are']:mix(choices).slice(0,2).concat(answer[pos]);
+  wrong[pos]=get(options.filter(w=>w!==answer[pos]));
+  Object.assign(task,{pos,wrong,options:mix(options),repair:false})
+ }
+ if(kind==='build'){
+  const extra=[get(alternatives(id,0)),get(['am','is','are'].filter(w=>w!==answer[1])),get(alternatives(id,2))];
+  task.tiles=mix([...answer,...extra])
+ }
+}
+function canLeave(){
+ const progress=cleared.size||tricky.size||task?.repair||task?.picks.some(k=>k!==null);
+ return !task||!progress||confirm('Оставить эту попытку и начать заново?')
+}
+function audio(){
+ if(!task)return listenId===null?'':card(listenId)[1];
+ if(task.kind==='pair')return task.ids.map(k=>card(k)[1]).join(' ');
+ if(task.kind==='edit')return task.repair?task.options.join(', '):task.wrong.join(' ')+'.';
+ if(task.kind==='build')return (task.picks.length?task.picks.map(j=>task.tiles[j]):task.tiles).join(', ');
+ if(task.kind==='radio')return details[task.id][1];
+ return card(task.id)[1]
+}
+function fail(message,id=task.id){
+ if(!second)tricky.add(id);
+ warning=true;tip=message
+}
+function done(){
+ const {ids}=task;
+ ids.forEach(k=>cleared.add(k));
+ tip='В альбоме ✓ '+ids.map(k=>card(k)[1]).join(' ');warning=false;
+ queue.shift();
+ if(!quick)labels=false;
+ if(!queue.length&&tricky.size&&!second){
+  second=true;labels=false;cards=mix(cards);
+  let previous=null;
+  queue=mix([...tricky]).map(k=>{
+   cleared.delete(k);
+   const variation=get(['build','edit','radio'].filter(kind=>kind!==history.get(k)&&kind!==previous));
+   previous=variation;
+   return [quick?'find':variation,k]
+  });
+  tip='Вернёмся к трудным кадрам. Теперь без подписей.'
+ }
+ begin();
+ globalThis.SafariPlayer?.stop?.();
+ if(!task){
+  tip='';labels=false;
+  globalThis.SafariPlayer?.finish(gameTitle,deck.length-tricky.size,deck.length)
+ }
+}
+function boardTask(){
+ const {kind,id,ids,picks}=task;
+ if(kind==='find')return ['Нажми на подходящую фотографию.','<strong lang="en">'+card(id)[1]+'</strong>'];
+ if(kind==='radio')return ['Послушай реплику или открой текст. Догадайся, о каком фото идёт речь.',(task.shown?'<strong class="script" lang="en">'+details[id][1]+'</strong>':'')+button('text',task.shown?'Скрыть текст':'Показать текст')];
+ const slots=picks.map((k,j)=>'<span class="slot '+(k===null?'':'full')+'">'+(k===null?j+1:image(k))+'</span>').join('<span aria-hidden="true">→</span>');
+ return ['Выбери два фото в порядке реплик. Повторное нажатие убирает кадр.', '<strong class="script" lang="en">'+ids.map(k=>card(k)[1]).join(' ')+'</strong><div class="film">'+slots+button('check','Проверить','check',picks.includes(null))+'</div>']
+}
+function captionTask(){
+ const {kind,id,picks,wrong,repair,options,tiles}=task;
+ let guide,body;
+ if(kind==='edit'){
+  guide=repair?'Подбери замену для выделенного слова.':'Сверь подпись с фото. Найди одно неверное слово и нажми на него.';
+  body=tray(wrong.map((w,j)=>button('fault'+j,w,repair&&j===task.pos?'chosen':'',repair)).join(''))+
+   (repair?tray(options.map((w,j)=>button('fix'+j,w,'piece')).join('')):'')
+ }else{
+  guide='Подпиши фото тремя словами. Прочитай вслух и проверь.';
+  body='<strong lang="en">'+[0,1,2].map(j=>j<picks.length?tiles[picks[j]]:'___').join(' ')+'.</strong>'+
+   tray(tiles.map((w,j)=>button('pick'+j,w,'piece',picks.includes(j)||picks.length===3)).join(''))+
+   tray(button('undo','Убрать слово','',!picks.length)+button('check','Проверить','check',picks.length!==3))
+ }
+ return [guide,'<div class="work">'+image(id)+'<div>'+body+(labels?'<p lang="en">'+card(id)[1]+'</p>':'')+'</div></div>']
+}
+function render(){
+ const single=task&&['edit','build'].includes(task.kind);
+ globalThis.SafariPlayer?.setNav?.({nextLabel:task?'Послушать':i===2?'Урок 1':'Следующий урок'});
+ $('count').textContent=cleared.size+' / '+deck.length;
+ $('hint').textContent=hints[i];
+ $('hint').hidden=!task||i===1;
+ $('stage').textContent=task?(second?'Повтор · ':'')+stages[task.kind]:'Все шесть кадров найдены!';
+ const [guide,caption]=task?(single?captionTask():boardTask()):['С первой попытки без подсказок — '+(deck.length-tricky.size)+' из '+deck.length+'.','<a class="btn primary" href="../bank/index.html?topic=l'+(i+1)+'">Собрать фразы →</a>'+button('album',narrate?'Показать все подписи':'Рассказать без подписей')];
+ $('album').hidden=!!task;
+ $('album').textContent=narrate?'Опиши каждый кадр вслух. Нажми на фото, чтобы открыть и послушать подпись.':'Вспомни историю по фотографиям. Нажми на кадр, чтобы послушать подпись.';
+ $('guide').textContent=guide;
+ $('caption').innerHTML=caption;
+ $('tip').textContent=tip;$('tip').className=warning?'warn':'';
+ $('controls').hidden=!task;
+ $('mode').disabled=second||!task;
+ $('mode').textContent=(labels?'Скрыть':'Показать')+(single?' подпись':' подписи');
+ board.hidden=!!single;
+ board.innerHTML=single?'':cards.map(([id,text],j)=>{
+  const pair=task?.kind==='pair',slot=pair?task.picks.indexOf(id):-1;
+  const show=task?labels||quick&&!second&&cleared.has(id):!narrate||id===listenId;
+  const mark=slot>=0?'№ '+(slot+1):j+1;
+  return '<button data-id="'+id+'" class="'+(slot>=0?'marked':!second&&cleared.has(id)?'focus':'')+'"'+(slot>=0&&task.locked[slot]?' disabled':'')+(pair?' aria-pressed="'+(slot>=0)+'"':'')+'>'+image(id)+'<small>'+mark+'</small>'+(show?'<b lang="en">'+text+'</b>':'')+'</button>'
+ }).join('')
+}
+function change(action,active=document.activeElement){
+ const before=task,wasBoard=board.contains(active);
+ const key=active.dataset.act||'',id=active.dataset.id;
+ tip='';warning=false;action();render();
+ if(task!==before||before?.repair&&key.startsWith('fault')||wasBoard&&(warning||task?.kind==='pair'&&!task.picks.includes(null))){
+  const check=$('caption').querySelector('[data-act="check"]:not(:disabled)');
+  if(check)check.focus({preventScroll:true});
+  else $('mission').focus({preventScroll:true});
+  if($('mission').getBoundingClientRect().top<100)$('mission').scrollIntoView({block:'start'})
+ }else if(!active.isConnected){
+  const next=wasBoard?board.querySelector('[data-id="'+id+'"]'):$('caption').querySelector('[data-act="'+key+'"]:not(:disabled)');
+  (next||$('caption').querySelector('[data-act="check"]:not(:disabled)')||$('caption').querySelector('button:not(:disabled)')||$('mission')).focus({preventScroll:true})
+ }
+}
+function choose(id){
+ if(task.kind==='pair'){
+  const {picks,locked}=task,j=picks.indexOf(id),empty=picks.indexOf(null);
+  if(j>=0){if(!locked[j])picks[j]=null}
+  else if(empty!==-1)picks[empty]=id;
+  else tip='Убери один из выбранных кадров или проверь пару.';
+  return
+ }
+ if(id===task.id)return done();
+ fail(words(id)[0]!==task.answer[0]?person[i]:'Герой выбран верно. Проверь настроение, действие или признак.')
+}
+function respond(a){
+ const t=task;
+ if(t.kind==='radio'){t.shown=!t.shown;return}
+ if(t.kind==='pair'){
+  if(t.picks.includes(null))return;
+  t.ids.forEach((k,j)=>{
+   t.locked[j]=t.picks[j]===k;
+   if(!t.locked[j]){fail('Сверь порядок и признаки героев. Верный кадр останется на месте.',k);t.picks[j]=null}
+  });
+  if(t.locked.every(Boolean))done();
+  return
+ }
+ const j=Number(a.slice(-1));
+ if(t.kind==='edit'){
+  if(t.repair){
+   if(t.options[j]===t.answer[t.pos])return done();
+   fail(t.pos===0?person[i]:t.pos===1?'I am, he / she / it is, you / we / they are.':'Сравни действие или признак с фотографией.')
+  }else if(j===t.pos)t.repair=true;
+  else fail('Это слово подходит. Проверь оставшиеся два.');
+  return
+ }
+ if(t.kind!=='build')return;
+ if(a==='undo'){t.picks.pop();return}
+ if(a==='check'){
+  if(t.picks.length!==3)return;
+  const wrong=t.picks.findIndex((k,n)=>t.tiles[k]!==t.answer[n]);
+  if(wrong===-1)return done();
+  t.picks.length=wrong;
+  fail([person[i],'Согласуй второе слово с первым. I am, he / she / it is, you / we / they are.','Проверь последнее слово по фотографии.'][wrong]);return
+ }
+ if(!t.picks.includes(j)&&t.picks.length<3)t.picks.push(j)
+}
+board.onclick=e=>{
+ const b=e.target.closest('button[data-id]');
+ if(!b||b.disabled)return;
+ if(task)change(()=>choose(+b.dataset.id),b);
+ else{
+  change(()=>{listenId=+b.dataset.id},b);
+  speak(card(listenId)[1])
+ }
+};
+$('caption').onclick=e=>{
+ const b=e.target.closest('button[data-act]');
+ if(!b||b.disabled)return;
+ if(task)change(()=>respond(b.dataset.act),b);
+ else if(b.dataset.act==='album')change(()=>{narrate=!narrate;listenId=null},b)
+};
+$('say').onclick=()=>{if(task)speak(audio())};
+function speak(text){
+ if(globalThis.SafariPlayer?.say)return globalThis.SafariPlayer.say(text);
+ if(!window.speechSynthesis){$('tip').textContent='Звук недоступен. Прочитай текст вслух.';return}
+ speechSynthesis.cancel();const v=new SpeechSynthesisUtterance(text);v.lang='en-GB';v.rate=.82;speechSynthesis.speak(v)
+};
+$('new').onclick=()=>{if(canLeave()){play();$('mission').focus()}};
 $('mode').onclick=()=>{
- if(!queue.length)return;
- if(second){tip='Повтори по картинке. Можно ещё раз послушать.';render();return}
- labels=!labels;
+ if(!task||second)return;
+ labels=!labels;warning=false;tip='';
  if(labels){
-  queue.forEach(pair=>tricky.add(pair));
-  tip='Показаны все подписи. Оставшиеся фразы вернутся на повтор без подсказок.'
- }else tip='Найди подходящий кадр.';
+  const targets=board.hidden?task.ids:queue.flatMap(([, ...ids])=>ids);
+  targets.forEach(k=>tricky.add(k));
+  tip=board.hidden?'Этот кадр вернётся на повтор без подсказки.':'Оставшиеся кадры вернутся на повтор без подписей.'
+ }
  render()
 };
 document.addEventListener('click',e=>{if(e.target.closest('a[href]')&&!canLeave())e.preventDefault()});
